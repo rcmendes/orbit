@@ -1,6 +1,6 @@
 ---
 title: Merge workspace child-Board walks and centralize Board path literals
-status: in_progress
+status: done
 type: task
 priority: 2
 checkpoint:
@@ -9,11 +9,8 @@ checkpoint:
   progress: PR opened; fmt, clippy, tests pass
   next: Merge, then orbit done
 area: board
-claimed_by: claude
-claimed_at: 2026-11-09T19:42:26.808755Z
-lease_until: 2026-11-09T20:12:26.808755Z
 created_at: 2026-11-09T14:13:20.491675Z
-updated_at: 2026-11-09T20:04:28.068922Z
+updated_at: 2026-11-09T20:09:29.461790Z
 ---
 
 Architecture review candidate 4, narrowed.

@@ -1,13 +1,16 @@
 ---
 title: Use setup's orbit-command matcher in doctor
-status: todo
+status: in_progress
 type: task
 priority: 2
 labels:
 - bug
 area: setup
+claimed_by: claude
+claimed_at: 2026-11-09T14:34:40.673394Z
+lease_until: 2026-11-09T15:04:40.673394Z
 created_at: 2026-11-09T14:13:20.709565Z
-updated_at: 2026-11-09T14:13:20.709565Z
+updated_at: 2026-11-09T14:34:40.673394Z
 ---
 
 Architecture review candidate 6, narrowed.

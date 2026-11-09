@@ -1,13 +1,16 @@
 ---
 title: Share one create-and-link path for GitHub create and auto-push
-status: todo
+status: in_progress
 type: task
 priority: 1
 depends_on:
 - orbit-8h2smr
 area: cli
+claimed_by: claude
+claimed_at: 2026-11-09T21:11:17.895574Z
+lease_until: 2026-11-09T21:41:17.895574Z
 created_at: 2026-11-09T14:13:20.279745Z
-updated_at: 2026-11-09T14:13:20.279745Z
+updated_at: 2026-11-09T21:11:17.895574Z
 ---
 
 Architecture review candidate 1 (one publish module).

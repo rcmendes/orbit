@@ -1,6 +1,6 @@
 ---
 title: Use setup's orbit-command matcher in doctor
-status: in_progress
+status: done
 type: task
 priority: 2
 labels:
@@ -11,11 +11,8 @@ checkpoint:
   progress: PR opened; fmt, clippy, tests pass on macOS
   next: Confirm Windows CI, merge, then orbit done
 area: setup
-claimed_by: claude
-claimed_at: 2026-11-09T14:34:40.673394Z
-lease_until: 2026-11-09T15:04:40.673394Z
 created_at: 2026-11-09T14:13:20.709565Z
-updated_at: 2026-11-09T15:35:38.710584Z
+updated_at: 2026-11-09T15:48:42.838340Z
 ---
 
 Architecture review candidate 6, narrowed.

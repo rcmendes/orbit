@@ -1,6 +1,6 @@
 ---
 title: Route Board persistence through mutation with a typed commit-failure flag
-status: in_progress
+status: done
 type: task
 priority: 1
 checkpoint:
@@ -9,11 +9,8 @@ checkpoint:
   progress: Implemented and opened PR https://github.com/rcmendes/orbit/pull/5; fmt, clippy and tests pass
   next: Merge PR 5, then orbit done and start orbit-xmrnsq
 area: board
-claimed_by: claude
-claimed_at: 2026-11-09T14:24:24.730514Z
-lease_until: 2026-11-09T14:54:24.730514Z
 created_at: 2026-11-09T14:13:20.153902Z
-updated_at: 2026-11-09T14:29:18.296275Z
+updated_at: 2026-11-09T20:09:29.584436Z
 ---
 
 Architecture review candidate 2 (deepen `mutation`).

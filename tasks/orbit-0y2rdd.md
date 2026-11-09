@@ -1,0 +1,23 @@
+---
+title: Merge workspace child-Board walks and centralize Board path literals
+status: todo
+type: task
+priority: 2
+area: board
+created_at: 2026-11-09T14:13:20.491675Z
+updated_at: 2026-11-09T14:13:20.491675Z
+---
+
+Architecture review candidate 4, narrowed.
+
+## Problem
+`workspace_doctor::local_boards` (~538-571) and `board::workspace_child_boards` (~1411-1450) are near-copies with different traversal (flat sorted vs depth-first). Board layout literals (`.orbit/board`, `board`, `.board`, `<common-dir>/orbit/board`) are scattered across board.rs, workspace_migrate, workspace_doctor, legacy, workspace and others.
+
+## Decisions
+- Delete `local_boards`; `workspace_doctor` uses `workspace_child_boards` (reconcile ordering explicitly).
+- Move the layout path literals into named constants in `board.rs`.
+- Full single discovery module deferred (touches ADR 0006, 0008, 0012).
+
+## Acceptance
+- One child-Board walk. Existing discovery/workspace/doctor tests pass.
+- Docs: no user-visible change unless doctor output order changes; then update docs.

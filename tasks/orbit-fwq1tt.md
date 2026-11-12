@@ -1,10 +1,10 @@
 ---
 title: Local-first revamp
-status: todo
+status: done
 type: epic
 priority: 1
 created_at: 2026-11-12T01:48:52.599059Z
-updated_at: 2026-11-12T01:48:52.599059Z
+updated_at: 2026-11-12T15:40:18.250512Z
 ---
 
 Make Orbit local-first: remote trackers become optional adapters, every Board has member Repositories, and a Board's history can optionally live in one host repository.

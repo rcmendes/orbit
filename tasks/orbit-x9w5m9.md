@@ -1,6 +1,6 @@
 ---
 title: Deepen the Board storage and Board host modules
-status: todo
+status: done
 type: epic
 priority: 1
 depends_on:
@@ -8,7 +8,7 @@ depends_on:
 - orbit-3pxg1n
 area: board
 created_at: 2026-11-13T15:16:47.504007Z
-updated_at: 2026-11-13T15:17:21.085947Z
+updated_at: 2026-11-13T17:59:35.496307Z
 ---
 
 Architecture review 2026-11-13, Board track. Turn the Board host and discovery code into deep modules: callers stop sequencing Git plumbing, and invariants live in one place.

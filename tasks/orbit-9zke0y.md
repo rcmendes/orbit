@@ -4,11 +4,10 @@ status: todo
 type: task
 priority: 3
 labels:
-- needs-triage
 - ready-for-agent
 area: mcp
 created_at: 2026-11-09T14:13:20.600794Z
-updated_at: 2026-11-13T21:36:11.483253Z
+updated_at: 2026-11-13T21:36:11.594344Z
 ---
 
 Architecture review candidate 5, narrowed.

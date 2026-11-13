@@ -10,9 +10,9 @@ area: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 claimed_by: devin
 claimed_at: 2026-11-13T17:16:11.345968Z
-lease_until: 2026-11-13T17:53:41.333581Z
+lease_until: 2026-11-13T18:00:27.105943Z
 created_at: 2026-11-13T15:16:48.100462Z
-updated_at: 2026-11-13T17:23:41.333581Z
+updated_at: 2026-11-13T17:30:27.105943Z
 ---
 
 `Board::needs_migration(Option<&Discovery>)` (src/board.rs ~693) gives different answers depending on which discovery is passed, re-derives "anchored" with its own heuristic, and duplicates classification in `board_migrate::plan_layout`/`is_legacy_local_board`. `doctor::layout_issues` patches the difference (`needs_migration(...) && discovery.legacy.is_none()`).

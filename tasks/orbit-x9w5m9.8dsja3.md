@@ -1,13 +1,16 @@
 ---
 title: One Board host module owns the host remote, orbit refspec, and lock-free network ordering
-status: todo
+status: in_progress
 type: task
 priority: 1
 parent: orbit-x9w5m9
 area: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+claimed_by: devin
+claimed_at: 2026-11-13T16:06:55.235185Z
+lease_until: 2026-11-13T16:36:55.235185Z
 created_at: 2026-11-13T15:16:47.862935Z
-updated_at: 2026-11-13T15:16:47.862935Z
+updated_at: 2026-11-13T16:06:55.235185Z
 ---
 
 Today the Board host lifecycle is held together by caller sequencing across src/board_host.rs, src/board_sync.rs, src/git.rs, and src/commands/mod.rs: `ensure_remote` + unfiltered `git fetch` + `rev_parse refs/remotes/host/orbit` in `sync_once`, `ls_remote` + `fetch_head` in `set_host`, the `SUPPRESSED` atomic, and three open/release/sync sequences in commands/mod.rs.

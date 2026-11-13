@@ -8,7 +8,7 @@ labels:
 depends_on:
 - orbit-wc6fk4
 created_at: 2026-10-31T12:50:18.633126Z
-updated_at: 2026-11-13T15:17:20.849186Z
+updated_at: 2026-11-13T15:17:21.717819Z
 ---
 
 `orbit github status` and a whole-Board `orbit github sync` make one `gh api` call per linked Task, sequentially. On a real Workspace Board (teramigo: 6 repositories, 582 links) neither finishes in a useful time.

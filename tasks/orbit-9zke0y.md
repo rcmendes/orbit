@@ -1,16 +1,13 @@
 ---
 title: Drop MCP argument checks that clap already enforces
-status: in_progress
+status: done
 type: task
 priority: 3
 labels:
 - ready-for-agent
 area: mcp
-claimed_by: devin
-claimed_at: 2026-11-13T21:36:11.688291Z
-lease_until: 2026-11-13T22:06:11.688291Z
 created_at: 2026-11-09T14:13:20.600794Z
-updated_at: 2026-11-13T21:36:11.688291Z
+updated_at: 2026-11-13T22:07:36.219682Z
 ---
 
 Architecture review candidate 5, narrowed.

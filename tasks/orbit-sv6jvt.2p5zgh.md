@@ -10,9 +10,9 @@ area: cli
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 claimed_by: devin
 claimed_at: 2026-11-13T19:03:07.957661Z
-lease_until: 2026-11-13T19:33:07.957661Z
+lease_until: 2026-11-13T20:11:36.573932Z
 created_at: 2026-11-13T15:17:20.578375Z
-updated_at: 2026-11-13T19:03:07.957661Z
+updated_at: 2026-11-13T19:41:36.573932Z
 ---
 
 `cmd_status` (src/remote/commands.rs ~44-413) and `doctor_issues` (~459-596) run the same checks (auth, scopes, repository access, reserved `orbit:in-progress` label, org Issue Fields) separately, and `render_status` re-reads the untyped `serde_json::Value` by key.

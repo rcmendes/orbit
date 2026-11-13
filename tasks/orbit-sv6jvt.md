@@ -3,8 +3,10 @@ title: Deepen the Remote Tracker command modules
 status: todo
 type: epic
 priority: 2
+depends_on:
+- orbit-wc6fk4
 created_at: 2026-11-13T15:17:20.219995Z
-updated_at: 2026-11-13T15:17:20.219995Z
+updated_at: 2026-11-13T15:17:21.185888Z
 ---
 
 Architecture review 2026-11-13, Remote track. Commands build the GitHub client up to 8 times, merge Remote Project lists 6 ways, check Remote Tracker health twice (`cmd_status` and `doctor_issues`), and Triage builds a live client just to read config-only Mapped fields.

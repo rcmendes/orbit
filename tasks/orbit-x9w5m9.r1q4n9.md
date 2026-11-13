@@ -1,6 +1,6 @@
 ---
 title: Resolve Board host names through member Repositories, not the stale workspace catalog
-status: todo
+status: in_progress
 type: task
 priority: 1
 labels:
@@ -8,8 +8,11 @@ labels:
 parent: orbit-x9w5m9
 area: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+claimed_by: devin
+claimed_at: 2026-11-13T17:02:05.959185Z
+lease_until: 2026-11-13T17:32:05.959185Z
 created_at: 2026-11-13T15:16:47.632358Z
-updated_at: 2026-11-13T15:16:47.632358Z
+updated_at: 2026-11-13T17:02:05.959185Z
 ---
 
 `board_host::member_repo_url` (src/board_host.rs) resolves a host name through `workspace::catalog_for_diagnostics`, which reads `.orbit/cache/repositories.json`. Nothing in `src/` writes that file any more (`orbit repo refresh` writes `member-repositories.json`), so on a new Board a host named by Repository never resolves.

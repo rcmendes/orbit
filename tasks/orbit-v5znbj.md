@@ -1,17 +1,14 @@
 ---
 title: GitHub status and full sync cost one API call per linked Task
-status: in_progress
+status: done
 type: task
 priority: 1
 labels:
 - bug
 depends_on:
 - orbit-wc6fk4
-claimed_by: devin
-claimed_at: 2026-11-13T17:26:39.052491Z
-lease_until: 2026-11-13T17:57:01.172445Z
 created_at: 2026-10-31T12:50:18.633126Z
-updated_at: 2026-11-13T17:27:01.172445Z
+updated_at: 2026-11-13T17:40:42.843159Z
 ---
 
 `orbit github status` and a whole-Board `orbit github sync` make one `gh api` call per linked Task, sequentially. On a real Workspace Board (teramigo: 6 repositories, 582 links) neither finishes in a useful time.

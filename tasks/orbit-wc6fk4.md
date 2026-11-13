@@ -1,13 +1,16 @@
 ---
 title: Construct the GitHub client once at the command edge
-status: todo
+status: in_progress
 type: task
 priority: 2
 depends_on:
 - orbit-xmrnsq
 area: cli
+claimed_by: devin
+claimed_at: 2026-11-13T16:41:56.073175Z
+lease_until: 2026-11-13T17:11:56.073175Z
 created_at: 2026-11-09T14:13:20.388275Z
-updated_at: 2026-11-13T15:17:21.608860Z
+updated_at: 2026-11-13T16:41:56.073175Z
 ---
 
 Architecture review candidate 3.

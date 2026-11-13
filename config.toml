@@ -1,6 +1,13 @@
 [board]
 branch = "orbit"
-storage = "worktree"
+areas = [
+    "board",
+    "cli",
+    "docs",
+    "mcp",
+    "release",
+    "setup",
+]
 lease_minutes = 30
 default_priority = 2
 non_ready_labels = [
@@ -14,3 +21,7 @@ lock_timeout_ms = 2000
 [id]
 length = 6
 prefix = "orbit-"
+
+[github.issue_fields]
+area_name = "Area"
+verification_name = "Verification"

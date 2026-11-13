@@ -1,6 +1,6 @@
 ---
 title: Put the Board sync merge engine behind an internal tree seam
-status: in_progress
+status: done
 type: task
 priority: 2
 depends_on:
@@ -13,11 +13,8 @@ checkpoint:
   next: Review and merge into integration/board-host-module, then close the Task. Worktree retained.
 area: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-claimed_by: devin
-claimed_at: 2026-11-13T17:02:06.134850Z
-lease_until: 2026-11-13T17:34:25.337931Z
 created_at: 2026-11-13T15:16:47.981514Z
-updated_at: 2026-11-13T17:09:27.869874Z
+updated_at: 2026-11-13T17:11:32.368099Z
 ---
 
 `merge_trees` (src/board_sync.rs ~868) reads Git trees mid-merge via `git::tree_files`/`git::show_file`, so the ~670 lines of Task, Claim, and Comment merge rules (ADR 0019) are only testable through bare host repos and peer clones.

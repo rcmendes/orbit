@@ -1,6 +1,6 @@
 ---
 title: Fix two-axis review findings from 8ae6fe8..HEAD
-status: in_progress
+status: done
 type: task
 priority: 1
 labels:
@@ -12,11 +12,8 @@ checkpoint:
   next: 'Merge PR #24 after review/CI, then orbit done'
   blocker: none
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-claimed_by: devin
-claimed_at: 2026-11-13T21:01:49.647032Z
-lease_until: 2026-11-13T21:31:49.647032Z
 created_at: 2026-11-13T21:01:45.411052Z
-updated_at: 2026-11-13T21:08:01.870534Z
+updated_at: 2026-11-13T21:16:28.677524Z
 ---
 
 Two-axis review of `git diff 8ae6fe8...HEAD` (epics orbit-x9w5m9, orbit-sv6jvt and related bugs). Findings to fix:

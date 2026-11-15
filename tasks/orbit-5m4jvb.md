@@ -1,11 +1,11 @@
 ---
 title: Nested SubTasks behind board.max_subtask_depth
-status: todo
+status: done
 type: epic
 priority: 1
 repo: orbit
 created_at: 2026-11-15T20:40:16.753827Z
-updated_at: 2026-11-15T20:40:16.753827Z
+updated_at: 2026-11-15T21:29:28.868276Z
 ---
 
 Let a Board opt in to SubTasks that own SubTasks (three levels), like Jira and Linear, without changing Boards that do not opt in.

@@ -1,13 +1,16 @@
 ---
 title: Compact output, --fields, TTY-aware JSON default and schema command
-status: todo
+status: in_progress
 type: task
 priority: 2
 parent: orbit-2tvrn2
 verification: cargo test; orbit list | jq .
+claimed_by: codex-agent-opt-output
+claimed_at: 2026-11-15T13:54:49.114853Z
+lease_until: 2026-11-15T14:24:49.114853Z
 source_key: agent-opt:compact-output
 created_at: 2026-11-15T13:28:19.119169Z
-updated_at: 2026-11-15T13:28:19.119169Z
+updated_at: 2026-11-15T13:54:49.114853Z
 ---
 
 Goal: agents pay only for the fields they use and can validate what they parse.

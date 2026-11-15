@@ -1,16 +1,13 @@
 ---
 title: Structured acceptance criteria and non-goals fields
-status: in_progress
+status: done
 type: task
 priority: 1
 parent: orbit-2tvrn2
-verification: cargo test; orbit add with acceptance, then show --json
-claimed_by: codex-agent-opt-contract
-claimed_at: 2026-11-15T13:35:51.742153Z
-lease_until: 2026-11-15T14:29:04.301878Z
-source_key: agent-opt:structured-contract
 created_at: 2026-11-15T13:28:19.096952Z
-updated_at: 2026-11-15T13:59:04.301878Z
+updated_at: 2026-11-15T14:03:05.303841Z
+source_key: agent-opt:structured-contract
+verification: cargo test; orbit add with acceptance, then show --json
 ---
 
 Goal: the agent contract is parseable data, not a comment.

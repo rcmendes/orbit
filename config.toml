@@ -22,6 +22,6 @@ lock_timeout_ms = 2000
 length = 6
 prefix = "orbit-"
 
-[github.issue_fields]
-area_name = "Area"
-verification_name = "Verification"
+[[repositories]]
+name = "orbit"
+path = "/Users/rodrigomendes/workspace/lab/orbit"

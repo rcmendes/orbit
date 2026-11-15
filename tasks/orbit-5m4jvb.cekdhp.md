@@ -1,18 +1,15 @@
 ---
 title: 7. Batch with nested SubTasks
-status: in_progress
+status: done
 type: task
 priority: 1
 depends_on:
 - orbit-5m4jvb.b87ez6
 parent: orbit-5m4jvb
 repo: orbit
-claimed_by: devin
-claimed_at: 2026-11-15T21:02:38.747937Z
-lease_until: 2026-11-15T21:36:09.578463Z
 source_key: nested-subtasks:t7
 created_at: 2026-11-15T20:40:55.647228Z
-updated_at: 2026-11-15T21:06:09.578463Z
+updated_at: 2026-11-15T21:12:36.524873Z
 ---
 
 Tests: a SubTask under a SubTask added in the same Batch; depth overflow rolls the whole Batch back.

@@ -10,10 +10,10 @@ parent: orbit-5m4jvb
 repo: orbit
 claimed_by: devin
 claimed_at: 2026-11-15T21:02:38.550869Z
-lease_until: 2026-11-15T21:32:38.550869Z
+lease_until: 2026-11-15T21:41:02.001206Z
 source_key: nested-subtasks:t6
 created_at: 2026-11-15T20:40:55.620620Z
-updated_at: 2026-11-15T21:02:38.550869Z
+updated_at: 2026-11-15T21:11:02.001206Z
 ---
 
 tree recurses and accepts a SubTask root; --parent accepts any Task (direct children only); add depth to show and tree JSON.

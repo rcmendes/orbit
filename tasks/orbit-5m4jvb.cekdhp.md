@@ -9,10 +9,10 @@ parent: orbit-5m4jvb
 repo: orbit
 claimed_by: devin
 claimed_at: 2026-11-15T21:02:38.747937Z
-lease_until: 2026-11-15T21:32:38.747937Z
+lease_until: 2026-11-15T21:36:09.578463Z
 source_key: nested-subtasks:t7
 created_at: 2026-11-15T20:40:55.647228Z
-updated_at: 2026-11-15T21:02:38.747937Z
+updated_at: 2026-11-15T21:06:09.578463Z
 ---
 
 Tests: a SubTask under a SubTask added in the same Batch; depth overflow rolls the whole Batch back.

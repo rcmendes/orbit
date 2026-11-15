@@ -1,13 +1,16 @@
 ---
 title: Renew lease implicitly on mutating commands
-status: todo
+status: in_progress
 type: task
 priority: 1
 parent: orbit-2tvrn2
 verification: 'cargo test; manual: claim, wait, checkpoint, confirm lease_until moved'
+claimed_by: codex-agent-opt-lease
+claimed_at: 2026-11-15T13:35:56.702512Z
+lease_until: 2026-11-15T14:05:56.702512Z
 source_key: agent-opt:implicit-lease
 created_at: 2026-11-15T13:28:19.086077Z
-updated_at: 2026-11-15T13:28:19.086077Z
+updated_at: 2026-11-15T13:35:56.702512Z
 ---
 
 Goal: agents never lose a claim because they forgot `heartbeat`.

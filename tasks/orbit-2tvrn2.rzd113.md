@@ -9,10 +9,10 @@ parent: orbit-2tvrn2
 verification: cargo test; compare packet against show + comment list + tree
 claimed_by: codex-agent-opt-context
 claimed_at: 2026-11-15T14:03:58.966109Z
-lease_until: 2026-11-15T14:33:58.966109Z
+lease_until: 2026-11-15T14:37:59.249757Z
 source_key: agent-opt:work-packet
 created_at: 2026-11-15T13:28:19.108252Z
-updated_at: 2026-11-15T14:03:58.966109Z
+updated_at: 2026-11-15T14:07:59.249757Z
 ---
 
 Goal: claim and load context in a single round trip.

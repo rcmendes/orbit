@@ -7,10 +7,10 @@ parent: orbit-2tvrn2
 verification: cargo test; orbit list | jq .
 claimed_by: codex-agent-opt-output
 claimed_at: 2026-11-15T13:54:49.114853Z
-lease_until: 2026-11-15T14:29:04.361908Z
+lease_until: 2026-11-15T14:37:59.193291Z
 source_key: agent-opt:compact-output
 created_at: 2026-11-15T13:28:19.119169Z
-updated_at: 2026-11-15T13:59:04.361908Z
+updated_at: 2026-11-15T14:07:59.193291Z
 ---
 
 Goal: agents pay only for the fields they use and can validate what they parse.

@@ -9,10 +9,10 @@ parent: orbit-2tvrn2
 verification: cargo test
 claimed_by: codex-agent-opt-brief
 claimed_at: 2026-11-15T14:03:45.543800Z
-lease_until: 2026-11-15T14:33:45.543800Z
+lease_until: 2026-11-15T14:37:59.130146Z
 source_key: agent-opt:readiness-lint
 created_at: 2026-11-15T13:28:19.141678Z
-updated_at: 2026-11-15T14:03:45.543800Z
+updated_at: 2026-11-15T14:07:59.130146Z
 ---
 
 Goal: agents do not start from vague tickets.

@@ -1,0 +1,11 @@
+---
+title: Optimize Orbit tasks for AI agents
+status: todo
+type: epic
+priority: 1
+source_key: agent-opt:epic
+created_at: 2026-11-15T13:28:19.075025Z
+updated_at: 2026-11-15T13:28:19.075025Z
+---
+
+Make Orbit tasks cheaper and safer for AI agents to claim, load, execute and hand off. Eight SubTasks, from a structured task contract through git-aware completion.

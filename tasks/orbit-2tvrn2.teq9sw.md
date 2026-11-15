@@ -1,0 +1,24 @@
+---
+title: Renew lease implicitly on mutating commands
+status: todo
+type: task
+priority: 1
+parent: orbit-2tvrn2
+verification: 'cargo test; manual: claim, wait, checkpoint, confirm lease_until moved'
+source_key: agent-opt:implicit-lease
+created_at: 2026-11-15T13:28:19.086077Z
+updated_at: 2026-11-15T13:28:19.086077Z
+---
+
+Goal: agents never lose a claim because they forgot `heartbeat`.
+
+Scope: checkpoint, comment add and update by the claim holder renew the lease. JSON output of claim/show/ready includes `lease_remaining_seconds`. Errors carry an optional `error.hint` with the suggested next command; error codes are documented and enumerable.
+
+Non-goals: a background daemon; `orbit run` wrapper (optional follow-up).
+
+Acceptance criteria:
+- [ ] checkpoint by the holder extends lease_until
+- [ ] comment add by the holder extends lease_until; by others does not
+- [ ] show/claim/ready --json include lease_remaining_seconds for claimed tasks
+- [ ] LOCKED, claim-conflict and stale-claim errors include error.hint
+- [ ] docs/commands.md lists all error codes

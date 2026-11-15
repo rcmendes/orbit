@@ -7,10 +7,10 @@ parent: orbit-2tvrn2
 verification: cargo test; orbit add with acceptance, then show --json
 claimed_by: codex-agent-opt-contract
 claimed_at: 2026-11-15T13:35:51.742153Z
-lease_until: 2026-11-15T14:15:20.638940Z
+lease_until: 2026-11-15T14:21:03.574943Z
 source_key: agent-opt:structured-contract
 created_at: 2026-11-15T13:28:19.096952Z
-updated_at: 2026-11-15T13:45:20.638940Z
+updated_at: 2026-11-15T13:51:03.574943Z
 ---
 
 Goal: the agent contract is parseable data, not a comment.

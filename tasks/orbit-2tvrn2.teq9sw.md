@@ -4,13 +4,13 @@ status: in_progress
 type: task
 priority: 1
 parent: orbit-2tvrn2
+verification: 'cargo test; manual: claim, wait, checkpoint, confirm lease_until moved'
 claimed_by: codex-agent-opt-lease
 claimed_at: 2026-11-15T13:35:56.702512Z
-lease_until: 2026-11-15T14:15:21.826094Z
-created_at: 2026-11-15T13:28:19.086077Z
-updated_at: 2026-11-15T13:45:21.826094Z
+lease_until: 2026-11-15T14:21:03.520038Z
 source_key: agent-opt:implicit-lease
-verification: 'cargo test; manual: claim, wait, checkpoint, confirm lease_until moved'
+created_at: 2026-11-15T13:28:19.086077Z
+updated_at: 2026-11-15T13:51:03.520038Z
 ---
 
 Goal: agents never lose a claim because they forgot `heartbeat`.

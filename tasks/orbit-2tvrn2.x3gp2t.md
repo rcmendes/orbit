@@ -7,10 +7,10 @@ parent: orbit-2tvrn2
 verification: cargo test; two checkpoints then checkpoint list
 claimed_by: codex-agent-opt-history
 claimed_at: 2026-11-15T13:36:02.307238Z
-lease_until: 2026-11-15T14:06:02.307238Z
+lease_until: 2026-11-15T14:06:05.798434Z
 source_key: agent-opt:checkpoint-history
 created_at: 2026-11-15T13:28:19.129977Z
-updated_at: 2026-11-15T13:36:02.307238Z
+updated_at: 2026-11-15T13:36:05.798434Z
 ---
 
 Goal: a successor sees the full handoff trail, not only the latest note.

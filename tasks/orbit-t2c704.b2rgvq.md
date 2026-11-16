@@ -10,7 +10,7 @@ verification: cargo test
 repo: orbit
 source_key: platform:query
 created_at: 2026-11-16T14:58:25.574881Z
-updated_at: 2026-11-16T14:58:25.574881Z
+updated_at: 2026-11-16T16:28:38.523997Z
 ---
 
 Goal: Qualifier search (status:, assignee:, label:), JSON filters, --fields, cursor pagination, prime --max-tokens, per-issue digest and epic rollup.

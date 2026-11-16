@@ -1,6 +1,6 @@
 ---
 title: Review, evidence and escalation
-status: in_progress
+status: done
 type: task
 priority: 2
 depends_on:
@@ -8,12 +8,9 @@ depends_on:
 parent: orbit-t2c704
 verification: cargo test
 repo: orbit
-claimed_by: devin
-claimed_at: 2026-11-16T21:49:11.459093Z
-lease_until: 2026-11-16T22:19:11.459093Z
 source_key: platform:review
 created_at: 2026-11-16T14:58:25.510134Z
-updated_at: 2026-11-16T21:49:11.459093Z
+updated_at: 2026-11-16T22:24:05.256522Z
 ---
 
 Goal: Add In Review with submit and review commands, reviewer different from author, structured evidence (command, exit code, commit, files), attempts, and ask/needs_human escalation.

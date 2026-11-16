@@ -1,6 +1,6 @@
 ---
 title: 'orbit migrate: current Board to the new model'
-status: in_progress
+status: done
 type: task
 priority: 1
 depends_on:
@@ -13,12 +13,9 @@ depends_on:
 parent: orbit-t2c704
 verification: cargo test
 repo: orbit
-claimed_by: devin
-claimed_at: 2026-11-16T19:54:31.947409Z
-lease_until: 2026-11-16T20:24:31.947409Z
 source_key: platform:migrate
 created_at: 2026-11-16T14:58:25.384904Z
-updated_at: 2026-11-16T19:54:31.947409Z
+updated_at: 2026-11-16T20:09:27.247631Z
 ---
 
 Goal: One-shot converter for existing Boards (this repository's included): tasks to issues, status to workflow, depends_on to links, annotations to properties, IDs to keys.

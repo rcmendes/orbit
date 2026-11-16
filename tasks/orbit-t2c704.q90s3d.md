@@ -10,7 +10,7 @@ verification: cargo test
 repo: orbit
 source_key: platform:registry
 created_at: 2026-11-16T14:58:25.408707Z
-updated_at: 2026-11-16T14:58:25.408707Z
+updated_at: 2026-11-16T16:28:38.732613Z
 ---
 
 Goal: Describe each command once (args, output schema, safety hints) and generate the clap surface, MCP tools with readOnly/idempotent/destructive annotations and structured output, JSON Schema and docs/commands.md.

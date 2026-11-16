@@ -1,0 +1,21 @@
+---
+title: Hooks and derived index (opt-in, only if measured)
+status: todo
+type: task
+priority: 3
+depends_on:
+- orbit-t2c704.zc6pr7
+parent: orbit-t2c704
+verification: cargo test
+repo: orbit
+source_key: platform:hooks
+created_at: 2026-11-16T14:58:25.624922Z
+updated_at: 2026-11-16T14:58:25.624922Z
+---
+
+Goal: Local command hooks on events and a rebuildable search index, built only if a benchmark on a large Board shows the plain scan is too slow.
+
+Acceptance criteria:
+- [ ] benchmark documented before building
+- [ ] index rebuilds from files and git
+- [ ] hooks never block a write

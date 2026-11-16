@@ -1,18 +1,15 @@
 ---
 title: Readiness lint and ready --require-brief
-status: in_progress
+status: cancelled
 type: task
 priority: 1
 depends_on:
 - orbit-2tvrn2.5yztht
 parent: orbit-2tvrn2
 verification: cargo test
-claimed_by: codex-agent-opt-brief
-claimed_at: 2026-11-15T14:03:45.543800Z
-lease_until: 2026-11-15T14:37:59.130146Z
 source_key: agent-opt:readiness-lint
 created_at: 2026-11-15T13:28:19.141678Z
-updated_at: 2026-11-15T14:07:59.130146Z
+updated_at: 2026-11-16T16:28:42.604921Z
 ---
 
 Goal: agents do not start from vague tickets.

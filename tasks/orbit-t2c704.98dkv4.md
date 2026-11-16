@@ -10,10 +10,10 @@ verification: cargo test
 repo: orbit
 claimed_by: devin
 claimed_at: 2026-11-16T16:31:11.653265Z
-lease_until: 2026-11-16T17:01:11.653265Z
+lease_until: 2026-11-16T17:51:40.653095Z
 source_key: platform:fields
 created_at: 2026-11-16T14:58:25.333371Z
-updated_at: 2026-11-16T16:31:11.653265Z
+updated_at: 2026-11-16T17:21:40.653095Z
 ---
 
 Goal: Promote area and repo labels to component and repository fields; rename annotations to namespaced properties; add external_id.

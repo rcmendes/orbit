@@ -10,7 +10,7 @@ verification: cargo test
 repo: orbit
 source_key: platform:policy
 created_at: 2026-11-16T14:58:25.485249Z
-updated_at: 2026-11-16T14:58:25.485249Z
+updated_at: 2026-11-16T16:28:38.295368Z
 ---
 
 Goal: Declarative rules at transitions, enforced in ops.rs so CLI, MCP and batch share them: required fields, evidence, WIP limit, max attempts, readiness lint on Backlog to Ready.

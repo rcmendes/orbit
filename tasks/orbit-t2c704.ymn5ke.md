@@ -11,7 +11,7 @@ verification: cargo test
 repo: orbit
 source_key: platform:profiles
 created_at: 2026-11-16T14:58:25.649014Z
-updated_at: 2026-11-16T14:58:25.649014Z
+updated_at: 2026-11-16T16:28:38.933053Z
 ---
 
 Goal: Profile TOML format (requires, optional, vocabulary mapping, workflow template, hold/role names), orbit setup <plugin>, doctor validation, capability negotiation errors that say what is missing.

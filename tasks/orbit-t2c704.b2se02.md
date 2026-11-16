@@ -10,7 +10,7 @@ verification: orbit tree
 repo: orbit
 source_key: platform:rescope-agent-opt
 created_at: 2026-11-16T14:58:25.696175Z
-updated_at: 2026-11-16T14:58:25.696175Z
+updated_at: 2026-11-16T16:28:50.127200Z
 ---
 
 Goal: The existing epic orbit-2tvrn2 was designed on the old model and has three stale claims; fold its goals into the new epic or close it.

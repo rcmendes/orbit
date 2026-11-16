@@ -1,18 +1,15 @@
 ---
 title: 'One-call work packet: --context on ready --claim and claim'
-status: in_progress
+status: cancelled
 type: task
 priority: 1
 depends_on:
 - orbit-2tvrn2.5yztht
 parent: orbit-2tvrn2
 verification: cargo test; compare packet against show + comment list + tree
-claimed_by: codex-agent-opt-context
-claimed_at: 2026-11-15T14:03:58.966109Z
-lease_until: 2026-11-15T14:37:59.249757Z
 source_key: agent-opt:work-packet
 created_at: 2026-11-15T13:28:19.108252Z
-updated_at: 2026-11-15T14:07:59.249757Z
+updated_at: 2026-11-16T16:28:43.022696Z
 ---
 
 Goal: claim and load context in a single round trip.

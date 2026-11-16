@@ -10,10 +10,10 @@ verification: cargo test
 repo: orbit
 claimed_by: devin
 claimed_at: 2026-11-16T16:28:27.303411Z
-lease_until: 2026-11-16T17:52:18.525096Z
+lease_until: 2026-11-16T18:00:09.047949Z
 source_key: platform:workflow
 created_at: 2026-11-16T14:58:25.232938Z
-updated_at: 2026-11-16T17:22:18.525096Z
+updated_at: 2026-11-16T17:30:09.047949Z
 ---
 
 Goal: Replace the hard-coded state machine in transition.rs with a Board-defined workflow: statuses with a category (todo, active, done, canceled), named transitions, resolution on closing, allowed_transitions in output.

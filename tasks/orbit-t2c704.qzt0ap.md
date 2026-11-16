@@ -1,6 +1,6 @@
 ---
 title: Profile for mattpocock/skills
-status: in_progress
+status: done
 type: task
 priority: 1
 depends_on:
@@ -9,12 +9,9 @@ depends_on:
 parent: orbit-t2c704
 verification: cargo test
 repo: orbit
-claimed_by: devin
-claimed_at: 2026-11-16T21:50:00.563714Z
-lease_until: 2026-11-16T22:20:00.563714Z
 source_key: platform:profile-matt
 created_at: 2026-11-16T14:58:25.674932Z
-updated_at: 2026-11-16T21:50:00.563714Z
+updated_at: 2026-11-16T22:07:31.595043Z
 ---
 
 Goal: Minimum profile: map needs-triage to status Triage, needs-info to Needs Info, ready-for-agent to Ready, ready-for-human to a human assignee kind, wontfix to resolution Won't Do, bug/enhancement to issue types bug/story; regenerate docs/agents/issue-tracker.md and triage-labels.md from the profile.

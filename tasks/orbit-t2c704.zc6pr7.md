@@ -1,6 +1,6 @@
 ---
 title: Scheduler strategies (opt-in)
-status: in_progress
+status: done
 type: task
 priority: 3
 depends_on:
@@ -8,12 +8,9 @@ depends_on:
 parent: orbit-t2c704
 verification: cargo test
 repo: orbit
-claimed_by: devin
-claimed_at: 2026-11-17T11:50:42.239457Z
-lease_until: 2026-11-17T12:20:42.239457Z
 source_key: platform:scheduler
 created_at: 2026-11-16T14:58:25.599995Z
-updated_at: 2026-11-17T11:50:42.239457Z
+updated_at: 2026-11-17T13:08:01.136515Z
 ---
 
 Goal: ready strategies: critical-path, touches overlap avoidance, capability claim, WIP limits.

@@ -1,7 +1,8 @@
 ---
 title: kinetic status uses the store rollup
-status: in_progress
+status: done
 key: ORBIT-148
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -9,16 +10,10 @@ links:
   target: orbit-hshyvj
 parent: orbit-4mrqnt
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T20:24:14.598050Z
-  lease_until: 2026-11-18T20:54:14.598050Z
 reporter: rodrigomendes
 source_key: kinetic:r2:rollup
 created_at: 2026-11-18T19:06:19.340234Z
-updated_at: 2026-11-18T20:24:14.598050Z
+updated_at: 2026-11-18T20:24:14.708218Z
 ---
 
 Goal: kinetic status reads done, blocked and open counts from store.rollup (Orbit digest) instead of reading every ticket; local computes the same from state.json.

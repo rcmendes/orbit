@@ -1,21 +1,16 @@
 ---
 title: Ticket store capabilities() and has() on the interface
-status: in_progress
+status: done
 key: ORBIT-136
+resolution: completed
 type: sub-task
 priority: high
 parent: orbit-zd1krr
 repository: orbit
-assignee:
-  name: claude-capabilities
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T14:12:23.173386Z
-  lease_until: 2026-11-18T14:42:23.173386Z
 reporter: rodrigomendes
 source_key: kinetic:cap-interface
 created_at: 2026-11-18T13:04:38.400309Z
-updated_at: 2026-11-18T14:18:12.990445Z
+updated_at: 2026-11-18T15:23:39.557591Z
 ---
 
 Goal: Add `capabilities() -> frozenset[str]` to the kinetic `TicketStore` Protocol and a `has(store, cap)` helper. The local store returns an empty set. Kinetic asks the store, never names it.

@@ -15,7 +15,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:r2:contract
 created_at: 2026-11-18T19:06:19.231901Z
-updated_at: 2026-11-18T19:10:32.702483Z
+updated_at: 2026-11-18T19:28:55.227516Z
 ---
 
 Goal: Define the new capability names and contracts in ticket_store.py and add tests/store_contract.py, run against every store; a capability section runs only for stores that declare it.

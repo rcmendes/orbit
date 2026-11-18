@@ -1,20 +1,22 @@
 ---
 title: Add orbit github status and diagnostics
 status: done
-type: task
-priority: 1
+key: ORBIT-15
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-ytwjhm.z30hsp
+links:
+- type: blocks
+  target: orbit-ytwjhm.z30hsp
 parent: orbit-ytwjhm
 checkpoint:
   by: impl-v8vgqe
   at: 2026-10-28T16:04:49.942668Z
   progress: 'Implemented and committed read-only GitHub status plus doctor diagnostics, docs/help, and integration coverage. Merged latest integrate/orbit-ytwjhm at 4aa7a350 into the ticket branch as e2657eb, preserving status diagnostics and full/basic mode plus opt-in field creation. Final cargo test: 385 passed.'
   next: Await integration merger; do not mark ticket done until merged.
-area: cli
+component: cli
 created_at: 2026-10-28T15:23:57.647591Z
 updated_at: 2026-10-28T16:06:45.286769Z
 ---

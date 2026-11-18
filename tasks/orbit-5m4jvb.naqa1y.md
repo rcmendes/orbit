@@ -1,10 +1,11 @@
 ---
 title: '1. ADR 0021 and glossary: nested SubTasks behind a Board setting'
 status: done
-type: task
-priority: 1
+key: ORBIT-92
+type: sub-task
+priority: high
 parent: orbit-5m4jvb
-repo: orbit
+repository: orbit
 source_key: nested-subtasks:t1
 created_at: 2026-11-15T20:40:55.497518Z
 updated_at: 2026-11-15T20:56:35.488668Z

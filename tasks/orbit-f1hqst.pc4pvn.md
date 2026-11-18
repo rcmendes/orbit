@@ -1,21 +1,29 @@
 ---
 title: Add Workspace-aware doctor diagnostics
 status: done
-type: task
-priority: 2
+key: ORBIT-31
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.84hvkj
-- orbit-f1hqst.ajym98
-- orbit-f1hqst.r02zj4
-- orbit-f1hqst.a2xpf8
-- orbit-f1hqst.b2w48k
-- orbit-f1hqst.35n35x
-- orbit-f1hqst.vh1xg8
+links:
+- type: blocks
+  target: orbit-f1hqst.84hvkj
+- type: blocks
+  target: orbit-f1hqst.ajym98
+- type: blocks
+  target: orbit-f1hqst.r02zj4
+- type: blocks
+  target: orbit-f1hqst.a2xpf8
+- type: blocks
+  target: orbit-f1hqst.b2w48k
+- type: blocks
+  target: orbit-f1hqst.35n35x
+- type: blocks
+  target: orbit-f1hqst.vh1xg8
 parent: orbit-f1hqst
-area: cli
+component: cli
 created_at: 2026-10-28T22:48:35.120531Z
 updated_at: 2026-10-29T11:05:52.408718Z
 ---

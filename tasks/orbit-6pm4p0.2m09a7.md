@@ -1,8 +1,9 @@
 ---
 title: Add structured agent metadata and shared project guidance
 status: done
-type: task
-priority: 2
+key: ORBIT-4
+type: sub-task
+priority: medium
 parent: orbit-6pm4p0
 created_at: 2026-10-28T14:07:19.676388Z
 updated_at: 2026-10-28T14:33:36.153105Z

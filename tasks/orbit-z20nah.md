@@ -1,8 +1,9 @@
 ---
 title: Persist claim checkpoints across agent handoffs
 status: done
+key: ORBIT-1
 type: task
-priority: 2
+priority: medium
 created_at: 2026-10-28T14:07:08.761511Z
 updated_at: 2026-10-28T14:40:07.268761Z
 ---

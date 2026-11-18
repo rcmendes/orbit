@@ -1,8 +1,9 @@
 ---
 title: Add multi-repository GitHub Issue provider and bidirectional sync
 status: done
-type: task
-priority: 2
+key: ORBIT-3
+type: sub-task
+priority: medium
 parent: orbit-6pm4p0
 created_at: 2026-10-28T14:07:19.613572Z
 updated_at: 2026-10-28T14:40:23.003238Z

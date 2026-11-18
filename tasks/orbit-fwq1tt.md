@@ -1,8 +1,9 @@
 ---
 title: Local-first revamp
 status: done
+key: ORBIT-50
 type: epic
-priority: 1
+priority: high
 created_at: 2026-11-12T01:48:52.599059Z
 updated_at: 2026-11-12T15:40:18.250512Z
 ---

@@ -1,14 +1,17 @@
 ---
 title: Review and evidence integration
-status: todo
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.sk5mdb
-- orbit-zd1krr.acvzbb
+status: ready
+key: ORBIT-129
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.sk5mdb
+- type: blocks
+  target: orbit-zd1krr.acvzbb
 parent: orbit-zd1krr
 verification: kinetic tests
-repo: orbit
+repository: orbit
 source_key: kinetic:review
 created_at: 2026-11-16T14:58:25.893740Z
 updated_at: 2026-11-16T14:58:25.893740Z

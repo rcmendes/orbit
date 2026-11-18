@@ -1,8 +1,9 @@
 ---
 title: Add explicit GitHub basic mode for personal accounts
 status: done
-type: task
-priority: 1
+key: ORBIT-12
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T15:39:04.804690Z
   progress: Implemented and documented basic mode; merged latest integration branch updates including URL-based adopt and single-linked-repository create. GitHub/Triage focused tests pass after merge. Clippy reports pre-existing repo lints.
   next: Run final clippy on merged tip, verify clean branch includes current integration tip, then close ticket with the lint limitation recorded.
-area: cli
+component: cli
 created_at: 2026-10-28T15:23:46.609777Z
 updated_at: 2026-10-28T15:42:25.365128Z
 ---

@@ -1,13 +1,15 @@
 ---
 title: Rewrite tracker adapter on canonical vocabulary
-status: todo
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.vm0tp3
+status: ready
+key: ORBIT-124
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.vm0tp3
 parent: orbit-zd1krr
 verification: kinetic tests
-repo: orbit
+repository: orbit
 source_key: kinetic:vocab
 created_at: 2026-11-16T14:58:25.765566Z
 updated_at: 2026-11-16T14:58:25.765566Z

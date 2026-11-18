@@ -1,10 +1,12 @@
 ---
 title: Board host and orbit board sync
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-fwq1tt.3xfxcm
+key: ORBIT-54
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-fwq1tt.3xfxcm
 parent: orbit-fwq1tt
 created_at: 2026-11-12T01:48:53.088862Z
 updated_at: 2026-11-12T12:10:58.304311Z

@@ -1,8 +1,9 @@
 ---
 title: Use setup's orbit-command matcher in doctor
 status: done
+key: ORBIT-49
 type: task
-priority: 2
+priority: medium
 labels:
 - bug
 checkpoint:
@@ -10,7 +11,7 @@ checkpoint:
   at: 2026-11-09T15:35:38.710584Z
   progress: PR opened; fmt, clippy, tests pass on macOS
   next: Confirm Windows CI, merge, then orbit done
-area: setup
+component: setup
 created_at: 2026-11-09T14:13:20.709565Z
 updated_at: 2026-11-09T15:48:42.838340Z
 ---

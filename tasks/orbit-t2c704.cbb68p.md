@@ -1,13 +1,15 @@
 ---
 title: Named priorities
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.v6cyff
+key: ORBIT-104
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.v6cyff
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:priority
 created_at: 2026-11-16T14:58:25.257383Z
 updated_at: 2026-11-16T16:41:55.272434Z

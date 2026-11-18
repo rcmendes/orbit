@@ -1,8 +1,9 @@
 ---
 title: Board host on a local repo pushes to that repo's origin
 status: done
+key: ORBIT-61
 type: task
-priority: 1
+priority: high
 checkpoint:
   by: claude
   at: 2026-11-13T00:18:00.487755Z

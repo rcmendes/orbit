@@ -1,8 +1,9 @@
 ---
 title: Optimize Orbit tasks for AI agents
 status: cancelled
+key: ORBIT-81
 type: epic
-priority: 1
+priority: high
 source_key: agent-opt:epic
 created_at: 2026-11-15T13:28:19.075025Z
 updated_at: 2026-11-16T16:28:47.525399Z

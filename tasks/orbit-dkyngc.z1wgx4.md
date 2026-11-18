@@ -1,8 +1,9 @@
 ---
 title: Document Matt Pocock compatibility boundary and agent-brief handoff
 status: done
-type: task
-priority: 2
+key: ORBIT-8
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T15:33:47.528206Z
   progress: Documented the Orbit vs Matt Pocock triage boundary and added docs/agents/agent-brief.md. Commit 5d8906e on ticket/orbit-dkyngc.z1wgx4. Wayfinding command examples and the Errors table were left for the other tickets. integrate/orbit-dkyngc was already contained; no merge conflict.
   next: merge to integrate/orbit-dkyngc
-area: docs
+component: docs
 created_at: 2026-10-28T15:20:07.774349Z
 updated_at: 2026-10-28T15:51:50.388171Z
 ---

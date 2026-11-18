@@ -1,12 +1,14 @@
 ---
 title: Compute the Legacy layout verdict once, in a single discovery pass
 status: done
-type: task
-priority: 3
-depends_on:
-- orbit-x9w5m9.q3ygha
+key: ORBIT-72
+type: sub-task
+priority: low
+links:
+- type: blocks
+  target: orbit-x9w5m9.q3ygha
 parent: orbit-x9w5m9
-area: board
+component: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:16:48.100462Z
 updated_at: 2026-11-13T17:59:35.376282Z

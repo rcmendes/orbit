@@ -1,10 +1,12 @@
 ---
 title: Scope task lists to the current Repository and make Areas per-Board
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-fwq1tt.yq3fwx
+key: ORBIT-53
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-fwq1tt.yq3fwx
 parent: orbit-fwq1tt
 created_at: 2026-11-12T01:48:52.981584Z
 updated_at: 2026-11-12T13:14:33.615277Z

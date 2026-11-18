@@ -1,8 +1,9 @@
 ---
 title: Stop Board discovery from re-attaching orbit worktrees
 status: done
-type: task
-priority: 1
+key: ORBIT-69
+type: sub-task
+priority: high
 labels:
 - bug
 parent: orbit-x9w5m9
@@ -11,7 +12,7 @@ checkpoint:
   at: 2026-11-13T17:06:25.574092Z
   progress: Committed read-only discovery, single-pass Board access, orphan migration hint, regression tests and docs in 35a9805. Full cargo test passed; final post-merge rerun underway.
   next: Merge ticket/orbit-x9w5m9.q3ygha into integration/board-host-module; retain doctor --fix as explicit legacy restoration before migrate.
-area: board
+component: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:16:47.748546Z
 updated_at: 2026-11-13T17:11:32.254782Z

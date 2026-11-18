@@ -1,12 +1,13 @@
 ---
 title: Remove Matt Pocock from orbit init agent discovery and selection
 status: done
+key: ORBIT-34
 type: task
-priority: 1
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-area: setup
+component: setup
 created_at: 2026-10-31T12:45:31.323349Z
 updated_at: 2026-10-31T12:49:11.961156Z
 ---

@@ -1,20 +1,22 @@
 ---
 title: Build and browse the Remote Issue catalog
 status: done
-type: task
-priority: 1
+key: ORBIT-26
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.r02zj4
+links:
+- type: blocks
+  target: orbit-f1hqst.r02zj4
 parent: orbit-f1hqst
 checkpoint:
   by: rodrigomendes
   at: 2026-10-28T23:31:24.691693Z
   progress: Committed catalog implementation and docs (9707cb5, 5e8c908); full tests and clippy pass. Merged current integration tip 4fe3bbd; ticket remains open/in progress.
   next: Ready for review; do not close ticket.
-area: board
+component: board
 created_at: 2026-10-28T22:47:50.427118Z
 updated_at: 2026-10-28T23:33:22.495276Z
 ---

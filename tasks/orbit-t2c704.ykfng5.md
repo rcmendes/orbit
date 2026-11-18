@@ -1,13 +1,15 @@
 ---
 title: Changelog and event feed with cursor
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.dveg77
+key: ORBIT-115
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.dveg77
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:feed
 created_at: 2026-11-16T14:58:25.547861Z
 updated_at: 2026-11-16T23:32:22.786163Z

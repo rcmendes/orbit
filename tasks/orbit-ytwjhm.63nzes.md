@@ -1,16 +1,19 @@
 ---
 title: Add actionable GitHub remediation errors
 status: done
-type: task
-priority: 1
+key: ORBIT-18
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-ytwjhm.z30hsp
-- orbit-ytwjhm.v8vgqe
+links:
+- type: blocks
+  target: orbit-ytwjhm.z30hsp
+- type: blocks
+  target: orbit-ytwjhm.v8vgqe
 parent: orbit-ytwjhm
-area: cli
+component: cli
 created_at: 2026-10-28T15:24:06.082078Z
 updated_at: 2026-10-28T16:19:35.057893Z
 ---

@@ -1,15 +1,17 @@
 ---
 title: Discover and manage Workspace repositories
 status: done
-type: task
-priority: 1
+key: ORBIT-24
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.84hvkj
+links:
+- type: blocks
+  target: orbit-f1hqst.84hvkj
 parent: orbit-f1hqst
-area: setup
+component: setup
 created_at: 2026-10-28T22:47:25.108099Z
 updated_at: 2026-10-28T23:20:43.562063Z
 ---

@@ -1,6 +1,8 @@
+contract = "1.0.0"
+
 [board]
 branch = "orbit"
-areas = [
+components = [
     "board",
     "cli",
     "docs",
@@ -9,7 +11,13 @@ areas = [
     "setup",
 ]
 lease_minutes = 30
-default_priority = 2
+default_priority = "medium"
+priorities = [
+    "highest",
+    "high",
+    "medium",
+    "low",
+]
 non_ready_labels = [
     "needs-triage",
     "needs-info",
@@ -25,3 +33,6 @@ prefix = "orbit-"
 [[repositories]]
 name = "orbit"
 path = "/Users/rodrigomendes/workspace/lab/orbit"
+
+[workflow]
+template = "standard"

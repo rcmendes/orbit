@@ -1,8 +1,9 @@
 ---
 title: Resolve final GitHub integration review findings
 status: done
-type: task
-priority: 2
+key: ORBIT-20
+type: sub-task
+priority: medium
 parent: orbit-ytwjhm
 checkpoint:
   by: impl-review

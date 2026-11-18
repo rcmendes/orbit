@@ -1,13 +1,15 @@
 ---
 title: Review, evidence and escalation
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.9wkyhx
+key: ORBIT-114
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.9wkyhx
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:review
 created_at: 2026-11-16T14:58:25.510134Z
 updated_at: 2026-11-16T22:24:05.256522Z

@@ -1,11 +1,14 @@
 ---
 title: Deepen the Remote Tracker command modules
 status: done
+key: ORBIT-73
 type: epic
-priority: 2
-depends_on:
-- orbit-wc6fk4
-- orbit-v5znbj
+priority: medium
+links:
+- type: blocks
+  target: orbit-wc6fk4
+- type: blocks
+  target: orbit-v5znbj
 created_at: 2026-11-13T15:17:20.219995Z
 updated_at: 2026-11-13T19:58:24.715392Z
 ---

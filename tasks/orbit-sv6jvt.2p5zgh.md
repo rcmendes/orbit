@@ -1,12 +1,14 @@
 ---
 title: One typed Remote Tracker diagnosis shared by remote status and doctor
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-wc6fk4
+key: ORBIT-76
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-wc6fk4
 parent: orbit-sv6jvt
-area: cli
+component: cli
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:17:20.578375Z
 updated_at: 2026-11-13T19:58:23.177929Z

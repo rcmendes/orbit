@@ -1,11 +1,13 @@
 ---
 title: Share one create-and-link path for GitHub create and auto-push
 status: done
+key: ORBIT-45
 type: task
-priority: 1
-depends_on:
-- orbit-8h2smr
-area: cli
+priority: high
+links:
+- type: blocks
+  target: orbit-8h2smr
+component: cli
 created_at: 2026-11-09T14:13:20.279745Z
 updated_at: 2026-11-09T23:48:05.590675Z
 ---

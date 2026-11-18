@@ -1,9 +1,10 @@
 ---
 title: 'Orbit platform: market-standard issue model, modules and profiles'
 status: done
+key: ORBIT-100
 type: epic
-priority: 1
-repo: orbit
+priority: high
+repository: orbit
 source_key: platform:epic
 created_at: 2026-11-16T14:58:25.147358Z
 updated_at: 2026-11-17T15:10:06.619162Z

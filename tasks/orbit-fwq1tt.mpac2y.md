@@ -1,10 +1,12 @@
 ---
 title: Orbit remote-tracker port with GitHub as the first adapter
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-fwq1tt.yq3fwx
+key: ORBIT-55
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-fwq1tt.yq3fwx
 parent: orbit-fwq1tt
 created_at: 2026-11-12T01:48:53.196131Z
 updated_at: 2026-11-12T13:48:54.447596Z

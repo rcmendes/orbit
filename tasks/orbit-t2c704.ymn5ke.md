@@ -1,14 +1,17 @@
 ---
 title: Profile framework and workflow templates
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.e5pyzj
-- orbit-t2c704.9pjabn
+key: ORBIT-119
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.e5pyzj
+- type: blocks
+  target: orbit-t2c704.9pjabn
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:profiles
 created_at: 2026-11-16T14:58:25.649014Z
 updated_at: 2026-11-16T20:52:34.448032Z

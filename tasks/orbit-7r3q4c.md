@@ -1,8 +1,9 @@
 ---
 title: Inherit Workspace Board configuration during migration and infer organization on refresh
 status: done
+key: ORBIT-32
 type: task
-priority: 1
+priority: high
 labels:
 - bug
 - ready-for-agent

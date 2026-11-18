@@ -1,9 +1,10 @@
 ---
 title: Refactor kinetic onto the new Orbit platform
-status: todo
+status: ready
+key: ORBIT-122
 type: epic
-priority: 1
-repo: orbit
+priority: high
+repository: orbit
 source_key: kinetic:epic
 created_at: 2026-11-16T14:58:25.718361Z
 updated_at: 2026-11-16T14:58:25.718361Z

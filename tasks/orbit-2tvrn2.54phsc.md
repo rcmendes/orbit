@@ -1,15 +1,17 @@
 ---
 title: 'Git-aware done: verify branch, record commit, draft comment from checkpoints'
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-2tvrn2.x3gp2t
+key: ORBIT-89
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-2tvrn2.x3gp2t
 parent: orbit-2tvrn2
+verification: cargo test; integration test with a temp repo
+source_key: agent-opt:git-aware-done
 created_at: 2026-11-15T13:28:19.163615Z
 updated_at: 2026-11-15T13:54:30.875426Z
-source_key: agent-opt:git-aware-done
-verification: cargo test; integration test with a temp repo
 ---
 
 Goal: closing a task is tied to real work in git.

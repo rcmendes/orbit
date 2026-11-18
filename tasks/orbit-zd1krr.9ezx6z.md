@@ -1,13 +1,15 @@
 ---
 title: Per-role identities, assignee and leases
-status: todo
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.1dbg2d
+status: ready
+key: ORBIT-128
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.1dbg2d
 parent: orbit-zd1krr
 verification: kinetic tests
-repo: orbit
+repository: orbit
 source_key: kinetic:identity
 created_at: 2026-11-16T14:58:25.870176Z
 updated_at: 2026-11-16T14:58:25.870176Z

@@ -1,20 +1,22 @@
 ---
 title: Import Remote Issues into Linked Tasks
 status: done
-type: task
-priority: 1
+key: ORBIT-28
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.a2xpf8
+links:
+- type: blocks
+  target: orbit-f1hqst.a2xpf8
 parent: orbit-f1hqst
 checkpoint:
   by: rodrigomendes
   at: 2026-10-28T23:33:49.908654Z
   progress: Remote Issue import implementation is running in workspace-import; catalog prerequisite is merged.
   next: Review, merge, close ticket.
-area: cli
+component: cli
 created_at: 2026-10-28T22:48:01.175045Z
 updated_at: 2026-10-28T23:50:04.386360Z
 ---

@@ -1,8 +1,9 @@
 ---
 title: Triage
 status: done
+key: ORBIT-2
 type: epic
-priority: 2
+priority: medium
 created_at: 2026-10-28T14:07:08.818604Z
 updated_at: 2026-10-28T14:46:38.906249Z
 ---

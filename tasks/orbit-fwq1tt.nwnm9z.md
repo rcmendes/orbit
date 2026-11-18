@@ -1,10 +1,12 @@
 ---
 title: Triage works on Local Tasks
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-fwq1tt.mpac2y
+key: ORBIT-57
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-fwq1tt.mpac2y
 parent: orbit-fwq1tt
 created_at: 2026-11-12T01:48:53.438605Z
 updated_at: 2026-11-12T14:13:48.157484Z

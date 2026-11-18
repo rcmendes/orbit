@@ -1,21 +1,24 @@
 ---
 title: Set up coding agents across Workspace repositories
 status: done
-type: task
-priority: 1
+key: ORBIT-25
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.84hvkj
-- orbit-f1hqst.r02zj4
+links:
+- type: blocks
+  target: orbit-f1hqst.84hvkj
+- type: blocks
+  target: orbit-f1hqst.r02zj4
 parent: orbit-f1hqst
 checkpoint:
   by: rodrigomendes
   at: 2026-10-28T23:33:49.729900Z
   progress: Workspace agent setup implementation is running in workspace-agent-setup; prerequisite init and repo discovery are merged.
   next: Review, merge, close ticket.
-area: setup
+component: setup
 created_at: 2026-10-28T22:47:34.547399Z
 updated_at: 2026-10-28T23:44:49.457200Z
 ---

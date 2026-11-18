@@ -1,13 +1,15 @@
 ---
 title: Query, search, fields, pagination, digest
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.ykfng5
+key: ORBIT-116
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.ykfng5
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:query
 created_at: 2026-11-16T14:58:25.574881Z
 updated_at: 2026-11-17T11:50:42.018605Z

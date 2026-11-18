@@ -1,20 +1,22 @@
 ---
 title: Add opt-in GitHub Issue Field creation
 status: done
-type: task
-priority: 2
+key: ORBIT-16
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-ytwjhm.z30hsp
+links:
+- type: blocks
+  target: orbit-ytwjhm.z30hsp
 parent: orbit-ytwjhm
 checkpoint:
   by: impl-q567ya
   at: 2026-10-28T15:52:32.338615Z
   progress: Implementation commit 61e3ec6 is complete; merged integrate/orbit-ytwjhm (a43eac8) into the ticket branch in merge commit 92bba7a, resolved conflicts retaining basic-mode updates, and post-merge full suite passed (379 tests). Ticket remains in progress pending the integration merger.
   next: Integration merger to merge ticket branch into integrate/orbit-ytwjhm; do not close ticket before that merge.
-area: setup
+component: setup
 created_at: 2026-10-28T15:23:57.708934Z
 updated_at: 2026-10-28T15:53:51.280936Z
 ---

@@ -1,12 +1,14 @@
 ---
 title: 7. Batch with nested SubTasks
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-5m4jvb.b87ez6
+key: ORBIT-98
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-5m4jvb.b87ez6
 parent: orbit-5m4jvb
-repo: orbit
+repository: orbit
 source_key: nested-subtasks:t7
 created_at: 2026-11-15T20:40:55.647228Z
 updated_at: 2026-11-15T21:12:36.524873Z

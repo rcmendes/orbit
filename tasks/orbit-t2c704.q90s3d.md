@@ -1,13 +1,15 @@
 ---
 title: Single command registry generating CLI, MCP, JSON Schema and docs
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.vm0tp3
+key: ORBIT-110
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.vm0tp3
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:registry
 created_at: 2026-11-16T14:58:25.408707Z
 updated_at: 2026-11-16T20:24:03.449970Z

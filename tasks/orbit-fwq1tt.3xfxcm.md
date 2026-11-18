@@ -1,8 +1,9 @@
 ---
 title: orbit migrate and standalone Board folder layout
 status: done
-type: task
-priority: 1
+key: ORBIT-51
+type: sub-task
+priority: high
 parent: orbit-fwq1tt
 created_at: 2026-11-12T01:48:52.766464Z
 updated_at: 2026-11-12T11:35:48.698269Z

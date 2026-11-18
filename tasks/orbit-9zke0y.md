@@ -1,11 +1,12 @@
 ---
 title: Drop MCP argument checks that clap already enforces
 status: done
+key: ORBIT-48
 type: task
-priority: 3
+priority: low
 labels:
 - ready-for-agent
-area: mcp
+component: mcp
 created_at: 2026-11-09T14:13:20.600794Z
 updated_at: 2026-11-13T22:07:36.219682Z
 ---

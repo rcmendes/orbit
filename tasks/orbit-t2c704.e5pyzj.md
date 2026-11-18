@@ -1,13 +1,15 @@
 ---
 title: Errors, versioning, capabilities and golden tests
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.q90s3d
+key: ORBIT-111
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.q90s3d
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:contract
 created_at: 2026-11-16T14:58:25.434336Z
 updated_at: 2026-11-16T20:35:20.880736Z

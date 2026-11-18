@@ -1,14 +1,15 @@
 ---
 title: Merge workspace child-Board walks and centralize Board path literals
 status: done
+key: ORBIT-47
 type: task
-priority: 2
+priority: medium
 checkpoint:
   by: claude
   at: 2026-11-09T20:04:28.068922Z
   progress: PR opened; fmt, clippy, tests pass
   next: Merge, then orbit done
-area: board
+component: board
 created_at: 2026-11-09T14:13:20.491675Z
 updated_at: 2026-11-09T20:09:29.461790Z
 ---

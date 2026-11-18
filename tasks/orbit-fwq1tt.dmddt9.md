@@ -1,10 +1,12 @@
 ---
 title: Hide remote details unless a Remote Tracker is configured
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-fwq1tt.mpac2y
+key: ORBIT-58
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-fwq1tt.mpac2y
 parent: orbit-fwq1tt
 created_at: 2026-11-12T01:48:53.557614Z
 updated_at: 2026-11-12T14:40:55.481581Z

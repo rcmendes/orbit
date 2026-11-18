@@ -1,8 +1,9 @@
 ---
 title: Add Workspace-root initialization and Board discovery
 status: done
-type: task
-priority: 1
+key: ORBIT-22
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T23:00:39.033041Z
   progress: Created integration/workspace-issue-catalog; TDD implementation running in worktree workspace-init.
   next: Review and merge init ticket, then advance ready frontier.
-area: board
+component: board
 created_at: 2026-10-28T22:47:09.472535Z
 updated_at: 2026-10-28T23:09:56.434183Z
 ---

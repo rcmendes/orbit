@@ -1,12 +1,14 @@
 ---
 title: GitHub status and full sync cost one API call per linked Task
 status: done
+key: ORBIT-35
 type: task
-priority: 1
+priority: high
 labels:
 - bug
-depends_on:
-- orbit-wc6fk4
+links:
+- type: blocks
+  target: orbit-wc6fk4
 created_at: 2026-10-31T12:50:18.633126Z
 updated_at: 2026-11-13T17:40:42.843159Z
 ---

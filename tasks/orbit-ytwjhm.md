@@ -1,8 +1,9 @@
 ---
 title: GitHub integration UX hardening
 status: done
+key: ORBIT-10
 type: epic
-priority: 2
+priority: medium
 labels:
 - enhancement
 created_at: 2026-10-28T15:23:33.240523Z

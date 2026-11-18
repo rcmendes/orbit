@@ -1,20 +1,22 @@
 ---
 title: Add interactive human review for Triage proposals
 status: done
-type: task
-priority: 2
+key: ORBIT-17
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-ytwjhm.v8vgqe
+links:
+- type: blocks
+  target: orbit-ytwjhm.v8vgqe
 parent: orbit-ytwjhm
 checkpoint:
   by: impl-7x1cqh
   at: 2026-10-28T16:15:14.638138Z
   progress: Implemented and committed interactive TTY-gated triage review, proposal stdin, docs/help, and tests. Full test suite passed (390 tests); merged latest integrate/orbit-ytwjhm (already up to date at 3912363).
   next: Integration owner must merge ticket branch into integration; keep ticket open until that merge completes.
-area: cli
+component: cli
 created_at: 2026-10-28T15:24:06.023440Z
 updated_at: 2026-10-28T16:16:24.827819Z
 ---

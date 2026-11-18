@@ -1,13 +1,15 @@
 ---
 title: Rescope agent-optimization epic onto the new model
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.v6cyff
+key: ORBIT-121
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.v6cyff
 parent: orbit-t2c704
 verification: orbit tree
-repo: orbit
+repository: orbit
 source_key: platform:rescope-agent-opt
 created_at: 2026-11-16T14:58:25.696175Z
 updated_at: 2026-11-16T16:28:55.188879Z

@@ -1,8 +1,9 @@
 ---
 title: Accept GitHub Issue URLs and default repository selection
 status: done
-type: task
-priority: 2
+key: ORBIT-13
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T15:28:28.629628Z
   progress: Verified ticket branch and integration base; identified CLI args, GitHub command handlers, config selection, integration test harness, and docs. Implementing CLI-level tests at the public command seam for both adopt forms and repository selection.
   next: Add failing GitHub CLI integration tests, implement parsing/default selection, then update docs and verify.
-area: cli
+component: cli
 created_at: 2026-10-28T15:23:46.658254Z
 updated_at: 2026-10-28T15:36:28.133354Z
 ---

@@ -1,10 +1,11 @@
 ---
 title: Resolve Mapped fields from config without building a Remote Tracker client
 status: done
-type: task
-priority: 2
+key: ORBIT-74
+type: sub-task
+priority: medium
 parent: orbit-sv6jvt
-area: cli
+component: cli
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:17:20.348780Z
 updated_at: 2026-11-13T19:58:22.948710Z

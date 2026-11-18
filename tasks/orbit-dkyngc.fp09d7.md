@@ -1,15 +1,17 @@
 ---
 title: Align Wayfinder labels and claims with Matt Pocock contract
 status: done
-type: task
-priority: 2
+key: ORBIT-9
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-dkyngc.z1wgx4
+links:
+- type: blocks
+  target: orbit-dkyngc.z1wgx4
 parent: orbit-dkyngc
-area: docs
+component: docs
 created_at: 2026-10-28T15:20:13.591613Z
 updated_at: 2026-10-28T15:51:55.679772Z
 ---

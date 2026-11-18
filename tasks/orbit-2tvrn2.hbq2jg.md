@@ -1,8 +1,9 @@
 ---
 title: Compact output, --fields, TTY-aware JSON default and schema command
 status: cancelled
-type: task
-priority: 2
+key: ORBIT-85
+type: sub-task
+priority: medium
 parent: orbit-2tvrn2
 verification: cargo test; orbit list | jq .
 source_key: agent-opt:compact-output

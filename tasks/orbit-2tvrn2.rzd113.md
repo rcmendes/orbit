@@ -1,10 +1,12 @@
 ---
 title: 'One-call work packet: --context on ready --claim and claim'
 status: cancelled
-type: task
-priority: 1
-depends_on:
-- orbit-2tvrn2.5yztht
+key: ORBIT-84
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-2tvrn2.5yztht
 parent: orbit-2tvrn2
 verification: cargo test; compare packet against show + comment list + tree
 source_key: agent-opt:work-packet

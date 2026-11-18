@@ -1,13 +1,15 @@
 ---
 title: Scheduler strategies (opt-in)
 status: done
-type: task
-priority: 3
-depends_on:
-- orbit-t2c704.b2rgvq
+key: ORBIT-117
+type: sub-task
+priority: low
+links:
+- type: blocks
+  target: orbit-t2c704.b2rgvq
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:scheduler
 created_at: 2026-11-16T14:58:25.599995Z
 updated_at: 2026-11-17T13:08:01.136515Z

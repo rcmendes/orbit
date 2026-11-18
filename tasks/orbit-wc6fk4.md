@@ -1,11 +1,13 @@
 ---
 title: Construct the GitHub client once at the command edge
 status: done
+key: ORBIT-46
 type: task
-priority: 2
-depends_on:
-- orbit-xmrnsq
-area: cli
+priority: medium
+links:
+- type: blocks
+  target: orbit-xmrnsq
+component: cli
 created_at: 2026-11-09T14:13:20.388275Z
 updated_at: 2026-11-13T16:55:10.889105Z
 ---

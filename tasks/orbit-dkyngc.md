@@ -1,8 +1,9 @@
 ---
 title: Harden Matt Pocock skill compatibility
 status: done
+key: ORBIT-6
 type: epic
-priority: 2
+priority: medium
 labels:
 - enhancement
 created_at: 2026-10-28T15:19:56.555280Z

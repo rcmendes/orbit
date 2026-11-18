@@ -1,13 +1,14 @@
 ---
 title: Area-aware ready for parallel agents
 status: done
-type: task
-priority: 2
+key: ORBIT-88
+type: sub-task
+priority: medium
 parent: orbit-2tvrn2
+verification: cargo test; two claims in different areas
+source_key: agent-opt:area-partition
 created_at: 2026-11-15T13:28:19.152472Z
 updated_at: 2026-11-15T14:03:04.938700Z
-source_key: agent-opt:area-partition
-verification: cargo test; two claims in different areas
 ---
 
 Goal: parallel agents do not collide on the same area.

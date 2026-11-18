@@ -1,8 +1,9 @@
 ---
 title: Default visible Board folder name to issues
 status: done
+key: ORBIT-62
 type: task
-priority: 1
+priority: high
 checkpoint:
   by: claude
   at: 2026-11-13T00:18:00.640010Z

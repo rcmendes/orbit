@@ -1,10 +1,11 @@
 ---
 title: Consolidate Remote Tracker surface gating for help and tables
 status: done
-type: task
-priority: 3
+key: ORBIT-77
+type: sub-task
+priority: low
 parent: orbit-sv6jvt
-area: cli
+component: cli
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:17:20.698507Z
 updated_at: 2026-11-13T19:58:23.381354Z

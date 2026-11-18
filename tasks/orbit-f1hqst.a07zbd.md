@@ -1,20 +1,22 @@
 ---
 title: Export Local Tasks as GitHub Issues
 status: done
-type: task
-priority: 1
+key: ORBIT-27
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.r02zj4
+links:
+- type: blocks
+  target: orbit-f1hqst.r02zj4
 parent: orbit-f1hqst
 checkpoint:
   by: rodrigomendes
   at: 2026-10-28T23:36:16.838792Z
   progress: 'Implemented preview/apply GitHub export for selected Local Tasks, batched per-task results, terminal opt-in, Workspace repository inference, and fixture coverage/docs. Commits: b58a5e3, merge f6e4190 (integration tip 3e35de9), docs ca11989. Full tests (425) and clippy pass.'
   next: Review merged Workspace issue catalog integration and close this ticket when appropriate.
-area: cli
+component: cli
 created_at: 2026-10-28T22:47:50.481711Z
 updated_at: 2026-10-28T23:37:05.230825Z
 ---

@@ -1,13 +1,14 @@
 ---
 title: Append-only checkpoint history with files_touched and commit
 status: done
-type: task
-priority: 2
+key: ORBIT-86
+type: sub-task
+priority: medium
 parent: orbit-2tvrn2
+verification: cargo test; two checkpoints then checkpoint list
+source_key: agent-opt:checkpoint-history
 created_at: 2026-11-15T13:28:19.129977Z
 updated_at: 2026-11-15T13:45:42.978372Z
-source_key: agent-opt:checkpoint-history
-verification: cargo test; two checkpoints then checkpoint list
 ---
 
 Goal: a successor sees the full handoff trail, not only the latest note.

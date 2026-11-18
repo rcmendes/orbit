@@ -1,13 +1,15 @@
 ---
 title: 'Declarative workflow: statuses, categories, transitions, resolution'
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.v6cyff
+key: ORBIT-103
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.v6cyff
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:workflow
 created_at: 2026-11-16T14:58:25.232938Z
 updated_at: 2026-11-16T17:39:02.491517Z

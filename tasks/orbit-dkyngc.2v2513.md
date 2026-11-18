@@ -1,8 +1,9 @@
 ---
 title: Enforce canonical triage label invariants
 status: done
-type: task
-priority: 1
+key: ORBIT-7
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T15:38:03.527857Z
   progress: Triage rejects proposals that would leave two state roles or two category roles, using the resulting label set. Valid transitions and area-only proposals still apply. Tests, docs, and changelog are on ticket/orbit-dkyngc.2v2513, which includes integrate/orbit-dkyngc.
   next: merge to integrate/orbit-dkyngc
-area: cli
+component: cli
 created_at: 2026-10-28T15:20:07.717389Z
 updated_at: 2026-10-28T15:51:50.287139Z
 ---

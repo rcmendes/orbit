@@ -1,8 +1,9 @@
 ---
 title: Workspace Issue Catalog and Local-First GitHub Orchestration
 status: done
+key: ORBIT-21
 type: epic
-priority: 2
+priority: medium
 labels:
 - enhancement
 created_at: 2026-10-28T22:46:56.870931Z

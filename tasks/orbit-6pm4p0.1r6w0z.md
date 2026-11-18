@@ -1,11 +1,14 @@
 ---
 title: Add reusable agent Triage review and apply workflow
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-6pm4p0.2x66x3
-- orbit-6pm4p0.2m09a7
+key: ORBIT-5
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-6pm4p0.2x66x3
+- type: blocks
+  target: orbit-6pm4p0.2m09a7
 parent: orbit-6pm4p0
 created_at: 2026-10-28T14:07:27.390594Z
 updated_at: 2026-10-28T14:44:17.076064Z

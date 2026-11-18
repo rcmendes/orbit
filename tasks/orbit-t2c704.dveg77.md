@@ -1,13 +1,15 @@
 ---
 title: Optimistic concurrency and idempotency keys
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.e5pyzj
+key: ORBIT-112
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.e5pyzj
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:concurrency
 created_at: 2026-11-16T14:58:25.460851Z
 updated_at: 2026-11-16T21:12:27.175046Z

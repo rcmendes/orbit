@@ -1,8 +1,9 @@
 ---
 title: Add orbit board move to relocate a Board folder
 status: done
+key: ORBIT-63
 type: task
-priority: 1
+priority: high
 checkpoint:
   by: claude
   at: 2026-11-13T00:18:00.780823Z

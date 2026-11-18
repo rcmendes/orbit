@@ -1,10 +1,11 @@
 ---
 title: 3. Depth and hierarchical ID grammar for nested SubTasks
 status: done
-type: task
-priority: 1
+key: ORBIT-94
+type: sub-task
+priority: high
 parent: orbit-5m4jvb
-repo: orbit
+repository: orbit
 source_key: nested-subtasks:t3
 created_at: 2026-11-15T20:40:55.555270Z
 updated_at: 2026-11-15T20:56:35.702449Z

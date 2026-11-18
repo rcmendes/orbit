@@ -1,13 +1,15 @@
 ---
 title: Version handshake and capability negotiation
-status: todo
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.e5pyzj
+status: ready
+key: ORBIT-123
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.e5pyzj
 parent: orbit-zd1krr
 verification: kinetic tests
-repo: orbit
+repository: orbit
 source_key: kinetic:handshake
 created_at: 2026-11-16T14:58:25.741499Z
 updated_at: 2026-11-16T14:58:25.741499Z

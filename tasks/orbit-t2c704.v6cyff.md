@@ -1,11 +1,12 @@
 ---
 title: 'ADR: platform architecture, Issue vocabulary, status categories, keys'
 status: done
-type: task
-priority: 1
+key: ORBIT-101
+type: sub-task
+priority: high
 parent: orbit-t2c704
 verification: doc review
-repo: orbit
+repository: orbit
 source_key: platform:adr
 created_at: 2026-11-16T14:58:25.175198Z
 updated_at: 2026-11-16T16:27:55.010895Z

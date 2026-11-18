@@ -1,10 +1,11 @@
 ---
 title: One Board host module owns the host remote, orbit refspec, and lock-free network ordering
 status: done
-type: task
-priority: 1
+key: ORBIT-70
+type: sub-task
+priority: high
 parent: orbit-x9w5m9
-area: board
+component: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:16:47.862935Z
 updated_at: 2026-11-13T16:17:48.662236Z

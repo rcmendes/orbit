@@ -1,10 +1,11 @@
 ---
 title: 2. Board setting board.max_subtask_depth
 status: done
-type: task
-priority: 1
+key: ORBIT-93
+type: sub-task
+priority: high
 parent: orbit-5m4jvb
-repo: orbit
+repository: orbit
 source_key: nested-subtasks:t2
 created_at: 2026-11-15T20:40:55.526385Z
 updated_at: 2026-11-15T20:56:35.603965Z

@@ -1,12 +1,15 @@
 ---
 title: Deepen the Board storage and Board host modules
 status: done
+key: ORBIT-67
 type: epic
-priority: 1
-depends_on:
-- orbit-1vds93
-- orbit-3pxg1n
-area: board
+priority: high
+links:
+- type: blocks
+  target: orbit-1vds93
+- type: blocks
+  target: orbit-3pxg1n
+component: board
 created_at: 2026-11-13T15:16:47.504007Z
 updated_at: 2026-11-13T17:59:35.496307Z
 ---

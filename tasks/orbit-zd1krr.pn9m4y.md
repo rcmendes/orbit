@@ -1,14 +1,17 @@
 ---
 title: 'Hierarchy: spec as epic, slices as tasks, tickets as sub-tasks'
-status: todo
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.k32rh2
-- orbit-zd1krr.z9bn99
+status: ready
+key: ORBIT-127
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.k32rh2
+- type: blocks
+  target: orbit-zd1krr.z9bn99
 parent: orbit-zd1krr
 verification: kinetic tests
-repo: orbit
+repository: orbit
 source_key: kinetic:hierarchy
 created_at: 2026-11-16T14:58:25.844724Z
 updated_at: 2026-11-18T03:13:02.976352Z

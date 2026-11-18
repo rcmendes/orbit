@@ -1,13 +1,16 @@
 ---
 title: 4. Enforce Max SubTask Depth instead of one level
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-5m4jvb.s10bye
-- orbit-5m4jvb.fda64b
+key: ORBIT-95
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-5m4jvb.s10bye
+- type: blocks
+  target: orbit-5m4jvb.fda64b
 parent: orbit-5m4jvb
-repo: orbit
+repository: orbit
 source_key: nested-subtasks:t4
 created_at: 2026-11-15T20:40:55.576454Z
 updated_at: 2026-11-15T21:02:38.182865Z

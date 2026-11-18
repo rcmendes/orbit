@@ -1,13 +1,15 @@
 ---
 title: Typed issue links with inward/outward names and external targets
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.v6cyff
+key: ORBIT-105
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.v6cyff
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:links
 created_at: 2026-11-16T14:58:25.282682Z
 updated_at: 2026-11-16T17:29:55.404376Z

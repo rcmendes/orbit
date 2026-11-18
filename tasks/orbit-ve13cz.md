@@ -1,9 +1,10 @@
 ---
 title: Add devin harness to orbit setup
 status: done
+key: ORBIT-43
 type: task
-priority: 2
-repo: orbit
+priority: medium
+repository: orbit
 created_at: 2026-10-31T18:03:20.260364Z
 updated_at: 2026-10-31T18:21:34.633738Z
 ---

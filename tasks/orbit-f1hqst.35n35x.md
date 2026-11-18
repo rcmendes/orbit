@@ -1,21 +1,24 @@
 ---
 title: Detach and reattach Workspace repositories and Linked Tasks
 status: done
-type: task
-priority: 2
+key: ORBIT-30
+type: sub-task
+priority: medium
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.a2xpf8
-- orbit-f1hqst.b2w48k
+links:
+- type: blocks
+  target: orbit-f1hqst.a2xpf8
+- type: blocks
+  target: orbit-f1hqst.b2w48k
 parent: orbit-f1hqst
 checkpoint:
   by: rodrigomendes
   at: 2026-10-29T00:17:17.652229Z
   progress: Detach/reattach implementation is running in workspace-detach; catalog and sync prerequisites are merged.
   next: Review archive/provenance and idempotence tests, merge, then unlock Workspace doctor.
-area: cli
+component: cli
 created_at: 2026-10-28T22:48:24.498420Z
 updated_at: 2026-10-29T00:37:45.422088Z
 ---

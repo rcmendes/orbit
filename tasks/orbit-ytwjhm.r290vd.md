@@ -1,8 +1,9 @@
 ---
 title: Improve GitHub sync plan and conflict output
 status: done
-type: task
-priority: 1
+key: ORBIT-11
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T15:32:04.061635Z
   progress: Implemented and tested human-readable GitHub sync dry-run plans for empty, clean, pull, push, and conflict cases; JSON structure remains covered.
   next: Review docs/diff, commit, merge latest integrate/orbit-ytwjhm, then close ticket.
-area: cli
+component: cli
 created_at: 2026-10-28T15:23:46.555436Z
 updated_at: 2026-10-28T15:32:41.143458Z
 ---

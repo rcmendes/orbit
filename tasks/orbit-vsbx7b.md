@@ -1,8 +1,9 @@
 ---
 title: orbit claim --worktree creates the Task's worktree in its Repository
 status: done
+key: ORBIT-60
 type: task
-priority: 2
+priority: medium
 checkpoint:
   by: devin
   at: 2026-11-13T17:19:06.299278Z

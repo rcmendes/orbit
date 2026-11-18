@@ -1,19 +1,27 @@
 ---
 title: Migrate existing kinetic runs and release
-status: todo
-type: task
-priority: 2
-depends_on:
-- orbit-zd1krr.xp8spy
-- orbit-zd1krr.acvzbb
-- orbit-zd1krr.cdgsrj
-- orbit-zd1krr.pn9m4y
-- orbit-zd1krr.9ezx6z
-- orbit-zd1krr.bm5pmb
-- orbit-zd1krr.gpqcr5
+status: ready
+key: ORBIT-131
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-zd1krr.xp8spy
+- type: blocks
+  target: orbit-zd1krr.acvzbb
+- type: blocks
+  target: orbit-zd1krr.cdgsrj
+- type: blocks
+  target: orbit-zd1krr.pn9m4y
+- type: blocks
+  target: orbit-zd1krr.9ezx6z
+- type: blocks
+  target: orbit-zd1krr.bm5pmb
+- type: blocks
+  target: orbit-zd1krr.gpqcr5
 parent: orbit-zd1krr
 verification: kinetic end-to-end run
-repo: orbit
+repository: orbit
 source_key: kinetic:migrate
 created_at: 2026-11-16T14:58:25.957185Z
 updated_at: 2026-11-16T14:58:25.957185Z

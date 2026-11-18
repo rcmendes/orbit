@@ -1,8 +1,9 @@
 ---
 title: Add orbit github connect setup wizard
 status: done
-type: task
-priority: 1
+key: ORBIT-14
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
@@ -12,7 +13,7 @@ checkpoint:
   at: 2026-10-28T15:33:43.711001Z
   progress: Implemented fixture-backed orbit github connect for origin parsing, gh auth and repository discovery, organization field validation, safe config updates, and personal-account remediation. Integration suite and full cargo test pass.
   next: Review diffs/docs, commit, then merge latest integrate/orbit-ytwjhm into this ticket branch and verify.
-area: setup
+component: setup
 created_at: 2026-10-28T15:23:46.720999Z
 updated_at: 2026-10-28T15:36:29.707918Z
 ---

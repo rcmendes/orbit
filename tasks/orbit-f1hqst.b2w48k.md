@@ -1,21 +1,24 @@
 ---
 title: Make Orbit authoritative for Linked Task synchronization
 status: done
-type: task
-priority: 1
+key: ORBIT-29
+type: sub-task
+priority: high
 labels:
 - enhancement
 - ready-for-agent
-depends_on:
-- orbit-f1hqst.cy4kzy
-- orbit-f1hqst.a07zbd
+links:
+- type: blocks
+  target: orbit-f1hqst.cy4kzy
+- type: blocks
+  target: orbit-f1hqst.a07zbd
 parent: orbit-f1hqst
 checkpoint:
   by: rodrigomendes
   at: 2026-10-29T00:14:44.725310Z
   progress: Implemented Orbit-authoritative explicit GitHub sync, conflict resolution, relationship handling, retry-safe partial apply, fixtures, tests, and docs. Commit ceb6a94; merged latest integration/workspace-issue-catalog (already up to date). cargo test and clippy pass.
   next: Review implementation and close the ticket when accepted.
-area: cli
+component: cli
 created_at: 2026-10-28T22:48:16.365154Z
 updated_at: 2026-10-29T00:16:30.679793Z
 ---

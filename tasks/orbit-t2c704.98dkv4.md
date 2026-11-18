@@ -1,13 +1,15 @@
 ---
 title: Components, repository, properties, external id
 status: done
-type: task
-priority: 2
-depends_on:
-- orbit-t2c704.v6cyff
+key: ORBIT-107
+type: sub-task
+priority: medium
+links:
+- type: blocks
+  target: orbit-t2c704.v6cyff
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:fields
 created_at: 2026-11-16T14:58:25.333371Z
 updated_at: 2026-11-16T17:35:20.326757Z

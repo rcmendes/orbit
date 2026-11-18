@@ -1,12 +1,13 @@
 ---
 title: Resolve Board host names through member Repositories, not the stale workspace catalog
 status: done
-type: task
-priority: 1
+key: ORBIT-68
+type: sub-task
+priority: high
 labels:
 - bug
 parent: orbit-x9w5m9
-area: board
+component: board
 verification: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 created_at: 2026-11-13T15:16:47.632358Z
 updated_at: 2026-11-13T17:15:49.866644Z

@@ -1,10 +1,12 @@
 ---
 title: Readiness lint and ready --require-brief
 status: cancelled
-type: task
-priority: 1
-depends_on:
-- orbit-2tvrn2.5yztht
+key: ORBIT-87
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-2tvrn2.5yztht
 parent: orbit-2tvrn2
 verification: cargo test
 source_key: agent-opt:readiness-lint

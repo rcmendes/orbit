@@ -1,13 +1,15 @@
 ---
 title: Project keys ORB-N with immutable internal id
 status: done
-type: task
-priority: 1
-depends_on:
-- orbit-t2c704.k32rh2
+key: ORBIT-108
+type: sub-task
+priority: high
+links:
+- type: blocks
+  target: orbit-t2c704.k32rh2
 parent: orbit-t2c704
 verification: cargo test
-repo: orbit
+repository: orbit
 source_key: platform:keys
 created_at: 2026-11-16T14:58:25.357537Z
 updated_at: 2026-11-16T19:54:17.370817Z

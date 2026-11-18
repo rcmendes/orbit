@@ -14,11 +14,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-11-18T19:55:43.712635Z
-  lease_until: 2026-11-18T20:25:43.712635Z
+  lease_until: 2026-11-18T20:54:14.352787Z
 reporter: rodrigomendes
 source_key: kinetic:r2:declare
 created_at: 2026-11-18T19:06:19.254126Z
-updated_at: 2026-11-18T19:55:43.712635Z
+updated_at: 2026-11-18T20:24:14.352787Z
 ---
 
 Goal: The Orbit store already reads the change feed and guards writes with idempotency keys and if_version; add query and idempotent-write to CAPABILITIES, declare them, and cover them in the contract suite. Local implements query itself (changes and rollup from state.json).

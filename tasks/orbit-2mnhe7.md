@@ -1,7 +1,8 @@
 ---
 title: Priority from the critical path
-status: in_progress
+status: done
 key: ORBIT-146
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -9,16 +10,10 @@ links:
   target: orbit-7569bx
 parent: orbit-4mrqnt
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T20:51:31.393788Z
-  lease_until: 2026-11-18T22:36:43.507622Z
 reporter: rodrigomendes
 source_key: kinetic:r2:priority
 created_at: 2026-11-18T19:06:19.296837Z
-updated_at: 2026-11-18T22:06:43.507622Z
+updated_at: 2026-11-18T22:06:43.618825Z
 ---
 
 Goal: Core computes ticket priority (0 highest to 3) from the dependency graph as a pure function; local stores and shows it in kinetic status; Orbit maps it to named priorities.

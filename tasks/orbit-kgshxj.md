@@ -9,7 +9,7 @@ repository: orbit
 reporter: rodrigomendes
 source_key: kinetic:cap-schedule-hints
 created_at: 2026-11-18T13:04:38.438927Z
-updated_at: 2026-11-18T13:04:38.438927Z
+updated_at: 2026-11-18T13:12:41.111374Z
 ---
 
 Goal: Capability `schedule-hints`: ask the store to order ready tickets by critical path and refuse tickets whose declared `touches` paths overlap a running one (`orbit ready --strategy critical-path,touches`). Hints only: kinetic still owns the frontier and never runs a ticket it considers blocked.

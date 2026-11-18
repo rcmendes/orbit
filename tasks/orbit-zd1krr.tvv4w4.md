@@ -30,7 +30,7 @@ lease:
   lease_until: 2026-11-18T16:46:54.983045Z
 source_key: kinetic:migrate
 created_at: 2026-11-16T14:58:25.957185Z
-updated_at: 2026-11-18T16:16:54.983045Z
+updated_at: 2026-11-18T16:16:55.107128Z
 ---
 
 Goal: Convert existing projects and runs to the new model, update README and docs, bump version, end-to-end run on a sample project.

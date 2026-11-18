@@ -1,7 +1,8 @@
 ---
 title: Migrate existing kinetic runs and release
-status: in_progress
+status: done
 key: ORBIT-131
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -22,15 +23,9 @@ links:
 parent: orbit-zd1krr
 verification: kinetic end-to-end run
 repository: orbit
-assignee:
-  name: claude-release
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T16:16:54.983045Z
-  lease_until: 2026-11-18T16:46:54.983045Z
 source_key: kinetic:migrate
 created_at: 2026-11-16T14:58:25.957185Z
-updated_at: 2026-11-18T16:16:55.107128Z
+updated_at: 2026-11-18T16:16:55.213159Z
 ---
 
 Goal: Convert existing projects and runs to the new model, update README and docs, bump version, end-to-end run on a sample project.

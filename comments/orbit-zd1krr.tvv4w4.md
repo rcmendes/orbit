@@ -7,3 +7,7 @@ Closing after verification on kinetic origin/main (baee234); the previous claim 
 - Version bumped: plugin.json 0.6.0.
 - End-to-end: tests/test_orbit_e2e.py runs the full submit/review path against a real Orbit 0.11.0 Board and passes (82 tests across migration, e2e and state). NOT done: a manual run of the kinetic skills and agents on a sample project. No one has run one; do that before treating the integration as proven in practice.
 <!-- /orbit:comment -->
+
+<!-- orbit:comment {"author":"claude-release","created_at":"2026-11-18T16:16:55.213159Z"} -->
+Verified by automated tests; manual sample-project run still outstanding (see comment).
+<!-- /orbit:comment -->

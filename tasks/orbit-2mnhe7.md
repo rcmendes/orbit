@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:r2:priority
 created_at: 2026-11-18T19:06:19.296837Z
-updated_at: 2026-11-18T20:51:31.393788Z
+updated_at: 2026-11-18T20:51:31.548248Z
 ---
 
 Goal: Core computes ticket priority (0 highest to 3) from the dependency graph as a pure function; local stores and shows it in kinetic status; Orbit maps it to named priorities.

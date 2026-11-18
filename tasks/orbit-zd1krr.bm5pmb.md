@@ -1,6 +1,6 @@
 ---
 title: Review and evidence integration
-status: ready
+status: in_progress
 key: ORBIT-129
 type: sub-task
 priority: medium
@@ -12,9 +12,15 @@ links:
 parent: orbit-zd1krr
 verification: kinetic tests
 repository: orbit
+assignee:
+  name: codex-review
+  kind: agent
+lease:
+  claimed_at: 2026-11-18T12:06:42.733211Z
+  lease_until: 2026-11-18T12:36:42.733211Z
 source_key: kinetic:review
 created_at: 2026-11-16T14:58:25.893740Z
-updated_at: 2026-11-16T14:58:25.893740Z
+updated_at: 2026-11-18T12:06:42.733211Z
 ---
 
 Goal: Record spec, standards and integration review outcomes as submit/review transitions with evidence, using the reviewer-not-author policy.

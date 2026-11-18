@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:r2:placement
 created_at: 2026-11-18T19:06:19.275249Z
-updated_at: 2026-11-18T20:41:20.596030Z
+updated_at: 2026-11-18T20:41:20.737248Z
 ---
 
 Goal: Orbit store sets the repository and component fields on every Issue from kinetic's repo and slice. Core keeps repo as a ticket field and never reads the Orbit fields.

@@ -1,15 +1,21 @@
 ---
 title: Install the Orbit profile only when Orbit is in use
-status: ready
+status: in_progress
 key: ORBIT-140
 type: sub-task
 priority: low
 parent: orbit-zd1krr
 repository: orbit
+assignee:
+  name: codex-installer-followup
+  kind: agent
+lease:
+  claimed_at: 2026-11-18T16:46:56.446655Z
+  lease_until: 2026-11-18T17:16:56.446655Z
 reporter: rodrigomendes
 source_key: kinetic:fu-installer-profile
 created_at: 2026-11-18T15:55:39.697183Z
-updated_at: 2026-11-18T15:55:39.697183Z
+updated_at: 2026-11-18T16:46:56.446655Z
 ---
 
 Found in the review of integration/orbit-zd1krr (kinetic#17).

@@ -1,7 +1,8 @@
 ---
 title: Rewrite tracker adapter on canonical vocabulary
-status: in_progress
+status: done
 key: ORBIT-124
+resolution: completed
 type: sub-task
 priority: high
 links:
@@ -15,15 +16,9 @@ checkpoint:
   next: Merge into integration after native store changes remove hold consumers; close when integrated.
 verification: kinetic tests
 repository: orbit
-assignee:
-  name: codex-vocabulary
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T12:01:36.748561Z
-  lease_until: 2026-11-18T12:31:36.748561Z
 source_key: kinetic:vocab
 created_at: 2026-11-16T14:58:25.765566Z
-updated_at: 2026-11-18T12:03:04.922767Z
+updated_at: 2026-11-18T12:03:29.126483Z
 ---
 
 Goal: Rewrite trackers/orbit.md in Issue, link and status terms and drop the names.hold/non_ready_labels requirement.

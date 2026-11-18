@@ -12,7 +12,7 @@ repository: orbit
 reporter: rodrigomendes
 source_key: kinetic:r2:rollup
 created_at: 2026-11-18T19:06:19.340234Z
-updated_at: 2026-11-18T19:06:19.407530Z
+updated_at: 2026-11-18T20:07:47.564706Z
 ---
 
 Goal: kinetic status reads done, blocked and open counts from store.rollup (Orbit digest) instead of reading every ticket; local computes the same from state.json.

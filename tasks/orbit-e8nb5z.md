@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:r2:guide
 created_at: 2026-11-18T19:06:19.382937Z
-updated_at: 2026-11-18T22:47:56.160536Z
+updated_at: 2026-11-18T22:47:56.279900Z
 ---
 
 Goal: docs/stores.md walks through adding a store with a Linear example (field-to-capability mapping, what to leave undeclared). profiles/kinetic.toml gains a WIP limit equal to the parallel cap, documented as Orbit-only.

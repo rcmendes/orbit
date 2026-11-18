@@ -1,6 +1,6 @@
 ---
 title: Store-author guide and profile WIP limit
-status: ready
+status: in_progress
 key: ORBIT-150
 type: sub-task
 priority: low
@@ -9,10 +9,16 @@ links:
   target: orbit-zsq6fs
 parent: orbit-4mrqnt
 repository: orbit
+assignee:
+  name: claude
+  kind: agent
+lease:
+  claimed_at: 2026-11-18T22:47:56.160536Z
+  lease_until: 2026-11-18T23:17:56.160536Z
 reporter: rodrigomendes
 source_key: kinetic:r2:guide
 created_at: 2026-11-18T19:06:19.382937Z
-updated_at: 2026-11-18T19:06:19.407535Z
+updated_at: 2026-11-18T22:47:56.160536Z
 ---
 
 Goal: docs/stores.md walks through adding a store with a Linear example (field-to-capability mapping, what to leave undeclared). profiles/kinetic.toml gains a WIP limit equal to the parallel cap, documented as Orbit-only.

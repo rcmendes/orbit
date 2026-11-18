@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:r2:refs
 created_at: 2026-11-18T19:06:19.362732Z
-updated_at: 2026-11-18T22:29:40.304542Z
+updated_at: 2026-11-18T22:29:40.417772Z
 ---
 
 Goal: Tickets and the spec carry refs [{system, id, url}]. Orbit maps them to external_id and external links, with the run id as the spec's stable identity; local stores them on the ticket.

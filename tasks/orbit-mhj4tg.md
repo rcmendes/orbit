@@ -14,11 +14,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-11-18T22:29:40.304542Z
-  lease_until: 2026-11-18T22:59:40.304542Z
+  lease_until: 2026-11-18T23:29:32.522959Z
 reporter: rodrigomendes
 source_key: kinetic:r2:refs
 created_at: 2026-11-18T19:06:19.362732Z
-updated_at: 2026-11-18T22:29:40.417772Z
+updated_at: 2026-11-18T22:59:32.522959Z
 ---
 
 Goal: Tickets and the spec carry refs [{system, id, url}]. Orbit maps them to external_id and external links, with the run id as the spec's stable identity; local stores them on the ticket.

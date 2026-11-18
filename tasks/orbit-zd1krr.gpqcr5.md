@@ -1,7 +1,8 @@
 ---
 title: Change feed, optimistic writes and idempotency in kinetic state
-status: in_progress
+status: done
 key: ORBIT-130
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -12,15 +13,9 @@ links:
 parent: orbit-zd1krr
 verification: kinetic tests
 repository: orbit
-assignee:
-  name: kinetic-feed
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T12:02:06.086993Z
-  lease_until: 2026-11-18T12:32:06.086993Z
 source_key: kinetic:feed
 created_at: 2026-11-16T14:58:25.918868Z
-updated_at: 2026-11-18T12:02:06.086993Z
+updated_at: 2026-11-18T12:05:41.842270Z
 ---
 
 Goal: Status and board read from the change feed, and every kinetic state write goes through batch with --if-version and an idempotency key.

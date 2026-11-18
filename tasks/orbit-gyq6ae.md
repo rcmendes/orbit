@@ -9,7 +9,7 @@ repository: orbit
 reporter: rodrigomendes
 source_key: kinetic:cap-checkpoint
 created_at: 2026-11-18T13:04:38.419964Z
-updated_at: 2026-11-18T13:04:38.419964Z
+updated_at: 2026-11-18T13:12:40.981339Z
 ---
 
 Goal: Capability `checkpoint`: record each implementer handoff (progress, next, blocker) with `orbit checkpoint` and resume a ticket after a crash or takeover from the last checkpoint. Without the capability, resume from state.json and the report file as today.

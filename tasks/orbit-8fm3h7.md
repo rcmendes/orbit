@@ -1,7 +1,8 @@
 ---
 title: 'Placement: expose repo and slice as native filterable fields'
-status: in_progress
+status: done
 key: ORBIT-145
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -9,16 +10,10 @@ links:
   target: orbit-7569bx
 parent: orbit-4mrqnt
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T20:41:20.596030Z
-  lease_until: 2026-11-18T22:36:43.252424Z
 reporter: rodrigomendes
 source_key: kinetic:r2:placement
 created_at: 2026-11-18T19:06:19.275249Z
-updated_at: 2026-11-18T22:06:43.252424Z
+updated_at: 2026-11-18T22:06:43.388861Z
 ---
 
 Goal: Orbit store sets the repository and component fields on every Issue from kinetic's repo and slice. Core keeps repo as a ticket field and never reads the Orbit fields.

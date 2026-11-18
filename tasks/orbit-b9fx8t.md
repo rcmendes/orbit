@@ -15,7 +15,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:cap-interface
 created_at: 2026-11-18T13:04:38.400309Z
-updated_at: 2026-11-18T14:12:23.173386Z
+updated_at: 2026-11-18T14:18:12.990445Z
 ---
 
 Goal: Add `capabilities() -> frozenset[str]` to the kinetic `TicketStore` Protocol and a `has(store, cap)` helper. The local store returns an empty set. Kinetic asks the store, never names it.

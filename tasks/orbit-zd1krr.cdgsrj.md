@@ -1,7 +1,8 @@
 ---
 title: Typed links replace Annotation edges
-status: in_progress
+status: done
 key: ORBIT-126
+resolution: completed
 type: sub-task
 priority: high
 links:
@@ -12,15 +13,9 @@ links:
 parent: orbit-zd1krr
 verification: kinetic tests
 repository: orbit
-assignee:
-  name: codex-links
-  kind: agent
-lease:
-  claimed_at: 2026-11-18T12:04:01.819464Z
-  lease_until: 2026-11-18T12:34:01.819464Z
 source_key: kinetic:links
 created_at: 2026-11-16T14:58:25.819309Z
-updated_at: 2026-11-18T12:04:01.819464Z
+updated_at: 2026-11-18T12:11:21.605120Z
 ---
 
 Goal: Replace blocked_by edge types, after, ships_with and related stored in the kinetic Annotation and labels with link types and attributes.

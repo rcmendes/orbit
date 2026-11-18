@@ -14,11 +14,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-11-18T22:47:56.160536Z
-  lease_until: 2026-11-18T23:17:56.160536Z
+  lease_until: 2026-11-18T23:29:32.768700Z
 reporter: rodrigomendes
 source_key: kinetic:r2:guide
 created_at: 2026-11-18T19:06:19.382937Z
-updated_at: 2026-11-18T22:47:56.279900Z
+updated_at: 2026-11-18T22:59:32.768700Z
 ---
 
 Goal: docs/stores.md walks through adding a store with a Linear example (field-to-capability mapping, what to leave undeclared). profiles/kinetic.toml gains a WIP limit equal to the parallel cap, documented as Orbit-only.

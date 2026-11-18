@@ -1,15 +1,21 @@
 ---
 title: Do not call the ticket store while holding the state lock in record_verify
-status: ready
+status: in_progress
 key: ORBIT-141
 type: sub-task
 priority: low
 parent: orbit-zd1krr
 repository: orbit
+assignee:
+  name: kinetic-verify-fixes
+  kind: agent
+lease:
+  claimed_at: 2026-11-18T16:47:24.624386Z
+  lease_until: 2026-11-18T17:17:24.624386Z
 reporter: rodrigomendes
 source_key: kinetic:fu-verify-lock
 created_at: 2026-11-18T15:55:39.725746Z
-updated_at: 2026-11-18T15:55:39.725746Z
+updated_at: 2026-11-18T16:47:24.624386Z
 ---
 
 Found in the review of integration/orbit-zd1krr (kinetic#17).

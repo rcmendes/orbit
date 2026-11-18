@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:r2:question
 created_at: 2026-11-18T19:06:19.319044Z
-updated_at: 2026-11-18T21:13:40.512249Z
+updated_at: 2026-11-18T21:13:40.669078Z
 ---
 
 Goal: Questions parked on a person go through ask/answer/open_questions. Local implements them in state.json with the same needs_decision state machine; Orbit maps to ask, answer and the needs_decision status.

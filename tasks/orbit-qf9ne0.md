@@ -15,7 +15,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:h2:orient
 created_at: 2026-11-19T12:28:55.830571Z
-updated_at: 2026-11-19T12:57:45.932518Z
+updated_at: 2026-11-19T12:57:46.083534Z
 ---
 
 Goal: orient.py emits `kinetic harness: <id>` as the first context line in every case, including outside a project and with no open run.

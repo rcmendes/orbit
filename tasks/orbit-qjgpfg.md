@@ -1,7 +1,8 @@
 ---
 title: Once-a-day update notice at session start
-status: in_progress
+status: done
 key: ORBIT-158
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -9,16 +10,10 @@ links:
   target: orbit-rqceh4
 parent: orbit-30pqbg
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-19T15:53:32.667966Z
-  lease_until: 2026-11-19T16:23:32.667966Z
 reporter: rodrigomendes
 source_key: kinetic:h2:notice
 created_at: 2026-11-19T12:28:55.931561Z
-updated_at: 2026-11-19T15:53:32.810148Z
+updated_at: 2026-11-19T15:54:04.886789Z
 ---
 
 Goal: the session-start hook adds one line when a newer release exists, at most once a day, with a setting update_check: false to turn it off.

@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:h2:docs
 created_at: 2026-11-19T12:28:55.976320Z
-updated_at: 2026-11-19T16:02:47.653097Z
+updated_at: 2026-11-19T16:02:47.791734Z
 ---
 
 Goal: README update section and docs/RELEASING.md describe kinetic update, the notice and the 'what users must do' section of release notes.

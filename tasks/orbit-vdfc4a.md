@@ -1,7 +1,8 @@
 ---
 title: Document updates and the release-notes convention
-status: in_progress
+status: done
 key: ORBIT-160
+resolution: completed
 type: sub-task
 priority: low
 links:
@@ -9,16 +10,10 @@ links:
   target: orbit-dtx660
 parent: orbit-30pqbg
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-19T16:02:47.653097Z
-  lease_until: 2026-11-19T16:32:47.653097Z
 reporter: rodrigomendes
 source_key: kinetic:h2:docs
 created_at: 2026-11-19T12:28:55.976320Z
-updated_at: 2026-11-19T16:02:47.791734Z
+updated_at: 2026-11-19T16:04:33.579967Z
 ---
 
 Goal: README update section and docs/RELEASING.md describe kinetic update, the notice and the 'what users must do' section of release notes.

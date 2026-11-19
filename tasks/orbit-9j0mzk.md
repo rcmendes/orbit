@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:h2:skills
 created_at: 2026-11-19T12:28:55.851547Z
-updated_at: 2026-11-19T13:19:31.150323Z
+updated_at: 2026-11-19T13:19:31.276976Z
 ---
 
 Goal: every skill and guide that runs `kinetic harness` says to pass the id from the context line, and to fall back to the bare command when there is none.

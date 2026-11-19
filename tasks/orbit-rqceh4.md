@@ -1,21 +1,16 @@
 ---
 title: Version sources and skew detection
-status: in_progress
+status: done
 key: ORBIT-157
+resolution: completed
 type: sub-task
 priority: high
 parent: orbit-30pqbg
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-19T15:05:54.680155Z
-  lease_until: 2026-11-19T15:35:54.680155Z
 reporter: rodrigomendes
 source_key: kinetic:h2:versions
 created_at: 2026-11-19T12:28:55.911281Z
-updated_at: 2026-11-19T15:05:54.821764Z
+updated_at: 2026-11-19T15:18:48.671844Z
 ---
 
 Goal: a module reads the plugin version, the checkout version and the latest release (gh release view), caches the release answer for 24 hours, and stays silent on a failed lookup. doctor gains version-skew and update-available rows.

@@ -18,7 +18,7 @@ lease:
 reporter: rodrigomendes
 source_key: kinetic:h2:notice
 created_at: 2026-11-19T12:28:55.931561Z
-updated_at: 2026-11-19T15:53:32.667966Z
+updated_at: 2026-11-19T15:53:32.810148Z
 ---
 
 Goal: the session-start hook adds one line when a newer release exists, at most once a day, with a setting update_check: false to turn it off.

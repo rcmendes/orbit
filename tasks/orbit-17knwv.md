@@ -1,7 +1,8 @@
 ---
 title: orbit init leaves a half-created Board after a failure, so the retry reports ALREADY_INITIALIZED
-status: ready
+status: done
 key: ORBIT-151
+resolution: completed
 type: bug
 priority: high
 labels:
@@ -9,7 +10,7 @@ labels:
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-11-18T21:08:36.525860Z
-updated_at: 2026-11-18T21:08:36.525860Z
+updated_at: 2026-11-23T16:58:50.576388Z
 ---
 
 Found while driving a kinetic mock project on Orbit 0.11.0.

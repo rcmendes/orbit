@@ -10,9 +10,9 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-11-23T19:49:09.684547Z
-  lease_until: 2026-11-23T20:19:09.684547Z
+  lease_until: 2026-11-23T20:54:57.818526Z
 reporter: rodrigomendes
 created_at: 2026-11-23T19:49:06.601441Z
-updated_at: 2026-11-23T19:49:09.684547Z
+updated_at: 2026-11-23T20:24:57.818526Z
 ---
 

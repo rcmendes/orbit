@@ -1,22 +1,17 @@
 ---
 title: Move docs/GLOSSARY.md to the repo root to match upstream domain-modeling
-status: in_progress
+status: done
 key: ORBIT-167
+resolution: completed
 type: task
 priority: low
 parent: orbit-fy5zkh
 component: docs
 verification: rg -n 'docs/GLOSSARY' returns nothing outside CHANGELOG/history
 repository: orbit
-assignee:
-  name: devin
-  kind: agent
-lease:
-  claimed_at: 2026-11-25T20:28:29.614496Z
-  lease_until: 2026-11-25T20:58:29.614496Z
 reporter: rodrigomendes
 created_at: 2026-11-25T20:17:48.174230Z
-updated_at: 2026-11-25T20:28:29.614496Z
+updated_at: 2026-11-25T20:38:04.101558Z
 ---
 
 ## Problem

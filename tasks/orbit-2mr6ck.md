@@ -1,22 +1,17 @@
 ---
 title: 'orbit claim --worktree: add --base <ref> to choose the new branch''s base'
-status: in_progress
+status: done
 key: ORBIT-166
+resolution: completed
 type: task
 priority: medium
 parent: orbit-fy5zkh
 component: cli
 verification: cargo test claim_worktree
 repository: orbit
-assignee:
-  name: devin
-  kind: agent
-lease:
-  claimed_at: 2026-11-25T20:28:01.490361Z
-  lease_until: 2026-11-25T20:58:01.490361Z
 reporter: rodrigomendes
 created_at: 2026-11-25T20:17:48.054449Z
-updated_at: 2026-11-25T20:28:01.490361Z
+updated_at: 2026-11-25T20:57:39.768220Z
 ---
 
 ## Problem

@@ -1,14 +1,15 @@
 ---
 title: Keep Orbit compatible with mattpocock/skills v1.3.2+
-status: ready
+status: done
 key: ORBIT-164
+resolution: completed
 type: epic
 priority: medium
 component: setup
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-11-25T20:17:25.253905Z
-updated_at: 2026-11-25T20:17:25.253905Z
+updated_at: 2026-11-25T21:22:09.172877Z
 ---
 
 ## Context

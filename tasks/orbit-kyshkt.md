@@ -1,7 +1,8 @@
 ---
 title: 'orbit setup mattpocock: generate upstream tracker-doc headings and guard against foreign workflow profiles'
-status: in_progress
+status: done
 key: ORBIT-165
+resolution: completed
 type: task
 priority: medium
 links:
@@ -11,15 +12,9 @@ parent: orbit-fy5zkh
 component: setup
 verification: cargo test --test setup && cargo test --test profiles
 repository: orbit
-assignee:
-  name: devin
-  kind: agent
-lease:
-  claimed_at: 2026-11-25T21:01:42.197789Z
-  lease_until: 2026-11-25T21:31:42.197789Z
 reporter: rodrigomendes
 created_at: 2026-11-25T20:17:47.937140Z
-updated_at: 2026-11-25T21:01:42.197789Z
+updated_at: 2026-11-25T21:22:06.644859Z
 ---
 
 ## Problem

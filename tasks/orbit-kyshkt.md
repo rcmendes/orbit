@@ -4,13 +4,16 @@ status: ready
 key: ORBIT-165
 type: task
 priority: medium
+links:
+- type: blocks
+  target: orbit-2mr6ck
 parent: orbit-fy5zkh
 component: setup
 verification: cargo test --test setup && cargo test --test profiles
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-11-25T20:17:47.937140Z
-updated_at: 2026-11-25T20:17:47.937140Z
+updated_at: 2026-11-25T20:17:51.704543Z
 ---
 
 ## Problem

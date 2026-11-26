@@ -1,13 +1,14 @@
 ---
 title: Use the prebuilt children index in Graph::counts() and task_summary()
-status: ready
+status: done
 key: ORBIT-174
+resolution: completed
 type: task
 priority: low
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-11-26T20:09:01.332941Z
-updated_at: 2026-11-26T20:09:01.332941Z
+updated_at: 2026-11-26T22:35:16.127384Z
 ---
 
 Follow-up to ORBIT-161 (PR #42), which indexed `ready_tasks` and `close_candidates` only.

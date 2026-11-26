@@ -1,7 +1,8 @@
 ---
 title: Add [board_view] closed_window config, validation, doctor check
-status: in_progress
+status: done
 key: ORBIT-171
+resolution: completed
 type: task
 priority: medium
 links:
@@ -9,15 +10,9 @@ links:
   target: orbit-gwnmjs
 parent: orbit-banbzk
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-11-26T17:08:17.244780Z
-  lease_until: 2026-11-26T17:38:17.244780Z
 reporter: rodrigomendes
 created_at: 2026-11-26T16:33:52.996078Z
-updated_at: 2026-11-26T17:08:17.244780Z
+updated_at: 2026-11-26T17:13:28.179029Z
 ---
 
 Parse `[board_view] closed_window` (`<N>h|d|w` or "all"; built-in default 14d). A malformed or zero value falls back to 14d and `orbit doctor` reports it; the Board view still starts. The board view snapshot response carries the value.

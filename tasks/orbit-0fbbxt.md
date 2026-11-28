@@ -8,6 +8,10 @@ links:
 - type: blocks
   target: orbit-mf7e8x
 parent: orbit-sqhtmz
+checkpoint:
+  by: impl-180
+  at: 2026-11-28T21:30:57.794170Z
+  progress: overlay + registry + test written; full cargo test running
 repository: orbit
 assignee:
   name: impl-180
@@ -18,7 +22,7 @@ lease:
 reporter: rodrigomendes
 source_key: mp-overlays:to-tickets
 created_at: 2026-11-28T21:20:35.746547Z
-updated_at: 2026-11-28T21:28:54.684806Z
+updated_at: 2026-11-28T21:30:57.794170Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

@@ -1,7 +1,8 @@
 ---
 title: Blocked implementers file orbit ask instead of guessing
-status: in_progress
+status: done
 key: ORBIT-183
+resolution: completed
 type: task
 priority: medium
 links:
@@ -13,16 +14,11 @@ checkpoint:
   at: 2026-11-28T21:38:22.061710Z
   progress: overlay section added, tests green
 repository: orbit
-assignee:
-  name: impl-183
-  kind: agent
-lease:
-  claimed_at: 2026-11-28T21:32:47.719016Z
-  lease_until: 2026-11-28T22:02:59.489697Z
 reporter: rodrigomendes
 source_key: mp-overlays:ask-answer
 created_at: 2026-11-28T21:20:35.796337Z
-updated_at: 2026-11-28T21:38:22.061710Z
+updated_at: 2026-11-28T21:39:29.111631Z
+resolved_at: 2026-11-28T21:39:29.111631Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

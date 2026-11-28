@@ -1,6 +1,6 @@
 ---
 title: 'orbit-implement-spec multi-repo: per-repo integration branches, PRs and ordering'
-status: ready
+status: in_progress
 key: ORBIT-184
 type: task
 priority: high
@@ -11,10 +11,16 @@ links:
   target: orbit-0fbbxt
 parent: orbit-sqhtmz
 repository: orbit
+assignee:
+  name: impl-184
+  kind: agent
+lease:
+  claimed_at: 2026-11-28T21:35:03.232289Z
+  lease_until: 2026-11-28T22:05:03.232289Z
 reporter: rodrigomendes
 source_key: mp-overlays:multi-repo
 created_at: 2026-11-28T21:20:35.813215Z
-updated_at: 2026-11-28T21:20:35.914741Z
+updated_at: 2026-11-28T21:35:03.232289Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

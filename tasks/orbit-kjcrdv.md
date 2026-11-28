@@ -14,11 +14,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-11-28T21:32:47.719016Z
-  lease_until: 2026-11-28T22:02:47.719016Z
+  lease_until: 2026-11-28T22:02:59.489697Z
 reporter: rodrigomendes
 source_key: mp-overlays:ask-answer
 created_at: 2026-11-28T21:20:35.796337Z
-updated_at: 2026-11-28T21:32:47.719016Z
+updated_at: 2026-11-28T21:32:59.489697Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

@@ -31,6 +31,10 @@ pub const ALL: &[Overlay] = &[
         stock: "to-tickets",
         body: include_str!("../overlays/to-tickets/SKILL.md"),
     },
+    Overlay {
+        stock: "artifact-links",
+        body: include_str!("../overlays/artifact-links/SKILL.md"),
+    },
 ];
 
 /// A spec with at most this many tickets, in one repository, stays on the stock skill.
@@ -84,6 +88,25 @@ mod tests {
             "repository",
             "ready-for-agent",
             "key:",
+        ] {
+            assert!(body.contains(needle), "missing {needle}");
+        }
+    }
+
+    #[test]
+    fn artifact_links_overlay_records_links_and_delivery_property() {
+        let body = ALL
+            .iter()
+            .find(|o| o.stock == "artifact-links")
+            .unwrap()
+            .body;
+        for needle in [
+            "--type adr",
+            "--type research",
+            "--type prototype",
+            "orbit property set",
+            "pr_url",
+            "branch",
         ] {
             assert!(body.contains(needle), "missing {needle}");
         }

@@ -54,6 +54,8 @@ Board's `[workflow]`, applying another workflow-bearing profile fails with
 
 Generated configs record the Orbit binary but not the Board path, so moving the Orbit folder does not leave them stale. MCP entries use an absolute binary path by default; `--portable-mcp` writes `orbit` instead, which only works when the editor's `PATH` resolves it. `doctor` reports an older config that still contains an absolute Board path.
 
+`orbit setup mattpocock` also installs the Orbit overlay skills; see [Overlay skills](./overlays.md).
+
 A hand-written Matt Pocock guide is respected. If `docs/agents/issue-tracker.md` or `docs/agents/triage-labels.md` exists without Orbit's managed marker, setup reports it as `skipped` and leaves it untouched; `--remove` does not delete it.
 
 CI runs `orbit setup opencode --no-mcp --check` on every push and pull request, so the checked-in `AGENTS.md` managed block cannot drift from the generator. `--no-mcp` keeps the machine-local `opencode.json` out of the check.

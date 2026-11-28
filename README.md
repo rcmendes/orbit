@@ -126,6 +126,7 @@ The full loop, the readiness gate, checkpoints, and the review flow are in [How 
 - [Daily use](./docs/guides/usage.md) — sub-issues, epics, triage, labels, comments, export, change feed
 - [Boards and repositories](./docs/guides/boards.md) — anchors, member discovery, remote hosts, GitHub sync
 - [Agent setup](./docs/guides/agents.md) — harness wiring, MCP servers, SessionStart hooks
+- [Overlay skills](./docs/guides/overlays.md) — which mattpocock skill or Orbit overlay to use, install and uninstall, kinetic boundary
 - [Command reference and recovery](./docs/guides/reference.md) — command map and what to do when things go wrong
 - [Why Orbit, and what it is not](./docs/guides/comparison.md) — the argument, Beads/Beans comparison, compatibility vocabulary
 

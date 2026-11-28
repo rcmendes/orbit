@@ -103,6 +103,9 @@ pub fn run(dir: Option<&Path>) -> Result<CommandOutput> {
 
     let human = human_summary(&data);
     let mut output = CommandOutput::new(data, human);
+    output
+        .warnings
+        .extend(crate::setup::mattpocock_upstream_warnings());
     if discovery.needs_migration {
         output.warnings.push(
             "the Board uses a pre-ADR-0019 layout; run `orbit migrate` to convert it".to_string(),

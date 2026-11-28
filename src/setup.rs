@@ -1078,6 +1078,43 @@ pub fn detects_mattpocock_skills(root: &Path) -> bool {
         || crate::git::home_dir().is_some_and(|home| home.join(skill).is_dir())
 }
 
+/// Installed mattpocock-skills plugin version, read from Claude Code's
+/// `installed_plugins.json` under `home`.
+fn mattpocock_skills_version(home: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(home.join(".claude/plugins/installed_plugins.json")).ok()?;
+    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
+    json["plugins"]
+        .as_object()?
+        .iter()
+        .find(|(key, _)| key.starts_with("mattpocock-skills@"))?
+        .1
+        .get(0)?["version"]
+        .as_str()
+        .map(str::to_string)
+}
+
+/// A warning when the installed mattpocock-skills version falls outside the
+/// range the `mattpocock` profile was tested against. `None` when the skills
+/// are not installed, the version is unreadable, or it is in range.
+pub fn mattpocock_upstream_warning(home: Option<&Path>) -> Option<String> {
+    let version = mattpocock_skills_version(home?)?;
+    let range = mattpocock_profile().upstream?;
+    let installed = crate::contract::Semver::parse(&version).ok()?;
+    (!range.contains(installed)).then(|| {
+        format!(
+            "mattpocock-skills {version} is outside the tested range >={}, <{}; Orbit's overlay and tracker docs may not match",
+            range.tested_from, range.tested_below
+        )
+    })
+}
+
+/// The drift warning for this machine's home directory, as a 0-or-1 list.
+pub fn mattpocock_upstream_warnings() -> Vec<String> {
+    mattpocock_upstream_warning(crate::git::home_dir().as_deref())
+        .into_iter()
+        .collect()
+}
+
 pub fn parse_agents(selector: &str, root: &Path) -> Result<Vec<SetupClient>> {
     let stdin = std::io::stdin();
     let mut input = stdin.lock();
@@ -1412,6 +1449,7 @@ struct ClientPaths {
     mcp_toml: Option<&'static str>,
     tracker: Option<&'static str>,
     triage_labels: Option<&'static str>,
+    overlays: bool,
 }
 
 fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
@@ -1506,6 +1544,7 @@ fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
             } else {
                 "docs/agents/triage-labels.md"
             }),
+            overlays: true,
             ..ClientPaths::default()
         },
         SetupClient::All => unreachable!("All is expanded before planning"),
@@ -1610,6 +1649,11 @@ fn plan_install(
             plan,
         )?;
     }
+    if paths.overlays {
+        for overlay in crate::overlay::ALL {
+            plan_full_file(root, &overlay.path(), overlay.body, plan)?;
+        }
+    }
     if options.hooks
         && let Some(hooks) = paths.hooks
     {
@@ -1655,6 +1699,11 @@ fn plan_remove(
     }
     if let Some(triage_labels) = paths.triage_labels {
         plan_section_remove(root, triage_labels, plan)?;
+    }
+    if paths.overlays {
+        for overlay in crate::overlay::ALL {
+            plan_full_file_remove(root, &overlay.path(), plan)?;
+        }
     }
     if let Some(hooks) = paths.hooks {
         plan_hooks(root, hooks, None, client.name(), true, plan)?;
@@ -3186,6 +3235,33 @@ mod tests {
             visible: None,
             host: None,
             print,
+        }
+    }
+
+    fn home_with_skills(version: Option<&str>) -> tempfile::TempDir {
+        let home = tempfile::tempdir().unwrap();
+        if let Some(version) = version {
+            let dir = home.path().join(".claude/plugins");
+            std::fs::create_dir_all(&dir).unwrap();
+            let json = format!(
+                r#"{{"plugins":{{"mattpocock-skills@mattpocock":[{{"version":"{version}"}}]}}}}"#
+            );
+            std::fs::write(dir.join("installed_plugins.json"), json).unwrap();
+        }
+        home
+    }
+
+    #[test]
+    fn upstream_warning_covers_in_range_out_of_range_and_not_installed() {
+        let warn = |v| mattpocock_upstream_warning(Some(home_with_skills(v).path()));
+        assert_eq!(warn(Some("1.3.1")), None);
+        assert_eq!(warn(None), None);
+        for v in ["1.2.9", "2.0.0"] {
+            let message = warn(Some(v)).unwrap();
+            assert!(
+                message.contains(v) && message.contains(">=1.3.0, <2.0.0"),
+                "{message}"
+            );
         }
     }
 

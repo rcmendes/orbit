@@ -43,6 +43,11 @@ contract = "1.0.0"
 requires = ["workflow", "issue-types", "assignee"]
 optional = ["policy"]
 
+[upstream]
+# Upstream mattpocock-skills versions this profile was tested against.
+tested_from = "1.3.0"
+tested_below = "2.0.0"
+
 [roles]
 # `ready-for-human` is ready work for a person: transition to Ready, then
 # `orbit assign <id> --to <name>` (assignee kind `human` is the default).
@@ -207,6 +212,44 @@ pub struct Profile {
     /// Optional `board.*` overrides applied with the profile.
     #[serde(default)]
     pub board: ProfileBoard,
+    /// Upstream plugin versions the profile was tested against.
+    #[serde(default)]
+    pub upstream: Option<UpstreamRange>,
+}
+
+/// Half-open range `[tested_from, tested_below)` of upstream versions.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(try_from = "RawUpstreamRange")]
+pub struct UpstreamRange {
+    pub tested_from: contract::Semver,
+    pub tested_below: contract::Semver,
+}
+
+#[derive(Deserialize)]
+struct RawUpstreamRange {
+    tested_from: String,
+    tested_below: String,
+}
+
+impl TryFrom<RawUpstreamRange> for UpstreamRange {
+    type Error = String;
+
+    fn try_from(raw: RawUpstreamRange) -> std::result::Result<Self, String> {
+        let parse = |field: &str, text: &str| {
+            contract::Semver::parse(text)
+                .map_err(|_| format!("[upstream] {field} `{text}` is not semver"))
+        };
+        Ok(Self {
+            tested_from: parse("tested_from", &raw.tested_from)?,
+            tested_below: parse("tested_below", &raw.tested_below)?,
+        })
+    }
+}
+
+impl UpstreamRange {
+    pub fn contains(&self, version: contract::Semver) -> bool {
+        version >= self.tested_from && version < self.tested_below
+    }
 }
 
 /// A profile plus where it was resolved from.
@@ -577,6 +620,13 @@ pub fn unmet_applied(applied: &AppliedProfile) -> Unmet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn malformed_upstream_range_is_a_profile_error() {
+        let text = "[upstream]\ntested_from = \"1.x\"\ntested_below = \"2.0.0\"\n";
+        let error = Profile::parse(text, "x").unwrap_err().to_string();
+        assert!(error.contains("tested_from"), "{error}");
+    }
 
     #[test]
     fn parses_a_full_profile() {

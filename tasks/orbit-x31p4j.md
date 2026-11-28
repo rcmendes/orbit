@@ -1,6 +1,6 @@
 ---
 title: Per-ticket submit evidence and automated review verdicts
-status: ready
+status: in_progress
 key: ORBIT-182
 type: task
 priority: medium
@@ -9,10 +9,16 @@ links:
   target: orbit-spze6s
 parent: orbit-sqhtmz
 repository: orbit
+assignee:
+  name: impl-182
+  kind: agent
+lease:
+  claimed_at: 2026-11-28T21:32:47.440311Z
+  lease_until: 2026-11-28T22:02:47.440311Z
 reporter: rodrigomendes
 source_key: mp-overlays:submit-review
 created_at: 2026-11-28T21:20:35.779774Z
-updated_at: 2026-11-28T21:20:35.914736Z
+updated_at: 2026-11-28T21:32:47.440311Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

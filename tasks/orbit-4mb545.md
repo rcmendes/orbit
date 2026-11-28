@@ -1,6 +1,6 @@
 ---
 title: Digest-driven retro and spec status
-status: ready
+status: in_progress
 key: ORBIT-185
 type: task
 priority: low
@@ -9,10 +9,16 @@ links:
   target: orbit-mf7e8x
 parent: orbit-sqhtmz
 repository: orbit
+assignee:
+  name: impl-185
+  kind: agent
+lease:
+  claimed_at: 2026-11-28T21:39:38.845135Z
+  lease_until: 2026-11-28T22:09:38.845135Z
 reporter: rodrigomendes
 source_key: mp-overlays:retro-status
 created_at: 2026-11-28T21:20:35.829731Z
-updated_at: 2026-11-28T21:20:35.914742Z
+updated_at: 2026-11-28T21:39:38.845135Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

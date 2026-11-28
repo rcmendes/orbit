@@ -27,7 +27,7 @@ Each overlay is `overlays/<stock-skill>/SKILL.md`, embedded in the binary and in
 
 ## Routing rule
 
-Single-repository specs with at most 5 tickets use the stock skill unchanged. Any spec touching more than one repository, or with more than 5 tickets, uses the overlay. The rule lives in `overlay::route(repositories, tickets)` and is repeated in `orbit-implement-spec`. An overlay that would replace more than a few steps becomes a standalone skill instead.
+Single-repository specs with at most 5 tickets use the stock skill unchanged. Any spec touching more than one repository, or with more than 5 tickets, uses the overlay. The rule is written in `orbit-implement-spec`; Orbit does not enforce it. An overlay that would replace more than a few steps becomes a standalone skill instead.
 
 ## Install, check, disable, uninstall
 

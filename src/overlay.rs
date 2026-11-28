@@ -45,39 +45,9 @@ pub const ALL: &[Overlay] = &[
     },
 ];
 
-/// A spec with at most this many tickets, in one repository, stays on the stock skill.
-pub const SMALL_SPEC_MAX_TICKETS: usize = 5;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Route {
-    Stock,
-    Overlay,
-}
-
-/// The routing rule: single-repository small specs use the stock skill.
-pub fn route(repositories: usize, tickets: usize) -> Route {
-    if repositories <= 1 && tickets <= SMALL_SPEC_MAX_TICKETS {
-        Route::Stock
-    } else {
-        Route::Overlay
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn small_single_repo_specs_use_the_stock_skill() {
-        assert_eq!(route(1, 1), Route::Stock);
-        assert_eq!(route(1, 5), Route::Stock);
-    }
-
-    #[test]
-    fn multi_repo_or_large_specs_use_the_overlay() {
-        assert_eq!(route(2, 1), Route::Overlay);
-        assert_eq!(route(1, 6), Route::Overlay);
-    }
 
     #[test]
     fn shipped_overlays_are_named_and_managed() {

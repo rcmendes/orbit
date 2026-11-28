@@ -28,17 +28,11 @@ instead (JSON: `rationale`, `component`, `verification`, `labels_add`,
 2. After the user agrees to the diff, `triage_apply` with approve (CLI:
    `orbit triage apply <id> --proposal-file p.json --approve`) writes the Orbit Board.
 
-Labels are canonical only: state `needs-triage`, `needs-info`, `ready-for-agent`,
-`ready-for-human`, `wontfix`; category `bug`, `enhancement`. At most one of each
-role may remain. Writing is Orbit-only; publish to a Remote Tracker with an
-explicit `orbit remote sync`.
-
 ## Boundary with `orbit triage`
 
 `orbit triage` (and these tools) is the metadata step only: it sets `component`,
 Issue-level `verification` and canonical labels. It does not gather context,
 verify a claim, grill, write the agent brief, or create `.out-of-scope/` files,
-and it cannot change title, body or status. Those remain the stock skill's work:
-post the agent brief as an Issue comment (`orbit comment add <id>`) and write
-`.out-of-scope/` files yourself.
+and it cannot change title, body or status. Those remain the stock skill's work, including the agent
+brief and `.out-of-scope/` files.
 <!-- END ORBIT INTEGRATION -->

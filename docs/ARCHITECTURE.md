@@ -158,7 +158,7 @@ flowchart LR
 
 ### Overlay module
 
-`src/overlay.rs` lists every shipped overlay (`ALL`: stock skill name plus the `overlays/<skill>/SKILL.md` body, embedded with `include_str!`) and the `route()` rule that picks the stock skill or the overlay by repository and ticket count. `src/setup.rs` installs the bodies as `orbit-<skill>` files with Orbit's managed marker. Drift against upstream is guarded in two places: `src/profile.rs` parses the profile's `[upstream]` range once (`UpstreamRange::contains`) and `setup::mattpocock_upstream_warning` feeds `orbit doctor` and `orbit capabilities`; `tests/setup_conformance.rs` runs every documented upstream tracker operation against a Board.
+`src/overlay.rs` lists every shipped overlay (`ALL`: stock skill name plus the `overlays/<skill>/SKILL.md` body, embedded with `include_str!`); the stock-or-overlay routing rule is prose in `orbit-implement-spec`. `src/setup.rs` installs the bodies as `orbit-<skill>` files with Orbit's managed marker. Drift against upstream is guarded in two places: `src/profile.rs` parses the profile's `[upstream]` range once (`UpstreamRange::contains`) and `setup::mattpocock_upstream_warning` feeds `orbit doctor` and `orbit capabilities`; `tests/setup_conformance.rs` runs every documented upstream tracker operation against a Board.
 
 ### Board sync tree seam
 

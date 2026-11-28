@@ -8,17 +8,21 @@ links:
 - type: blocks
   target: orbit-mf7e8x
 parent: orbit-sqhtmz
+checkpoint:
+  by: impl-187
+  at: 2026-11-28T21:42:03.452711Z
+  progress: overlay + test written; running fmt/clippy/test
 repository: orbit
 assignee:
   name: impl-187
   kind: agent
 lease:
   claimed_at: 2026-11-28T21:39:39.791784Z
-  lease_until: 2026-11-28T22:09:39.791784Z
+  lease_until: 2026-11-28T22:12:03.377545Z
 reporter: rodrigomendes
 source_key: mp-overlays:triage-enrich
 created_at: 2026-11-28T21:20:35.863650Z
-updated_at: 2026-11-28T21:39:39.791784Z
+updated_at: 2026-11-28T21:42:03.452711Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

@@ -1,6 +1,6 @@
 ---
 title: Conformance test for every documented upstream tracker operation
-status: ready
+status: in_progress
 key: ORBIT-179
 type: task
 priority: medium
@@ -9,10 +9,16 @@ links:
   target: orbit-mf7e8x
 parent: orbit-sqhtmz
 repository: orbit
+assignee:
+  name: impl-179
+  kind: agent
+lease:
+  claimed_at: 2026-11-28T21:28:33.702782Z
+  lease_until: 2026-11-28T21:58:33.702782Z
 reporter: rodrigomendes
 source_key: mp-overlays:conformance
 created_at: 2026-11-28T21:20:35.729611Z
-updated_at: 2026-11-28T21:20:35.914746Z
+updated_at: 2026-11-28T21:28:33.702782Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

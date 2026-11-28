@@ -1165,3 +1165,33 @@ fn setup_reminds_to_commit_generated_files() {
     let stdout = String::from_utf8_lossy(&preview.stdout);
     assert!(!stdout.contains("commit the generated files"), "{stdout}");
 }
+
+#[test]
+fn setup_mattpocock_installs_overlays_idempotently() {
+    let repo = TestRepo::new();
+    let path = ".agents/skills/orbit-implement-spec/SKILL.md";
+    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    assert!(repo.read(path).contains("orbit-implement-spec"));
+
+    let value = repo.ok_json(&["setup", "mattpocock", "--json"]);
+    let files = value["data"]["files"].as_array().unwrap();
+    assert!(
+        files
+            .iter()
+            .any(|f| f["path"] == path && f["action"] == "unchanged")
+    );
+    let (status, _) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
+    assert_eq!(status, 0);
+
+    std::fs::write(
+        repo.path().join(path),
+        "<!-- BEGIN ORBIT INTEGRATION (managed by orbit setup) -->\nold\n",
+    )
+    .unwrap();
+    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
+    assert_eq!(status, 1);
+    assert_eq!(value["data"]["status"], "stale");
+
+    repo.ok_json(&["setup", "mattpocock", "--remove", "--json"]);
+    assert!(!repo.exists(path));
+}

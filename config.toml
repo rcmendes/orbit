@@ -25,6 +25,7 @@ non_ready_labels = [
 ]
 auto_commit = true
 lock_timeout_ms = 2000
+host = "git@github.com:rcmendes/orbit.git"
 
 [id]
 length = 6

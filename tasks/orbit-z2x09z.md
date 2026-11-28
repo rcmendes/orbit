@@ -1,7 +1,8 @@
 ---
 title: Triage overlay using orbit triage_context/apply/review
-status: in_progress
+status: done
 key: ORBIT-187
+resolution: completed
 type: task
 priority: low
 links:
@@ -13,16 +14,11 @@ checkpoint:
   at: 2026-11-28T21:42:03.452711Z
   progress: overlay + test written; running fmt/clippy/test
 repository: orbit
-assignee:
-  name: impl-187
-  kind: agent
-lease:
-  claimed_at: 2026-11-28T21:39:39.791784Z
-  lease_until: 2026-11-28T22:12:03.377545Z
 reporter: rodrigomendes
 source_key: mp-overlays:triage-enrich
 created_at: 2026-11-28T21:20:35.863650Z
-updated_at: 2026-11-28T21:42:03.452711Z
+updated_at: 2026-11-28T21:48:12.009777Z
+resolved_at: 2026-11-28T21:48:12.009777Z
 ---
 
 Context: Orbit already ships `orbit setup mattpocock` (profile, upstream-heading tracker docs, `claim --worktree --base`; ORBIT-6/164/165). This task adds an *overlay* beside mattpocock-skills; never edit the upstream skills. Overlays say "follow the stock skill, except these steps".

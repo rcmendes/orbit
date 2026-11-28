@@ -156,6 +156,10 @@ flowchart LR
 | Contract | `src/error.rs`, `src/contract.rs`, `src/output.rs`, `src/capabilities.rs`, `src/concurrency.rs` | Stable error codes rendered as RFC 9457-style problem fields (`type`, `title`, `detail`, `retryable`, `hint`), the Board contract semver and its compatibility gate, the `orbit capabilities` handshake that reports contract version, modules, and workflow — including on Boards the gate refuses — and the shared optimistic-concurrency (`--if-version` against `updated_at`) and write-idempotency (`--idempotency-key` records under the Board cache) checks every mutation runs inside the exclusive lock. |
 | Setup | `src/setup.rs` | Detect harnesses and write managed instruction files, MCP entries, and the Claude SessionStart hook. |
 
+### Overlay module
+
+`src/overlay.rs` lists every shipped overlay (`ALL`: stock skill name plus the `overlays/<skill>/SKILL.md` body, embedded with `include_str!`) and the `route()` rule that picks the stock skill or the overlay by repository and ticket count. `src/setup.rs` installs the bodies as `orbit-<skill>` files with Orbit's managed marker. Drift against upstream is guarded in two places: `src/profile.rs` parses the profile's `[upstream]` range once (`UpstreamRange::contains`) and `setup::mattpocock_upstream_warning` feeds `orbit doctor` and `orbit capabilities`; `tests/setup_conformance.rs` runs every documented upstream tracker operation against a Board.
+
 ### Board sync tree seam
 
 `src/board_sync.rs` materializes the base, local, and host Git revisions as

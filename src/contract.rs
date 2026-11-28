@@ -58,6 +58,12 @@ impl Semver {
     }
 }
 
+impl std::fmt::Display for Semver {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
+
 /// The binary's own contract as a parsed version.
 pub fn binary_semver() -> Semver {
     // VERSION is a compile-time constant; a parse failure is a build bug.

@@ -1097,20 +1097,22 @@ fn mattpocock_skills_version(home: &Path) -> Option<String> {
 /// range the `mattpocock` profile was tested against. `None` when the skills
 /// are not installed, the version is unreadable, or it is in range.
 pub fn mattpocock_upstream_warning(home: Option<&Path>) -> Option<String> {
-    use crate::contract::Semver;
     let version = mattpocock_skills_version(home?)?;
     let range = mattpocock_profile().upstream?;
-    let (from, below) = (
-        Semver::parse(&range.tested_from).ok()?,
-        Semver::parse(&range.tested_below).ok()?,
-    );
-    let installed = Semver::parse(&version).ok()?;
-    (installed < from || installed >= below).then(|| {
+    let installed = crate::contract::Semver::parse(&version).ok()?;
+    (!range.contains(installed)).then(|| {
         format!(
             "mattpocock-skills {version} is outside the tested range >={}, <{}; Orbit's overlay and tracker docs may not match",
             range.tested_from, range.tested_below
         )
     })
+}
+
+/// The drift warning for this machine's home directory, as a 0-or-1 list.
+pub fn mattpocock_upstream_warnings() -> Vec<String> {
+    mattpocock_upstream_warning(crate::git::home_dir().as_deref())
+        .into_iter()
+        .collect()
 }
 
 pub fn parse_agents(selector: &str, root: &Path) -> Result<Vec<SetupClient>> {

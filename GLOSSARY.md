@@ -4,6 +4,14 @@ Orbit is a Git-native issue tracker and local work queue for coding agents. Its 
 
 ## Language
 
+**Overlay**:
+A skill Orbit ships beside a stock upstream skill (`overlays/<stock-skill>/SKILL.md`, installed as `orbit-<stock-skill>`) that says "follow the stock skill, except these steps" and swaps in Orbit features. Orbit never edits the upstream skill.
+_Avoid_: fork, patch, plugin
+
+**Upstream tested range**:
+The half-open version range `[tested_from, tested_below)` of an upstream plugin (mattpocock-skills) that a profile's `[upstream]` table was tested against. `orbit doctor` and `orbit capabilities` warn when the installed version falls outside it.
+_Avoid_: supported versions, compatibility matrix
+
 **Issue**:
 A single unit of work that one agent can claim and complete. An Issue may stand alone or group sub-issues as a Parent Issue.
 _Avoid_: Task (pre-ADR-0022 name), ticket, bead, bean

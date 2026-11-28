@@ -49,6 +49,7 @@ orbit setup mattpocock --scope user  # install under ~/.agents/skills instead
 
 Kinetic is a separate, optional plugin. Orbit does not depend on it and the overlays do not require it: they work with only the mattpocock skills and the `orbit` binary installed. Installing or removing overlays never touches kinetic, and kinetic's own skills are not overlays.
 
-## Planned
+## Drift guards
 
-Orbit-side drift guards for the overlays (ORBIT-178 and ORBIT-179) are planned and not yet shipped.
+- Upstream version drift (ORBIT-178): `orbit doctor` and `orbit capabilities` warn when the installed mattpocock-skills version is outside the `mattpocock` profile's tested range (`[upstream]`).
+- Conformance (ORBIT-179): `tests/setup_conformance.rs` executes every tracker operation the upstream skills document against a Board, so a new or changed upstream operation fails a test.

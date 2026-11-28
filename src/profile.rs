@@ -43,6 +43,11 @@ contract = "1.0.0"
 requires = ["workflow", "issue-types", "assignee"]
 optional = ["policy"]
 
+[upstream]
+# Upstream mattpocock-skills versions this profile was tested against.
+tested_from = "1.3.0"
+tested_below = "2.0.0"
+
 [roles]
 # `ready-for-human` is ready work for a person: transition to Ready, then
 # `orbit assign <id> --to <name>` (assignee kind `human` is the default).
@@ -207,6 +212,16 @@ pub struct Profile {
     /// Optional `board.*` overrides applied with the profile.
     #[serde(default)]
     pub board: ProfileBoard,
+    /// Upstream plugin versions the profile was tested against.
+    #[serde(default)]
+    pub upstream: Option<UpstreamRange>,
+}
+
+/// Half-open range `[tested_from, tested_below)` of upstream versions.
+#[derive(Debug, Clone, Deserialize)]
+pub struct UpstreamRange {
+    pub tested_from: String,
+    pub tested_below: String,
 }
 
 /// A profile plus where it was resolved from.

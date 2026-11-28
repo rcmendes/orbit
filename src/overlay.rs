@@ -76,6 +76,26 @@ mod tests {
     }
 
     #[test]
+    fn implement_spec_overlay_has_multi_repo_section_without_kinetic() {
+        let body = ALL
+            .iter()
+            .find(|o| o.stock == "implement-spec")
+            .unwrap()
+            .body;
+        assert!(body.contains("## Multi-repo specs"));
+        for needle in [
+            "per-repo integration branch",
+            "cross-link",
+            "code-review",
+            "orbit repo list",
+            "git worktree remove",
+        ] {
+            assert!(body.contains(needle), "missing {needle}");
+        }
+        assert!(!body.to_lowercase().contains("kinetic"));
+    }
+
+    #[test]
     fn to_tickets_overlay_publishes_one_dry_run_checked_batch() {
         let body = ALL.iter().find(|o| o.stock == "to-tickets").unwrap().body;
         for needle in [

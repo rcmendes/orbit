@@ -31,6 +31,7 @@ pub mod modules;
 pub mod mutation;
 pub mod ops;
 pub mod output;
+pub mod overlay;
 pub mod policy;
 pub mod profile;
 pub mod registry;

@@ -120,6 +120,35 @@ next implementer is started with the usual ticket-id-only brief and resumes
 from the latest checkpoint exactly as in Takeover; the answer is read from
 `orbit show <id>`, never pasted into the brief.
 
+## Multi-repo specs
+
+Applies only when the Board has more than one member Repository
+(`orbit repo list`) and the spec's tickets (`orbit tree <spec>`) span two or
+more of them, read from each ticket's `repository` field. Otherwise skip this
+section; one repo keeps one integration branch and one draft PR.
+
+1. Group the spec's tickets by Repository. In each repo that has tickets,
+   create one per-repo integration branch (for example
+   `integration/<spec-slug>`) from that repo's base branch.
+2. Claim each ticket from its own Repository with
+   `orbit claim <id> --by <by> --worktree --base <that repo's integration branch>`.
+   Never base a ticket on another repo's branch.
+3. Cross-repo `orbit depend` edges are Board-wide, so the frontier already
+   honors them: read it with `orbit ready --parent <spec> --all` (plain
+   `orbit ready` scopes to one repo) and never start a ticket whose blocker
+   in another repo is not merged into that repo's integration branch.
+4. Merge each ticket into its own repo's integration branch, then re-check the
+   frontier. A blocker in repo A unblocks repo B's ticket only after A's
+   merge and `orbit done`.
+5. When the spec's tickets are done, run the stock `code-review` and stock
+   `pr` once per repo, each against that repo's integration branch, producing
+   one draft PR per repo.
+6. Cross-link the PRs (cross-link every PR to the others): after all exist, add the other repos' PR URLs to each
+   PR body (a "Related PRs" list) and note them with `orbit comment add`.
+7. Clean up in every repo: remove each `.worktrees/<id>` and its
+   `ticket/<id>` branch (`git worktree remove`, `git branch -d`) in the repo
+   that owns it, not only the current one.
+
 ### Unchanged
 
 Single-repo specs still produce one integration branch and one draft PR, and

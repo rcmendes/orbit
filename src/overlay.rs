@@ -22,10 +22,16 @@ impl Overlay {
 }
 
 /// Every shipped overlay. A new overlay is one folder plus one line here.
-pub const ALL: &[Overlay] = &[Overlay {
-    stock: "implement-spec",
-    body: include_str!("../overlays/implement-spec/SKILL.md"),
-}];
+pub const ALL: &[Overlay] = &[
+    Overlay {
+        stock: "implement-spec",
+        body: include_str!("../overlays/implement-spec/SKILL.md"),
+    },
+    Overlay {
+        stock: "to-tickets",
+        body: include_str!("../overlays/to-tickets/SKILL.md"),
+    },
+];
 
 /// A spec with at most this many tickets, in one repository, stays on the stock skill.
 pub const SMALL_SPEC_MAX_TICKETS: usize = 5;
@@ -66,6 +72,20 @@ mod tests {
         for overlay in ALL {
             assert!(overlay.body.contains(crate::setup::BEGIN_MARKER));
             assert!(overlay.body.contains(&format!("name: {}", overlay.name())));
+        }
+    }
+
+    #[test]
+    fn to_tickets_overlay_publishes_one_dry_run_checked_batch() {
+        let body = ALL.iter().find(|o| o.stock == "to-tickets").unwrap().body;
+        for needle in [
+            "--dry-run",
+            "\"depend\"",
+            "repository",
+            "ready-for-agent",
+            "key:",
+        ] {
+            assert!(body.contains(needle), "missing {needle}");
         }
     }
 }

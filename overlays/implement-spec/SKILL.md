@@ -87,6 +87,39 @@ resumes at its `next` action. Existing `ticket/<id>` commits and the worktree
 are reused, never reset; inspect `git status` and `git log` there and keep
 uncommitted work. It then continues steps 2-4 above.
 
+## Blocked implementers: ask instead of guessing
+
+### Implementer: file an ask
+
+When an implementer cannot proceed (ambiguous acceptance, missing decision,
+external dependency), it never guesses. It runs
+`orbit checkpoint <id> --by <by> --progress "..." --blocker "..."` to record
+where it stopped, then `orbit ask <id> "<one specific question>" --by <by>`,
+and reports `blocked: <id>` (the id only) to the orchestrator. The ask moves
+the ticket to the escalation hold (`needs_human`) and remembers the previous
+status as `return_to`; the ticket leaves `orbit ready` and cannot be claimed,
+done, or transitioned until answered.
+
+### Orchestrator: keep going, report asks
+
+1. Do not wait. Re-read the frontier (`orbit ready --parent <spec>`); the asked
+   ticket is absent, so continue with the other frontier tickets. Tickets that
+   depend on it stay blocked as usual.
+2. List open asks with `orbit list --parent <spec> --status needs_human` and
+   read each question with `orbit show <id>`.
+3. Surface open asks to the user (ticket id, title, question) at every
+   checkpoint (after each merge, stock steps 5 and 6) and in the final summary.
+   A run is not finished while an ask is open.
+
+### Answer: resume from the recorded status
+
+The user's reply is recorded with `orbit answer <id> "<answer>" --by <name>`.
+That lifts the block and returns the ticket to its recorded `return_to` status
+(or Ready when that status is gone), so the frontier includes it again. The
+next implementer is started with the usual ticket-id-only brief and resumes
+from the latest checkpoint exactly as in Takeover; the answer is read from
+`orbit show <id>`, never pasted into the brief.
+
 ### Unchanged
 
 Single-repo specs still produce one integration branch and one draft PR, and

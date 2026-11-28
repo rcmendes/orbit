@@ -1447,6 +1447,7 @@ struct ClientPaths {
     mcp_toml: Option<&'static str>,
     tracker: Option<&'static str>,
     triage_labels: Option<&'static str>,
+    overlays: bool,
 }
 
 fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
@@ -1541,6 +1542,7 @@ fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
             } else {
                 "docs/agents/triage-labels.md"
             }),
+            overlays: true,
             ..ClientPaths::default()
         },
         SetupClient::All => unreachable!("All is expanded before planning"),
@@ -1645,6 +1647,11 @@ fn plan_install(
             plan,
         )?;
     }
+    if paths.overlays {
+        for overlay in crate::overlay::ALL {
+            plan_full_file(root, &overlay.path(), overlay.body, plan)?;
+        }
+    }
     if options.hooks
         && let Some(hooks) = paths.hooks
     {
@@ -1690,6 +1697,11 @@ fn plan_remove(
     }
     if let Some(triage_labels) = paths.triage_labels {
         plan_section_remove(root, triage_labels, plan)?;
+    }
+    if paths.overlays {
+        for overlay in crate::overlay::ALL {
+            plan_full_file_remove(root, &overlay.path(), plan)?;
+        }
     }
     if let Some(hooks) = paths.hooks {
         plan_hooks(root, hooks, None, client.name(), true, plan)?;

@@ -159,6 +159,10 @@ fn diagnose(
         }
     }
 
+    warnings.extend(crate::setup::mattpocock_upstream_warning(
+        crate::git::home_dir().as_deref(),
+    ));
+
     let task_count = match &board {
         Some(board) => {
             diagnose_tasks(board, &mut issues, &mut warnings, args.fix)?;

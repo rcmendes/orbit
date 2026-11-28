@@ -159,9 +159,7 @@ fn diagnose(
         }
     }
 
-    warnings.extend(crate::setup::mattpocock_upstream_warning(
-        crate::git::home_dir().as_deref(),
-    ));
+    warnings.extend(crate::setup::mattpocock_upstream_warnings());
 
     let task_count = match &board {
         Some(board) => {

@@ -108,6 +108,17 @@ mod tests {
     }
 
     #[test]
+    fn no_shipped_overlay_mentions_kinetic() {
+        for overlay in ALL {
+            assert!(
+                !overlay.body.to_lowercase().contains("kinetic"),
+                "{} mentions kinetic",
+                overlay.stock
+            );
+        }
+    }
+
+    #[test]
     fn to_tickets_overlay_publishes_one_dry_run_checked_batch() {
         let body = ALL.iter().find(|o| o.stock == "to-tickets").unwrap().body;
         for needle in [

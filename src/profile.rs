@@ -218,10 +218,38 @@ pub struct Profile {
 }
 
 /// Half-open range `[tested_from, tested_below)` of upstream versions.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(try_from = "RawUpstreamRange")]
 pub struct UpstreamRange {
-    pub tested_from: String,
-    pub tested_below: String,
+    pub tested_from: contract::Semver,
+    pub tested_below: contract::Semver,
+}
+
+#[derive(Deserialize)]
+struct RawUpstreamRange {
+    tested_from: String,
+    tested_below: String,
+}
+
+impl TryFrom<RawUpstreamRange> for UpstreamRange {
+    type Error = String;
+
+    fn try_from(raw: RawUpstreamRange) -> std::result::Result<Self, String> {
+        let parse = |field: &str, text: &str| {
+            contract::Semver::parse(text)
+                .map_err(|_| format!("[upstream] {field} `{text}` is not semver"))
+        };
+        Ok(Self {
+            tested_from: parse("tested_from", &raw.tested_from)?,
+            tested_below: parse("tested_below", &raw.tested_below)?,
+        })
+    }
+}
+
+impl UpstreamRange {
+    pub fn contains(&self, version: contract::Semver) -> bool {
+        version >= self.tested_from && version < self.tested_below
+    }
 }
 
 /// A profile plus where it was resolved from.
@@ -592,6 +620,13 @@ pub fn unmet_applied(applied: &AppliedProfile) -> Unmet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn malformed_upstream_range_is_a_profile_error() {
+        let text = "[upstream]\ntested_from = \"1.x\"\ntested_below = \"2.0.0\"\n";
+        let error = Profile::parse(text, "x").unwrap_err().to_string();
+        assert!(error.contains("tested_from"), "{error}");
+    }
 
     #[test]
     fn parses_a_full_profile() {

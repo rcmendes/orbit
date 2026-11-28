@@ -25,8 +25,17 @@ the frontier) re-run that command after each merge.
 
 ### Step 4 (implementers): lease, heartbeat, checkpoint
 
-The brief to an implementer is the ticket id and nothing else; it reads the
-ticket with `orbit show <id>`. Each implementer, with a stable name `<by>`:
+The brief to an implementer is the ticket id and nothing else; everything else
+is derivable. It reads the ticket with `orbit show <id>` and its parent spec
+with `orbit show <spec>`. Two names are fixed by convention:
+
+- `<integration-branch>` is `integration/<spec-id>` (the spec's id, as the
+  orchestrator created it). In a multi-repo spec every repo uses that same name
+  for its own integration branch.
+- `<by>` is `impl-<ticket key>` (for example `impl-ORBIT-12`). A takeover
+  implementer uses `impl-<ticket key>-2`, then `-3`.
+
+Each implementer:
 
 1. Runs `orbit claim <id> --by <by> --worktree --base <integration-branch>` from
    the Repository the ticket belongs to, then works only in `.worktrees/<id>`.
@@ -54,11 +63,12 @@ review workflow, so follow the stock flow unchanged.
    (`--file` repeatable). Every ticket gets evidence, even when the exit code
    is non-zero. It then reports the branch and sha; it still does not run
    `orbit done`.
-2. Reviewer, a separate subagent that receives the ticket id and nothing more.
-   It reads `orbit show <id>` (evidence, acceptance criteria) and the diff, then
-   records one of:
-   - `orbit review <id> --by <reviewer> --verdict approve`
-   - `orbit review <id> --by <reviewer> --verdict request-changes --reason "<what to fix>"`
+2. Reviewer, a separate subagent that receives the ticket id and nothing more
+   (its name is `rev-<ticket key>`). It reads `orbit show <id>` (evidence,
+   acceptance criteria) and the diff, then either:
+   - records `orbit review <id> --by <reviewer> --verdict request-changes --reason "<what to fix>"`, or
+   - when the work passes, reports `pass: <id>` and records nothing yet.
+   Recording `approve` is deferred to the orchestrator, after the merge (item 5).
 
    The reviewer name must differ from the implementer's when the Board's
    policy has `distinct_from = ["author"]`; a policy refusal is final, pick
@@ -72,8 +82,11 @@ review workflow, so follow the stock flow unchanged.
    ticket escalates to `needs_human` through the workflow's `escalate` edge;
    stop re-dispatching and surface it. No human wait exists beyond what the
    Board's workflow defines.
-5. `approve` closes the ticket, so stock step 8's `orbit done` is already
-   satisfied for it; ticket merging (stock step 5) proceeds as before.
+5. `approve` closes the ticket and so unblocks its dependents, in this repo and
+   in others. Therefore the orchestrator merges a passing ticket into its
+   repo's integration branch first (stock step 5), then runs
+   `orbit review <id> --by <reviewer> --verdict approve`. Never approve before
+   the merge. A closed ticket needs no `orbit done`.
 6. This per-ticket review replaces only the stock per-ticket review; the stock
    final `code-review` of the integration branch (stock step 7) still runs.
 
@@ -139,7 +152,8 @@ section; one repo keeps one integration branch and one draft PR.
    in another repo is not merged into that repo's integration branch.
 4. Merge each ticket into its own repo's integration branch, then re-check the
    frontier. A blocker in repo A unblocks repo B's ticket only after A's
-   merge and `orbit done`.
+   merge and its closing (`orbit review ... --verdict approve` after the merge,
+   or `orbit done` on a Board without review).
 5. When the spec's tickets are done, run the stock `code-review` and stock
    `pr` once per repo, each against that repo's integration branch, producing
    one draft PR per repo.
@@ -152,6 +166,8 @@ section; one repo keeps one integration branch and one draft PR.
 ### Unchanged
 
 Single-repo specs still produce one integration branch and one draft PR, and
-steps 2, 3, 7, 8 and 9 (including the final `code-review`) follow the stock skill. Close tickets with `orbit done`
-only at stock step 8, after the integration branch is merged.
+steps 2, 3, 7, 8 and 9 (including the final `code-review`) follow the stock skill. Close each ticket right after
+its merge into the integration branch (approve after merge, or `orbit done` when
+the Board has no review workflow), so its dependents become ready; this replaces
+the timing of stock step 8's `orbit done` for tickets.
 <!-- END ORBIT INTEGRATION -->

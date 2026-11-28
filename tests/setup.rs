@@ -1171,7 +1171,16 @@ fn setup_mattpocock_installs_overlays_idempotently() {
     let repo = TestRepo::new();
     let path = ".agents/skills/orbit-implement-spec/SKILL.md";
     repo.ok_json(&["setup", "mattpocock", "--json"]);
-    assert!(repo.read(path).contains("orbit-implement-spec"));
+    let body = repo.read(path);
+    assert!(body.contains("orbit-implement-spec"));
+    for needle in [
+        "orbit submit",
+        "orbit review",
+        "--verdict request-changes",
+        "max_attempts",
+    ] {
+        assert!(body.contains(needle), "overlay missing {needle}");
+    }
 
     let value = repo.ok_json(&["setup", "mattpocock", "--json"]);
     let files = value["data"]["files"].as_array().unwrap();

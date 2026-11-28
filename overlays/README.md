@@ -25,3 +25,5 @@ and `--remove` deletes the managed overlay files.
 Single-repository specs with at most 5 tickets use the stock skill unchanged.
 Any spec touching more than one repository, or with more than 5 tickets, uses
 the overlay (`overlay::route(repositories, tickets)`).
+
+See the [overlay guide](../docs/guides/overlays.md) for which skill to use when and what each overlay replaces.

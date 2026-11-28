@@ -87,7 +87,6 @@ resumes at its `next` action. Existing `ticket/<id>` commits and the worktree
 are reused, never reset; inspect `git status` and `git log` there and keep
 uncommitted work. It then continues steps 2-4 above.
 
-<<<<<<< HEAD
 ## Blocked implementers: ask instead of guessing
 
 ### Implementer: file an ask
@@ -120,7 +119,7 @@ That lifts the block and returns the ticket to its recorded `return_to` status
 next implementer is started with the usual ticket-id-only brief and resumes
 from the latest checkpoint exactly as in Takeover; the answer is read from
 `orbit show <id>`, never pasted into the brief.
-=======
+
 ## Multi-repo specs
 
 Applies only when the Board has more than one member Repository
@@ -149,7 +148,6 @@ section; one repo keeps one integration branch and one draft PR.
 7. Clean up in every repo: remove each `.worktrees/<id>` and its
    `ticket/<id>` branch (`git worktree remove`, `git branch -d`) in the repo
    that owns it, not only the current one.
->>>>>>> ticket/orbit-21p2qb
 
 ### Unchanged
 

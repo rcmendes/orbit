@@ -14,7 +14,7 @@ repository: orbit
 reporter: rodrigomendes
 source_key: mp-overlays:drift-guard
 created_at: 2026-11-28T21:20:35.708218Z
-updated_at: 2026-11-28T22:18:14.536762Z
+updated_at: 2026-11-28T22:49:36.883228Z
 resolved_at: 2026-11-28T22:18:14.536762Z
 ---
 

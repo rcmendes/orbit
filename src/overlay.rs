@@ -35,6 +35,10 @@ pub const ALL: &[Overlay] = &[
         stock: "artifact-links",
         body: include_str!("../overlays/artifact-links/SKILL.md"),
     },
+    Overlay {
+        stock: "status-retro",
+        body: include_str!("../overlays/status-retro/SKILL.md"),
+    },
 ];
 
 /// A spec with at most this many tickets, in one repository, stays on the stock skill.
@@ -128,6 +132,14 @@ mod tests {
             "pr_url",
             "branch",
         ] {
+            assert!(body.contains(needle), "missing {needle}");
+        }
+    }
+
+    #[test]
+    fn status_retro_overlay_reads_digest_changes_and_history() {
+        let body = ALL.iter().find(|o| o.stock == "status-retro").unwrap().body;
+        for needle in ["orbit digest", "orbit changes", "orbit history", "--since"] {
             assert!(body.contains(needle), "missing {needle}");
         }
     }

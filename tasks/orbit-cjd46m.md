@@ -1,7 +1,8 @@
 ---
 title: 'orbit: add a naming note to the overlay docs (needs a decision)'
-status: in_review
+status: done
 key: ORBIT-195
+resolution: completed
 type: sub-task
 priority: low
 parent: orbit-38dt3e
@@ -41,12 +42,17 @@ properties:
       question: 'Which file name for the overlay naming note: docs/guides/naming.md or docs/guides/overlay-naming.md?'
       return_to: in_progress
     review:
+      reviewed_at: 2026-11-29T12:56:01.812185+00:00
+      reviewed_by: rev-ORBIT-195
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-11-29T12:52:21.602534+00:00
       submitted_by: impl-ORBIT-195-2
       submitted_kind: agent
+      verdict: approve
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:52:21.602534Z
+updated_at: 2026-11-29T12:56:01.812185Z
+resolved_at: 2026-11-29T12:56:01.812185Z
 ---
 
 ## What to build

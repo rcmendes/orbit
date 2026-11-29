@@ -1,15 +1,21 @@
 ---
 title: 'orbit: worked multi-repo example in the overlay guide'
-status: ready
+status: in_progress
 key: ORBIT-191
 type: sub-task
 priority: low
 parent: orbit-23q4ea
 repository: orbit
+assignee:
+  name: impl-ORBIT-191
+  kind: agent
+lease:
+  claimed_at: 2026-11-29T01:34:10.029506Z
+  lease_until: 2026-11-29T02:04:10.029506Z
 reporter: rodrigomendes
 source_key: e2e189:orbit
 created_at: 2026-11-29T01:33:55.913660Z
-updated_at: 2026-11-29T01:33:55.913660Z
+updated_at: 2026-11-29T01:34:10.029506Z
 ---
 
 ## What to build

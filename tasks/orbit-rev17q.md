@@ -1,7 +1,8 @@
 ---
 title: 'kinetic: README pointer to Orbit''s mattpocock overlays'
-status: in_review
+status: done
 key: ORBIT-192
+resolution: completed
 type: sub-task
 priority: low
 links:
@@ -30,12 +31,17 @@ properties:
       kind: agent
   orbit:
     review:
+      reviewed_at: 2026-11-29T01:35:43.481309+00:00
+      reviewed_by: rev-ORBIT-192
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-11-29T01:35:28.694815+00:00
       submitted_by: impl-ORBIT-192
       submitted_kind: agent
+      verdict: approve
 created_at: 2026-11-29T01:33:55.913698Z
-updated_at: 2026-11-29T01:35:28.694815Z
+updated_at: 2026-11-29T01:35:43.481309Z
+resolved_at: 2026-11-29T01:35:43.481309Z
 ---
 
 ## What to build

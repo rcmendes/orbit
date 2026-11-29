@@ -5,6 +5,11 @@ key: ORBIT-195
 type: sub-task
 priority: low
 parent: orbit-38dt3e
+checkpoint:
+  by: impl-ORBIT-195
+  at: 2026-11-29T12:51:35.533733Z
+  progress: Read ticket; file name for docs/guides note undecided, nothing created
+  blocker: 'Need user decision: docs/guides/naming.md or docs/guides/overlay-naming.md'
 repository: orbit
 assignee:
   name: impl-ORBIT-195
@@ -15,7 +20,7 @@ lease:
 reporter: rodrigomendes
 source_key: gap:ask
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:51:35.288769Z
+updated_at: 2026-11-29T12:51:35.533733Z
 ---
 
 ## What to build

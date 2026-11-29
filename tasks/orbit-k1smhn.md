@@ -12,15 +12,15 @@ checkpoint:
   next: create gap-b.md
 repository: kinetic-e2e
 assignee:
-  name: impl-ORBIT-196
+  name: impl-ORBIT-196-2
   kind: agent
 lease:
-  claimed_at: 2026-11-29T12:51:35.080353Z
-  lease_until: 2026-11-29T13:22:04.935318Z
+  claimed_at: 2026-11-29T12:52:42.112749Z
+  lease_until: 2026-11-29T13:22:42.112749Z
 reporter: rodrigomendes
 source_key: gap:crash
 created_at: 2026-11-29T12:51:19.792104Z
-updated_at: 2026-11-29T12:52:04.935318Z
+updated_at: 2026-11-29T12:52:42.112749Z
 ---
 
 ## What to build

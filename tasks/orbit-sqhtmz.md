@@ -1,14 +1,16 @@
 ---
 title: 'Orbit overlays for mattpocock-skills: runtime features and multi-repo'
-status: ready
+status: done
 key: ORBIT-176
+resolution: completed
 type: epic
 priority: medium
 repository: orbit
 reporter: rodrigomendes
 source_key: mp-overlays:epic
 created_at: 2026-11-28T21:20:35.672314Z
-updated_at: 2026-11-28T21:20:35.672314Z
+updated_at: 2026-11-29T13:12:40.261478Z
+resolved_at: 2026-11-29T13:12:40.261478Z
 ---
 
 Goal: use Orbit features the stock mattpocock-skills do not (leases, checkpoints, submit/review evidence, ask/answer, atomic batch, digest, typed links) and support specs that span several repositories, while keeping mattpocock-skills unmodified.

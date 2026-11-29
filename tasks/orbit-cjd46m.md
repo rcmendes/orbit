@@ -1,15 +1,21 @@
 ---
 title: 'orbit: add a naming note to the overlay docs (needs a decision)'
-status: ready
+status: in_progress
 key: ORBIT-195
 type: sub-task
 priority: low
 parent: orbit-38dt3e
 repository: orbit
+assignee:
+  name: impl-ORBIT-195
+  kind: agent
+lease:
+  claimed_at: 2026-11-29T12:51:35.288769Z
+  lease_until: 2026-11-29T13:21:35.288769Z
 reporter: rodrigomendes
 source_key: gap:ask
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:51:19.792067Z
+updated_at: 2026-11-29T12:51:35.288769Z
 ---
 
 ## What to build

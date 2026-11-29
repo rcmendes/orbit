@@ -6,10 +6,10 @@ type: sub-task
 priority: low
 parent: orbit-38dt3e
 checkpoint:
-  by: impl-ORBIT-195
-  at: 2026-11-29T12:51:35.533733Z
-  progress: Read ticket; file name for docs/guides note undecided, nothing created
-  blocker: 'Need user decision: docs/guides/naming.md or docs/guides/overlay-naming.md'
+  by: impl-ORBIT-195-2
+  at: 2026-11-29T12:52:21.489727Z
+  progress: created docs/guides/overlay-naming.md, committed
+  next: submit evidence
 repository: orbit
 assignee:
   name: impl-ORBIT-195-2
@@ -36,7 +36,7 @@ properties:
       question: 'Which file name for the overlay naming note: docs/guides/naming.md or docs/guides/overlay-naming.md?'
       return_to: in_progress
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:52:15.138406Z
+updated_at: 2026-11-29T12:52:21.489727Z
 ---
 
 ## What to build

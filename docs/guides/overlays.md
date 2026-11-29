@@ -25,13 +25,15 @@ Each overlay is `overlays/<stock-skill>/SKILL.md`, embedded in the binary and in
 | `orbit-status-retro` | `retro`, `wayfinder` | Hand-built status reads become `orbit digest <spec-id> --json`. "Reconstruct what happened" becomes `orbit changes --since <cursor>` and `orbit history <id>`, with the cursor stored on the spec as a comment. |
 | `orbit-triage` | `triage` | Read step: `triage_context` (CLI `orbit triage context <id> --json`). Write steps: `triage_review` previews the diff, then `triage_apply` with approve writes the Board. The state machine, verification, grilling quiz, agent brief and `.out-of-scope/` entries stay with the stock skill. `orbit triage` only sets `component`, Issue-level `verification` and canonical labels. |
 
+In every overlay, `<id>`, `<spec>` and `<spec-id>` mean the internal Issue id (`orbit show --json` `id`), not the `ORBIT-n` key; the key appears only in `impl-`/`rev-` names. In `orbit-implement-spec` the reviewer reports `pass: <id>` and the orchestrator records approve after the merge.
+
 ## Routing rule
 
 Single-repository specs with at most 5 tickets use the stock skill unchanged. Any spec touching more than one repository, or with more than 5 tickets, uses the overlay. The rule is written in `orbit-implement-spec`; Orbit does not enforce it. An overlay that would replace more than a few steps becomes a standalone skill instead.
 
 ## Worked example: a two-repository spec
 
-In this example `<spec-id>` and `<id>` always mean the Issue id from `orbit show --json` (for example `orbit-23q4ea`), never the `ORBIT-n` key; branches, worktrees and `.worktrees/<id>` use that id, while implementer and reviewer names (`impl-ORBIT-51`, `rev-ORBIT-51`) are built from the key. A spec `orbit-23q4ea` (key `ORBIT-50`) has one ticket (`orbit-ef4nre`, key `ORBIT-51`) in repository `api` and one in repository `web`, and the `web` ticket depends on the `api` one. Names follow `orbit-implement-spec`: the integration branch is `integration/<spec-id>` in every repo, and the implementer name is `impl-<ticket key>`.
+Ids follow the note above: branches, worktrees and `.worktrees/<id>` use the Issue id (for example `orbit-23q4ea`), while implementer and reviewer names (`impl-ORBIT-51`, `rev-ORBIT-51`) are built from the key. A spec `orbit-23q4ea` (key `ORBIT-50`) has one ticket (`orbit-ef4nre`, key `ORBIT-51`) in repository `api` and one in repository `web`, and the `web` ticket depends on the `api` one. Names follow `orbit-implement-spec`: the integration branch is `integration/<spec>` in every repo, and the implementer name is `impl-<key>`.
 
 ```bash
 # Publish: one atomic batch, each add carries its repository (orbit-to-tickets)

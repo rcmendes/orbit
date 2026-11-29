@@ -1,0 +1,5 @@
+# Comments: orbit-g76gn9
+
+<!-- orbit:comment {"author":"claude","created_at":"2026-11-29T13:53:29.767077Z"} -->
+Results (scratch Board + repo, real kill -9): (a) script claimed with --worktree, committed, left an uncommitted file, checkpointed with @<sha>, then SIGKILLed; no LOCKED error; takeover with --steal reused worktree and ticket branch; dirty file survived; HEAD equalled the checkpoint sha; claim without --steal returned ALREADY_CLAIMED. Worktree deleted with rm -rf: the steal+rebuild failed with CLAIM_WORKTREE_FAILED until git worktree prune, then rebuilt from ticket/<id> with the commit intact; uncommitted edits in the deleted dir were lost (text updated). (b) merged-but-not-approved: git merge-base --is-ancestor returned 0, approve closed the ticket without a second merge. Review found the resume text skipped re-review for unmerged in_review tickets; fixed. Not exercised: stale-claim listing in orbit prime after a lapse (section exists, stale=0 at test time).
+<!-- /orbit:comment -->

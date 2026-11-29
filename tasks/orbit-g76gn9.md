@@ -31,7 +31,7 @@ properties:
       submitted_by: impl-ORBIT-198
       submitted_kind: agent
 created_at: 2026-11-29T13:03:18.832163Z
-updated_at: 2026-11-29T13:53:02.333937Z
+updated_at: 2026-11-29T13:53:29.767077Z
 ---
 
 Follow-up to ORBIT-189. A hard kill is already safe on the Board side (the Board lock is an OS file lock released when the process dies, and writes are atomic via rename, ADR 0002). The gaps are in overlays/implement-spec/SKILL.md, which only covers a soft stop.

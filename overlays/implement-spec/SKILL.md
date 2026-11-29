@@ -53,7 +53,9 @@ Each implementer:
    Runs `orbit heartbeat <id> --by <by>` at
    least every 10 minutes and before long commands, so the lease does not lapse.
 3. After each tdd cycle (one red-green-refactor), runs
-   `orbit checkpoint <id> --by <by> --progress "<cycles done, tests green>" --next "<next cycle>"`.
+   `orbit checkpoint <id> --by <by> --progress "<cycles done, tests green> @<sha>" --next "<next cycle>"`,
+   where `<sha>` is the commit you just made (commit before each checkpoint),
+   so a takeover can compare the worktree HEAD to the checkpoint.
    Use `--blocker "..."` when stuck; `--clear-blocker` once resolved.
 4. Merges the integration branch tip into its branch, commits, and reports the
    branch and sha. It does not merge to integration and does not run
@@ -109,9 +111,38 @@ claims), start a new implementer with the same ticket-id-only brief and a new
 (`--steal` is always required for a takeover, live or lapsed lease; a lapsed
 lease is still refused without it with `CLAIM_STALE`),
 reads the latest checkpoint from the claim result or `orbit show <id>`, and
-resumes at its `next` action. Existing `ticket/<id>` commits and the worktree
-are reused, never reset; inspect `git status` and `git log` there and keep
-uncommitted work. It then continues steps 2-4 above.
+verifies the worktree before continuing. The checkpoint holds the last `@<sha>`:
+
+- Run `git status` and `git log` in `.worktrees/<id>`. If HEAD is not the
+  checkpoint sha, the checkpoint is stale or later commits exist; trust `git log`.
+- If the worktree directory is gone, run `git worktree prune` (a bare `rm -rf`
+  leaves it registered and the claim fails with `CLAIM_WORKTREE_FAILED`; the
+  steal still holds, so retry), then the same `--steal --worktree --base` claim
+  rebuilds it from the existing `ticket/<id>` branch. Uncommitted edits in the
+  deleted directory are lost; commits are kept.
+- If it is dirty, keep the edits (never reset or clean) and say so in the next
+  checkpoint (`--progress "... dirty: <files>"`).
+
+Existing `ticket/<id>` commits are reused, never reset. Resume at the
+checkpoint's `next` action, then continue steps 2-4 above.
+
+### Orchestrator resume: a new orchestrator on an existing spec
+
+Run `orbit prime` and `orbit tree <spec>`. Then:
+
+1. For each `in_review` ticket, run
+   `git merge-base --is-ancestor ticket/<id> integration/<spec>` in its
+   Repository. On exit 0 it is already merged (a session died between merge and
+   approve): only record `orbit review <id> --by <reviewer> --verdict approve`,
+   never merge again. Otherwise merge, then approve.
+2. Treat every stale `in_progress` claim from `orbit prime` as a Takeover.
+3. Then continue from the frontier (`orbit ready --parent <spec>`).
+
+### Faster detection
+
+After each merge and in every summary, the orchestrator reads the stale claims
+from `orbit prime` and starts a Takeover for each, instead of waiting for the
+lease to be noticed late. Orbit never auto-releases a claim.
 
 ## Blocked implementers: ask instead of guessing
 

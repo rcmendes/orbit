@@ -1,6 +1,6 @@
 ---
 title: 'orbit: add a naming note to the overlay docs (needs a decision)'
-status: in_progress
+status: in_review
 key: ORBIT-195
 type: sub-task
 priority: low
@@ -11,15 +11,20 @@ checkpoint:
   progress: created docs/guides/overlay-naming.md, committed
   next: submit evidence
 repository: orbit
-assignee:
-  name: impl-ORBIT-195-2
-  kind: agent
-lease:
-  claimed_at: 2026-11-29T12:52:15.138406Z
-  lease_until: 2026-11-29T13:22:15.138406Z
 reporter: rodrigomendes
 source_key: gap:ask
 properties:
+  evidence:
+    items:
+    - at: 2026-11-29T12:52:21.602534+00:00
+      by: impl-ORBIT-195-2
+      commands:
+      - git diff --check
+      commit: cacc00e3949dbe9033ab44b09aef38e2b88dabba
+      exit_code: 0
+      files:
+      - docs/guides/overlay-naming.md
+      kind: agent
   orbit:
     ask:
       answer: Use docs/guides/overlay-naming.md
@@ -35,8 +40,13 @@ properties:
         lease_until: 2026-11-29T13:21:35.288769Z
       question: 'Which file name for the overlay naming note: docs/guides/naming.md or docs/guides/overlay-naming.md?'
       return_to: in_progress
+    review:
+      rounds: 1
+      submitted_at: 2026-11-29T12:52:21.602534+00:00
+      submitted_by: impl-ORBIT-195-2
+      submitted_kind: agent
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:52:21.489727Z
+updated_at: 2026-11-29T12:52:21.602534Z
 ---
 
 ## What to build

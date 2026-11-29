@@ -1,6 +1,6 @@
 ---
 title: 'Overlay: hard-crash recovery (checkpoint sha, takeover verification, orchestrator resume) with a kill -9 test'
-status: in_progress
+status: in_review
 key: ORBIT-198
 type: task
 priority: medium
@@ -8,15 +8,30 @@ links:
 - type: blocks
   target: orbit-9eqq2s
 repository: orbit
-assignee:
-  name: impl-ORBIT-198
-  kind: agent
-lease:
-  claimed_at: 2026-11-29T13:49:04.479234Z
-  lease_until: 2026-11-29T14:19:04.479234Z
 reporter: rodrigomendes
+properties:
+  evidence:
+    items:
+    - at: 2026-11-29T13:53:02.333937+00:00
+      by: impl-ORBIT-198
+      commands:
+      - cargo test
+      commit: 6277de9984078a9de816e4a2351f43c347d9da86
+      exit_code: 0
+      files:
+      - overlays/implement-spec/SKILL.md
+      - docs/guides/overlays.md
+      - Cargo.toml
+      - Cargo.lock
+      kind: agent
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-11-29T13:53:02.333937+00:00
+      submitted_by: impl-ORBIT-198
+      submitted_kind: agent
 created_at: 2026-11-29T13:03:18.832163Z
-updated_at: 2026-11-29T13:49:04.479234Z
+updated_at: 2026-11-29T13:53:02.333937Z
 ---
 
 Follow-up to ORBIT-189. A hard kill is already safe on the Board side (the Board lock is an OS file lock released when the process dies, and writes are atomic via rename, ADR 0002). The gaps are in overlays/implement-spec/SKILL.md, which only covers a soft stop.

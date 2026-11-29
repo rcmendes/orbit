@@ -12,11 +12,11 @@ checkpoint:
   blocker: 'Need user decision: docs/guides/naming.md or docs/guides/overlay-naming.md'
 repository: orbit
 assignee:
-  name: impl-ORBIT-195
+  name: impl-ORBIT-195-2
   kind: agent
 lease:
-  claimed_at: 2026-11-29T12:51:35.288769Z
-  lease_until: 2026-11-29T13:21:35.288769Z
+  claimed_at: 2026-11-29T12:52:15.138406Z
+  lease_until: 2026-11-29T13:22:15.138406Z
 reporter: rodrigomendes
 source_key: gap:ask
 properties:
@@ -36,7 +36,7 @@ properties:
       question: 'Which file name for the overlay naming note: docs/guides/naming.md or docs/guides/overlay-naming.md?'
       return_to: in_progress
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:52:03.830818Z
+updated_at: 2026-11-29T12:52:15.138406Z
 ---
 
 ## What to build

@@ -105,7 +105,9 @@ review workflow, so follow the stock flow unchanged.
 
 When an implementer crashes or its lease lapses (`orbit prime` lists stale
 claims), start a new implementer with the same ticket-id-only brief and a new
-`<by>`. It runs `orbit claim <id> --by <by> --worktree --base <integration-branch> --steal`,
+`<by>`. It runs `orbit claim <id> --by <by> --worktree --base <integration-branch> --steal`
+(`--steal` is always required for a takeover, live or lapsed lease; a lapsed
+lease is still refused without it with `CLAIM_STALE`),
 reads the latest checkpoint from the claim result or `orbit show <id>`, and
 resumes at its `next` action. Existing `ticket/<id>` commits and the worktree
 are reused, never reset; inspect `git status` and `git log` there and keep
@@ -141,7 +143,11 @@ The user's reply is recorded with `orbit answer <id> "<answer>" --by <name>`.
 That lifts the block and returns the ticket to its recorded `return_to` status
 (or Ready when that status is gone), so the frontier includes it again. The
 next implementer is started with the usual ticket-id-only brief and resumes
-from the latest checkpoint exactly as in Takeover; the answer is read from
+from the latest checkpoint as in Takeover. The old claim's lease is usually
+still live, so it runs
+`orbit claim <id> --by <by> --worktree --base <integration-branch> --steal`.
+`orbit answer` does not clear the checkpoint blocker, so it then runs
+`orbit checkpoint <id> --by <by> --clear-blocker`. The answer is read from
 `orbit show <id>`, never pasted into the brief.
 
 ## Multi-repo specs

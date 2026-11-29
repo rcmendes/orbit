@@ -1,6 +1,6 @@
 ---
 title: 'kinetic: README pointer to Orbit''s mattpocock overlays'
-status: in_progress
+status: in_review
 key: ORBIT-192
 type: sub-task
 priority: low
@@ -14,16 +14,28 @@ checkpoint:
   progress: README note committed 56bbcf8; docs-only
   next: submit evidence
 repository: kinetic-e2e
-assignee:
-  name: impl-ORBIT-192
-  kind: agent
-lease:
-  claimed_at: 2026-11-29T01:35:18.909126Z
-  lease_until: 2026-11-29T02:05:25.430933Z
 reporter: rodrigomendes
 source_key: e2e189:kinetic
+properties:
+  evidence:
+    items:
+    - at: 2026-11-29T01:35:28.694815+00:00
+      by: impl-ORBIT-192
+      commands:
+      - git diff --stat integration/orbit-23q4ea..HEAD (docs-only, README.md +2)
+      commit: 56bbcf809914b34e8e6676d62413020682d4c405
+      exit_code: 0
+      files:
+      - README.md
+      kind: agent
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-11-29T01:35:28.694815+00:00
+      submitted_by: impl-ORBIT-192
+      submitted_kind: agent
 created_at: 2026-11-29T01:33:55.913698Z
-updated_at: 2026-11-29T01:35:28.582750Z
+updated_at: 2026-11-29T01:35:28.694815Z
 ---
 
 ## What to build

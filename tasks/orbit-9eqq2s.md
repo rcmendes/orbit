@@ -1,13 +1,19 @@
 ---
 title: 'Overlay: answer-resume text must say --steal and checkpoint --clear-blocker'
-status: ready
+status: in_progress
 key: ORBIT-197
 type: task
 priority: low
 repository: orbit
+assignee:
+  name: impl-ORBIT-197
+  kind: agent
+lease:
+  claimed_at: 2026-11-29T13:12:48.116741Z
+  lease_until: 2026-11-29T13:42:48.116741Z
 reporter: rodrigomendes
 created_at: 2026-11-29T12:56:12.427640Z
-updated_at: 2026-11-29T12:56:12.427640Z
+updated_at: 2026-11-29T13:12:48.116741Z
 ---
 
 Found by the ORBIT-189 gap run (real agents, throwaway spec ORBIT-194).

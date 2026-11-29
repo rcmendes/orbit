@@ -1,6 +1,6 @@
 ---
 title: 'orbit: worked multi-repo example in the overlay guide'
-status: in_progress
+status: in_review
 key: ORBIT-191
 type: sub-task
 priority: low
@@ -10,16 +10,28 @@ checkpoint:
   at: 2026-11-29T01:34:20.577253Z
   progress: section added and committed
 repository: orbit
-assignee:
-  name: impl-ORBIT-191
-  kind: agent
-lease:
-  claimed_at: 2026-11-29T01:34:10.029506Z
-  lease_until: 2026-11-29T02:04:12.924573Z
 reporter: rodrigomendes
 source_key: e2e189:orbit
+properties:
+  evidence:
+    items:
+    - at: 2026-11-29T01:34:23.805697+00:00
+      by: impl-ORBIT-191
+      commands:
+      - git diff --stat integration/orbit-23q4ea (docs-only, no tests)
+      commit: a82702fadb7106bc7804660c04c80b4514caa524
+      exit_code: 0
+      files:
+      - docs/guides/overlays.md
+      kind: agent
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-11-29T01:34:23.805697+00:00
+      submitted_by: impl-ORBIT-191
+      submitted_kind: agent
 created_at: 2026-11-29T01:33:55.913660Z
-updated_at: 2026-11-29T01:34:20.577253Z
+updated_at: 2026-11-29T01:34:23.805697Z
 ---
 
 ## What to build

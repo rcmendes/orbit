@@ -31,30 +31,30 @@ Single-repository specs with at most 5 tickets use the stock skill unchanged. An
 
 ## Worked example: a two-repository spec
 
-A spec `ORBIT-50` has one ticket in repository `api` and one in repository `web`, and the `web` ticket depends on the `api` one. Names follow `orbit-implement-spec`: the integration branch is `integration/<spec-id>` in every repo, and the implementer name is `impl-<ticket key>`.
+In this example `<spec-id>` and `<id>` always mean the Issue id from `orbit show --json` (for example `orbit-23q4ea`), never the `ORBIT-n` key; branches, worktrees and `.worktrees/<id>` use that id, while implementer and reviewer names (`impl-ORBIT-51`, `rev-ORBIT-51`) are built from the key. A spec `orbit-23q4ea` (key `ORBIT-50`) has one ticket (`orbit-ef4nre`, key `ORBIT-51`) in repository `api` and one in repository `web`, and the `web` ticket depends on the `api` one. Names follow `orbit-implement-spec`: the integration branch is `integration/<spec-id>` in every repo, and the implementer name is `impl-<ticket key>`.
 
 ```bash
 # Publish: one atomic batch, each add carries its repository (orbit-to-tickets)
 orbit batch --file plan.json --dry-run && orbit batch --file plan.json
 
 # One integration branch per repo, from that repo's base branch
-git -C ../api branch integration/ORBIT-50 main
-git -C ../web branch integration/ORBIT-50 main
+git -C ../api branch integration/orbit-23q4ea main
+git -C ../web branch integration/orbit-23q4ea main
 
 # Frontier across repos, then claim each ticket from its own repo
-orbit ready --parent ORBIT-50 --all
-orbit claim ORBIT-51 --by impl-ORBIT-51 --worktree --base integration/ORBIT-50   # run in api
-orbit heartbeat ORBIT-51 --by impl-ORBIT-51
+orbit ready --parent orbit-23q4ea --all
+orbit claim orbit-ef4nre --by impl-ORBIT-51 --worktree --base integration/orbit-23q4ea   # run in api
+orbit heartbeat orbit-ef4nre --by impl-ORBIT-51
 
 # Blocked: ask instead of guessing; the user's reply resumes the ticket
-orbit ask ORBIT-51 "Which auth scheme?" --by impl-ORBIT-51
-orbit answer ORBIT-51 "Bearer tokens" --by rodrigo
+orbit ask orbit-ef4nre "Which auth scheme?" --by impl-ORBIT-51
+orbit answer orbit-ef4nre "Bearer tokens" --by rodrigo
 
 # Evidence after the final commit, then a reviewer reports pass
-orbit submit ORBIT-51 --by impl-ORBIT-51 --command "cargo test" --exit-code 0 --commit <sha> --file src/lib.rs
+orbit submit orbit-ef4nre --by impl-ORBIT-51 --command "cargo test" --exit-code 0 --commit <sha> --file src/lib.rs
 ```
 
-The orchestrator merges `ticket/ORBIT-51` into `api`'s `integration/ORBIT-50` first, and only then records `orbit review ORBIT-51 --by rev-ORBIT-51 --verdict approve`. Approve is recorded after the merge: it closes the ticket and unblocks `web`'s dependent ticket, which must not start before the `api` change is on its integration branch. Repeat for the `web` ticket against `web`'s branch.
+The orchestrator merges `ticket/orbit-ef4nre` into `api`'s `integration/orbit-23q4ea` first, and only then records `orbit review orbit-ef4nre --by rev-ORBIT-51 --verdict approve`. Approve is recorded after the merge: it closes the ticket and unblocks `web`'s dependent ticket, which must not start before the `api` change is on its integration branch. Repeat for the `web` ticket against `web`'s branch.
 
 Last, run the stock `code-review` and `pr` once per repo against its own integration branch, giving one draft PR per repo. Add each PR URL to the other's body as a "Related PRs" list and note them with `orbit comment add`. Finally remove each `.worktrees/<id>` and `ticket/<id>` branch in the repo that owns it.
 

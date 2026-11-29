@@ -1,14 +1,16 @@
 ---
 title: 'Validate overlays: document multi-repo overlay flow in orbit and kinetic'
-status: ready
+status: done
 key: ORBIT-190
+resolution: completed
 type: epic
 priority: medium
 repository: orbit
 reporter: rodrigomendes
 source_key: e2e189:spec
 created_at: 2026-11-29T01:33:55.896119Z
-updated_at: 2026-11-29T01:33:55.896119Z
+updated_at: 2026-11-29T02:17:39.496617Z
+resolved_at: 2026-11-29T02:17:39.496617Z
 ---
 
 Docs-only spec used to validate the overlay flow end to end (ORBIT-189).

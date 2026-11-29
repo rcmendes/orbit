@@ -1,7 +1,8 @@
 ---
 title: 'kinetic-e2e: two-step note (crash and takeover target)'
-status: in_review
+status: done
 key: ORBIT-196
+resolution: completed
 type: sub-task
 priority: low
 parent: orbit-38dt3e
@@ -28,12 +29,17 @@ properties:
       kind: agent
   orbit:
     review:
+      reviewed_at: 2026-11-29T12:56:01.951599+00:00
+      reviewed_by: rev-ORBIT-196
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-11-29T12:52:51.279626+00:00
       submitted_by: impl-ORBIT-196-2
       submitted_kind: agent
+      verdict: approve
 created_at: 2026-11-29T12:51:19.792104Z
-updated_at: 2026-11-29T12:52:51.279626Z
+updated_at: 2026-11-29T12:56:01.951599Z
+resolved_at: 2026-11-29T12:56:01.951599Z
 ---
 
 ## What to build

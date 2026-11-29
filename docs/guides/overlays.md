@@ -60,6 +60,30 @@ The orchestrator merges `ticket/orbit-ef4nre` into `api`'s `integration/orbit-23
 
 Last, run the stock `code-review` and `pr` once per repo against its own integration branch, giving one draft PR per repo. Add each PR URL to the other's body as a "Related PRs" list and note them with `orbit comment add`. Finally remove each `.worktrees/<id>` and `ticket/<id>` branch in the repo that owns it.
 
+## Setup from scratch
+
+Validated on a fresh repository with a build from `main` (0.12.9). Orbit v0.12.4 predates the overlays: `orbit setup mattpocock` there writes only `docs/agents/issue-tracker.md` and `triage-labels.md`.
+
+1. **Install the pieces.** An Orbit build newer than v0.12.4, and the mattpocock-skills plugin (follow its README). The drift check expects plugin versions in `>=1.3.0, <2.0.0`.
+2. **Create the Board.** `orbit init` inside one repository, or `orbit init <folder>` on a folder that holds several repositories (a Board anchor); add repositories outside it with `orbit repo add <path>`. `orbit init` does not install the Matt Pocock files.
+3. **Preview.** `orbit setup mattpocock --print` lists exactly what will be written and writes nothing.
+4. **Apply.** `orbit setup mattpocock`. It writes, in the repository:
+
+   ```text
+   created .agents/skills/orbit-artifact-links/SKILL.md
+   created .agents/skills/orbit-implement-spec/SKILL.md
+   created .agents/skills/orbit-status-retro/SKILL.md
+   created .agents/skills/orbit-to-tickets/SKILL.md
+   created .agents/skills/orbit-triage/SKILL.md
+   created docs/agents/issue-tracker.md
+   created docs/agents/triage-labels.md
+   profile `mattpocock` applied on <board>
+   ```
+
+   It also applies the `mattpocock` workflow profile to the Board's `config.toml`. Commit the generated files so agent guidance stays in sync.
+5. **Verify.** `orbit setup mattpocock --check` (every file `unchanged`, `profile mattpocock is installed`), `orbit doctor`, and `orbit capabilities` (`profiles: mattpocock`; a warning appears if the installed mattpocock-skills version is outside the tested range). Re-running step 4 is safe: every file reports `unchanged`.
+6. **Use it.** Run the skills as usual: `grill`, `to-spec`, then `orbit-to-tickets` to publish, `orbit-implement-spec` to build, the stock `code-review`, and `pr`. See the routing rule and the worked example above.
+
 ## Install, check, disable, uninstall
 
 ```bash
@@ -67,14 +91,15 @@ orbit setup mattpocock             # tracker docs, mattpocock profile, and every
 orbit setup mattpocock --check     # reports missing / stale / installed
 orbit setup mattpocock --print     # preview the files, write nothing
 orbit setup mattpocock --remove    # delete the Orbit-managed files
-orbit setup mattpocock --scope user  # install under ~/.agents/skills instead
+orbit setup mattpocock --scope user  # install under ~/.agents instead
 ```
 
-- Project scope installs to `.agents/skills/orbit-<stock-skill>/SKILL.md`; user scope to `~/.agents/skills/...`.
+- Project scope installs to `.agents/skills/orbit-<stock-skill>/SKILL.md` and `docs/agents/`. User scope installs to `~/.agents/skills/...`, `~/.agents/issue-tracker.md` and `~/.agents/triage-labels.md`.
 - Re-running is idempotent (`unchanged`); a stale file is rewritten.
 - Every file carries Orbit's managed marker block, so setup updates and removes only files it owns. A hand-written file at an overlay path is an error, and `--remove` does not delete it.
-- Overlays install together; there is no per-overlay switch. To disable one, do not invoke it: the stock skill still works on its own. To drop all of them, run `--remove`.
-- Profiles are not removed by `--remove`; edit `config.toml` or apply a different profile. See [Agent setup](./agents.md).
+- A hand-written `docs/agents/issue-tracker.md` (no Orbit marker) is skipped, not overwritten. Setup prints a warning naming the headings the upstream skills look up and the file lacks (`## Conventions`, the publish/fetch sections, `## Wayfinding operations`).
+- Overlays install together; there is no per-overlay switch. To disable one, do not invoke it: the stock skill still works on its own.
+- `--remove` deletes the overlays and the generated `docs/agents` files, but not the profile: it stays applied (`profile mattpocock stays applied; profiles are declarative`). Edit `config.toml` or apply a different profile to change it. Only one profile may set the Board's workflow; a second one fails with `PROFILE_CONFLICT` and writes nothing. See [Agent setup](./agents.md).
 
 ## Kinetic
 

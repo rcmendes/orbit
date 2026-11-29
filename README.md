@@ -117,6 +117,19 @@ The common path is `add` → `ready --claim` → `heartbeat` → `checkpoint` �
 
 The full loop, the readiness gate, checkpoints, and the review flow are in [How it works](./docs/guides/how-it-works.md).
 
+## Use with Matt Pocock's skills
+
+Orbit can be the issue tracker behind [mattpocock/skills](https://github.com/mattpocock/skills) and ships overlay skills for multi-repository specs. Needs an Orbit build newer than v0.12.4 (v0.12.4 only writes the two tracker docs, no overlays), and the mattpocock-skills plugin installed.
+
+```bash
+orbit init                          # create the Board (or `orbit init <folder>` for several repos)
+orbit setup mattpocock --print      # preview every file, write nothing
+orbit setup mattpocock              # profile + docs/agents/*.md + the five overlays
+orbit setup mattpocock --check      # missing / stale / installed
+```
+
+Then run the skills as usual (`grill`, `to-spec`, `to-tickets`, `implement-spec`, `code-review`). A spec that touches more than one repository, or has more than 5 tickets, uses the `orbit-*` overlays instead. Step by step, with a worked example and what to expect: [Overlay skills](./docs/guides/overlays.md).
+
 ## Contents
 
 - [Quickstart](./docs/guides/quickstart.md) — install, create a Board, file work, run the agent loop, see the board

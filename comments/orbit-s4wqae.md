@@ -21,3 +21,7 @@ Gap run (throwaway spec ORBIT-194, local only, nothing pushed), real agents:
 Findings: ORBIT-197 (answer-resume text needs --steal and checkpoint --clear-blocker; takeover always needs --steal).
 Not covered: a hard machine crash (the agent was stopped, not killed with its host), and stock code-review per repo. Recommend closing ORBIT-189.
 <!-- /orbit:comment -->
+
+<!-- orbit:comment {"author":"claude","created_at":"2026-11-29T13:12:34.054963Z"} -->
+Closed with the hard-crash gap accepted and tracked in ORBIT-198. Real runs: rcmendes/orbit#50 and rcmendes/kinetic#48 (two-repo spec); ask/answer, stopped-agent takeover and lease behavior on throwaway spec ORBIT-194. Findings: ORBIT-193 (done), ORBIT-197, ORBIT-198.
+<!-- /orbit:comment -->

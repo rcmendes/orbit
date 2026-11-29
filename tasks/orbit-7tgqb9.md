@@ -1,7 +1,8 @@
 ---
 title: Fix implement-spec overlay text found by the ORBIT-189 run
-status: in_review
+status: done
 key: ORBIT-193
+resolution: completed
 type: task
 priority: medium
 checkpoint:
@@ -36,12 +37,17 @@ properties:
       kind: agent
   orbit:
     review:
+      reviewed_at: 2026-11-29T02:49:21.700699+00:00
+      reviewed_by: rev-ORBIT-193
+      reviewed_kind: agent
       rounds: 2
       submitted_at: 2026-11-29T02:28:24.381470+00:00
       submitted_by: impl-ORBIT-193
       submitted_kind: agent
+      verdict: approve
 created_at: 2026-11-29T02:17:39.660908Z
-updated_at: 2026-11-29T02:28:24.381470Z
+updated_at: 2026-11-29T02:49:21.700699Z
+resolved_at: 2026-11-29T02:49:21.700699Z
 ---
 
 Found while running the overlays on a real two-repo spec (ORBIT-190). Fix in overlays/implement-spec/SKILL.md (and the guide where it repeats it):

@@ -1,0 +1,22 @@
+---
+title: Fix implement-spec overlay text found by the ORBIT-189 run
+status: ready
+key: ORBIT-193
+type: task
+priority: medium
+repository: orbit
+reporter: rodrigomendes
+created_at: 2026-11-29T02:17:39.660908Z
+updated_at: 2026-11-29T02:17:39.660908Z
+---
+
+Found while running the overlays on a real two-repo spec (ORBIT-190). Fix in overlays/implement-spec/SKILL.md (and the guide where it repeats it):
+
+- `<spec-id>` and `<id>` are used without saying they mean the internal Issue id (`orbit show --json` `id`, e.g. orbit-23q4ea), not the `ORBIT-n` key. Branches, `.worktrees/<id>` and CLI arguments need the id; `impl-<key>` / `rev-<key>` names use the key. State this once, up front.
+- Multi-repo step 1 says `integration/<spec-slug>`, step 4 says `integration/<spec-id>`. Use one name.
+- Say who runs `orbit batch` (the orchestrator) and who creates the per-repo integration branches (the orchestrator, before any claim); implementers may assume they exist.
+- Docs-only tickets: say what to do with the `tdd` step and what `orbit submit --command` should be when there is no test command.
+- `submit` availability: say to check `allowed_transitions` after claiming (it was `claim, defer, done, cancel` before the claim).
+- Reviewer verdict: the reviewer reports `pass: <id>` and the orchestrator records approve after the merge; confirm the text matches what actually happened in the run (the run followed this).
+
+Acceptance: overlay and guide updated, overlay tests still pass.

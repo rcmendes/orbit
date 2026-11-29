@@ -1,6 +1,6 @@
 ---
 title: 'orbit: worked multi-repo example in the overlay guide'
-status: in_review
+status: in_progress
 key: ORBIT-191
 type: sub-task
 priority: low
@@ -10,6 +10,9 @@ checkpoint:
   at: 2026-11-29T01:34:20.577253Z
   progress: section added and committed
 repository: orbit
+assignee:
+  name: impl-ORBIT-191
+  kind: agent
 reporter: rodrigomendes
 source_key: e2e189:orbit
 properties:
@@ -26,12 +29,17 @@ properties:
       kind: agent
   orbit:
     review:
+      reason: 'The example mixes keys and ids: ticket branches and worktrees use the internal id (ticket/orbit-ef4nre), and the integration branch was created as integration/orbit-23q4ea, not from the key. Rewrite the example with internal ids throughout (e.g. integration/orbit-23q4ea, ticket/orbit-ef4nre, impl-<key> stays a name) and say once that <spec-id> and <id> mean the Issue id from orbit show --json, not the ORBIT-n key.'
+      reviewed_at: 2026-11-29T01:34:43.444140+00:00
+      reviewed_by: rev-ORBIT-191
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-11-29T01:34:23.805697+00:00
       submitted_by: impl-ORBIT-191
       submitted_kind: agent
+      verdict: request-changes
 created_at: 2026-11-29T01:33:55.913660Z
-updated_at: 2026-11-29T01:34:23.805697Z
+updated_at: 2026-11-29T01:34:43.444140Z
 ---
 
 ## What to build

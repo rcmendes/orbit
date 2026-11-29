@@ -6,3 +6,9 @@ Verified: batch publish with per-ticket repository and a cross-repo depend; orbi
 Confirmed the review finding: approve closes the ticket (done/completed) and unblocks the dependent web ticket immediately, before any merge. The merged overlay now approves only after the merge.
 Not verified: agent-driven run, per-repo draft PRs and cross-links, stock code-review per repo, mattpocock profile transition ready-for-agent in the batch, crash takeover by a real agent. ORBIT-189 stays open until a real cross-repo spec is run.
 <!-- /orbit:comment -->
+
+<!-- orbit:comment {"author":"claude","created_at":"2026-11-29T02:17:45.908840Z"} -->
+Real run completed on spec ORBIT-190 across repos orbit and kinetic (a fresh clone joined as kinetic-e2e). Published with one orbit batch (repository per ticket, cross-repo depend). Frontier excluded the kinetic ticket until the orbit ticket was approved after its merge. Implementers followed overlays/implement-spec/SKILL.md as subagents: claim --worktree --base integration/orbit-23q4ea in each ticket's own repo, heartbeat, checkpoint, submit. One real request-changes round on ORBIT-191 (returned to its author, fixed, resubmitted, merged, then approved). One draft PR per repo, cross-linked: rcmendes/orbit#50 and rcmendes/kinetic#48.
+Findings filed as ORBIT-193 (overlay text: key vs Issue id, spec-slug vs spec-id, orchestrator-only steps, docs-only tdd/submit guidance).
+Not exercised in the real run: ask/answer and claim --steal takeover (only in the earlier scratch rehearsal), a crashed agent, and stock code-review per repo (skipped for a one-line docs change). Left open for the owner to close once those gaps are accepted.
+<!-- /orbit:comment -->

@@ -35,9 +35,5 @@ prefix = "orbit-"
 name = "orbit"
 path = "/Users/rodrigomendes/workspace/lab/orbit"
 
-[[repositories]]
-name = "kinetic-e2e"
-path = "/private/tmp/claude-501/-Users-rodrigomendes--claude-spares-spare-EMKz2k/2d78599a-a327-40fb-9f33-490628b4241a/scratchpad/kinetic-e2e"
-
 [workflow]
 template = "standard"

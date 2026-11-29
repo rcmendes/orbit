@@ -40,7 +40,7 @@ properties:
       submitted_kind: agent
       verdict: approve
 created_at: 2026-11-29T01:33:55.913698Z
-updated_at: 2026-11-29T01:35:43.481309Z
+updated_at: 2026-11-29T02:17:27.358025Z
 resolved_at: 2026-11-29T01:35:43.481309Z
 ---
 

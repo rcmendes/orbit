@@ -134,7 +134,8 @@ Run `orbit prime` and `orbit tree <spec>`. Then:
    `git merge-base --is-ancestor ticket/<id> integration/<spec>` in its
    Repository. On exit 0 it is already merged (a session died between merge and
    approve): only record `orbit review <id> --by <reviewer> --verdict approve`,
-   never merge again. Otherwise merge, then approve.
+   never merge again. Otherwise the reviewer's pass may never have happened (a pass
+   is recorded only by the approve), so run the reviewer again, then merge, then approve.
 2. Treat every stale `in_progress` claim from `orbit prime` as a Takeover.
 3. Then continue from the frontier (`orbit ready --parent <spec>`).
 

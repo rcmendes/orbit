@@ -6,10 +6,10 @@ type: sub-task
 priority: low
 parent: orbit-38dt3e
 checkpoint:
-  by: impl-ORBIT-196
-  at: 2026-11-29T12:51:38.727500Z
-  progress: step 1 committed
-  next: create gap-b.md
+  by: impl-ORBIT-196-2
+  at: 2026-11-29T12:52:48.574373Z
+  progress: step 2 committed
+  next: submit evidence
 repository: kinetic-e2e
 assignee:
   name: impl-ORBIT-196-2
@@ -20,7 +20,7 @@ lease:
 reporter: rodrigomendes
 source_key: gap:crash
 created_at: 2026-11-29T12:51:19.792104Z
-updated_at: 2026-11-29T12:52:42.112749Z
+updated_at: 2026-11-29T12:52:48.574373Z
 ---
 
 ## What to build

@@ -1,6 +1,6 @@
 ---
 title: Fix implement-spec overlay text found by the ORBIT-189 run
-status: in_progress
+status: in_review
 key: ORBIT-193
 type: task
 priority: medium
@@ -10,15 +10,28 @@ checkpoint:
   progress: six text fixes done, tests green
   next: submit
 repository: orbit
-assignee:
-  name: impl-ORBIT-193
-  kind: agent
-lease:
-  claimed_at: 2026-11-29T02:21:50.118339Z
-  lease_until: 2026-11-29T02:54:39.516620Z
 reporter: rodrigomendes
+properties:
+  evidence:
+    items:
+    - at: 2026-11-29T02:24:39.748093+00:00
+      by: impl-ORBIT-193
+      commands:
+      - cargo test
+      commit: c3882b6ae89dc7c6ff0ee58295d7e991bba3e105
+      exit_code: 0
+      files:
+      - overlays/implement-spec/SKILL.md
+      - docs/guides/overlays.md
+      kind: agent
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-11-29T02:24:39.748093+00:00
+      submitted_by: impl-ORBIT-193
+      submitted_kind: agent
 created_at: 2026-11-29T02:17:39.660908Z
-updated_at: 2026-11-29T02:24:39.609802Z
+updated_at: 2026-11-29T02:24:39.748093Z
 ---
 
 Found while running the overlays on a real two-repo spec (ORBIT-190). Fix in overlays/implement-spec/SKILL.md (and the guide where it repeats it):

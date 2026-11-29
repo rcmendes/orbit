@@ -1,15 +1,21 @@
 ---
 title: 'kinetic-e2e: two-step note (crash and takeover target)'
-status: ready
+status: in_progress
 key: ORBIT-196
 type: sub-task
 priority: low
 parent: orbit-38dt3e
 repository: kinetic-e2e
+assignee:
+  name: impl-ORBIT-196
+  kind: agent
+lease:
+  claimed_at: 2026-11-29T12:51:35.080353Z
+  lease_until: 2026-11-29T13:21:35.080353Z
 reporter: rodrigomendes
 source_key: gap:crash
 created_at: 2026-11-29T12:51:19.792104Z
-updated_at: 2026-11-29T12:51:19.792104Z
+updated_at: 2026-11-29T12:51:35.080353Z
 ---
 
 ## What to build

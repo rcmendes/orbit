@@ -1,13 +1,19 @@
 ---
 title: Fix implement-spec overlay text found by the ORBIT-189 run
-status: ready
+status: in_progress
 key: ORBIT-193
 type: task
 priority: medium
 repository: orbit
+assignee:
+  name: impl-ORBIT-193
+  kind: agent
+lease:
+  claimed_at: 2026-11-29T02:21:50.118339Z
+  lease_until: 2026-11-29T02:51:50.118339Z
 reporter: rodrigomendes
 created_at: 2026-11-29T02:17:39.660908Z
-updated_at: 2026-11-29T02:17:39.660908Z
+updated_at: 2026-11-29T02:21:50.118339Z
 ---
 
 Found while running the overlays on a real two-repo spec (ORBIT-190). Fix in overlays/implement-spec/SKILL.md (and the guide where it repeats it):

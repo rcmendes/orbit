@@ -1,6 +1,6 @@
 ---
 title: Fix implement-spec overlay text found by the ORBIT-189 run
-status: in_review
+status: in_progress
 key: ORBIT-193
 type: task
 priority: medium
@@ -10,6 +10,9 @@ checkpoint:
   progress: six text fixes done, tests green
   next: submit
 repository: orbit
+assignee:
+  name: impl-ORBIT-193
+  kind: agent
 reporter: rodrigomendes
 properties:
   evidence:
@@ -26,12 +29,17 @@ properties:
       kind: agent
   orbit:
     review:
+      reason: 'Code review (Standards + Spec) found inconsistencies left in the overlay: (1) the spec is written <spec> in orbit ready/tree/show and <spec-id> in the branch name, and <ticket key> vs <key> both mean the ORBIT-n key: pick one spelling each and use it everywhere in overlays/implement-spec/SKILL.md and docs/guides/overlays.md. (2) The orphan clause ''orchestrator runs orbit batch for any bulk change'' sits in multi-repo step 1: move it to where publishing is described (or the Ids/roles paragraph) or drop it. (3) Docs-only step says checkpoint after each logical edit while step 3 still says after each tdd cycle: cross-reference so they do not conflict. (4) The integration-branch rule ''orchestrator creates it before any claim'' is stated three times: keep one canonical statement and point to it. (5) The guide''s id/key note covers only the implement-spec row; other rows use <spec-id>/<id> (status-retro, artifact-links): add the same one-line note or point to it. (6) Do not hard-code the allowed_transitions literal list; say to re-read allowed_transitions after claiming. (7) Re-run cargo test to completion WITHOUT piping through grep and submit with the real exit code.'
+      reviewed_at: 2026-11-29T02:25:36.838432+00:00
+      reviewed_by: rev-ORBIT-193
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-11-29T02:24:39.748093+00:00
       submitted_by: impl-ORBIT-193
       submitted_kind: agent
+      verdict: request-changes
 created_at: 2026-11-29T02:17:39.660908Z
-updated_at: 2026-11-29T02:24:39.748093Z
+updated_at: 2026-11-29T02:25:36.838432Z
 ---
 
 Found while running the overlays on a real two-repo spec (ORBIT-190). Fix in overlays/implement-spec/SKILL.md (and the guide where it repeats it):

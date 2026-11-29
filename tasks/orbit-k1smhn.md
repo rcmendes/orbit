@@ -16,11 +16,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-11-29T12:51:35.080353Z
-  lease_until: 2026-11-29T13:21:35.080353Z
+  lease_until: 2026-11-29T13:21:44.455578Z
 reporter: rodrigomendes
 source_key: gap:crash
 created_at: 2026-11-29T12:51:19.792104Z
-updated_at: 2026-11-29T12:51:38.727500Z
+updated_at: 2026-11-29T12:51:44.455578Z
 ---
 
 ## What to build

@@ -1,6 +1,6 @@
 ---
 title: 'orbit: add a naming note to the overlay docs (needs a decision)'
-status: needs_human
+status: in_progress
 key: ORBIT-195
 type: sub-task
 priority: low
@@ -11,11 +11,20 @@ checkpoint:
   progress: Read ticket; file name for docs/guides note undecided, nothing created
   blocker: 'Need user decision: docs/guides/naming.md or docs/guides/overlay-naming.md'
 repository: orbit
+assignee:
+  name: impl-ORBIT-195
+  kind: agent
+lease:
+  claimed_at: 2026-11-29T12:51:35.288769Z
+  lease_until: 2026-11-29T13:21:35.288769Z
 reporter: rodrigomendes
 source_key: gap:ask
 properties:
   orbit:
     ask:
+      answer: Use docs/guides/overlay-naming.md
+      answered_at: 2026-11-29T12:52:03.830818+00:00
+      answered_by: rodrigo
       assignee:
         kind: agent
         name: impl-ORBIT-195
@@ -27,7 +36,7 @@ properties:
       question: 'Which file name for the overlay naming note: docs/guides/naming.md or docs/guides/overlay-naming.md?'
       return_to: in_progress
 created_at: 2026-11-29T12:51:19.792067Z
-updated_at: 2026-11-29T12:51:35.673889Z
+updated_at: 2026-11-29T12:52:03.830818Z
 ---
 
 ## What to build

@@ -1,6 +1,6 @@
 ---
 title: 'kinetic-e2e: two-step note (crash and takeover target)'
-status: in_progress
+status: in_review
 key: ORBIT-196
 type: sub-task
 priority: low
@@ -11,16 +11,29 @@ checkpoint:
   progress: step 2 committed
   next: submit evidence
 repository: kinetic-e2e
-assignee:
-  name: impl-ORBIT-196-2
-  kind: agent
-lease:
-  claimed_at: 2026-11-29T12:52:42.112749Z
-  lease_until: 2026-11-29T13:22:42.112749Z
 reporter: rodrigomendes
 source_key: gap:crash
+properties:
+  evidence:
+    items:
+    - at: 2026-11-29T12:52:51.279626+00:00
+      by: impl-ORBIT-196-2
+      commands:
+      - git diff --check
+      commit: e27fbc19327b87b83e85a11aa473f7940163b66d
+      exit_code: 0
+      files:
+      - gap-a.md
+      - gap-b.md
+      kind: agent
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-11-29T12:52:51.279626+00:00
+      submitted_by: impl-ORBIT-196-2
+      submitted_kind: agent
 created_at: 2026-11-29T12:51:19.792104Z
-updated_at: 2026-11-29T12:52:48.574373Z
+updated_at: 2026-11-29T12:52:51.279626Z
 ---
 
 ## What to build

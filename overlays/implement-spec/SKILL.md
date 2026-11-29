@@ -15,6 +15,11 @@ Count the repositories the spec touches and its tickets. Use the stock skill
 when the spec touches one repository and has at most 5 tickets; use this
 overlay otherwise. Subagents receive the Orbit ticket id and nothing more.
 
+Ids: every `<id>`, `<spec>` and `<spec-id>` below is the internal Issue id (the
+`id` field of `orbit show <ticket> --json`, for example `orbit-23q4ea`), not the
+`ORBIT-n` key. Branches, `.worktrees/<id>` and CLI arguments use the id; the
+`ORBIT-n` key appears only in `impl-<key>` and `rev-<key>` names.
+
 ## Replaced steps
 
 ### Step 1 (frontier): `orbit ready --parent <spec>`
@@ -29,9 +34,9 @@ The brief to an implementer is the ticket id and nothing else; everything else
 is derivable. It reads the ticket with `orbit show <id>` and its parent spec
 with `orbit show <spec>`. Two names are fixed by convention:
 
-- `<integration-branch>` is `integration/<spec-id>` (the spec's id, as the
-  orchestrator created it). In a multi-repo spec every repo uses that same name
-  for its own integration branch.
+- `<integration-branch>` is `integration/<spec-id>`. The orchestrator creates it
+  in every repo that has tickets, before any claim; implementers may assume it
+  exists. In a multi-repo spec every repo uses that same name.
 - `<by>` is `impl-<ticket key>` (for example `impl-ORBIT-12`). A takeover
   implementer uses `impl-<ticket key>-2`, then `-3`.
 
@@ -41,7 +46,9 @@ Each implementer:
    the Repository the ticket belongs to, then works only in `.worktrees/<id>`.
    The claim replaces "confirm the worktree is based on the integration
    branch"; a `--base` warning means reset the branch onto it.
-2. Calls the Skill tool with `tdd`. Runs `orbit heartbeat <id> --by <by>` at
+2. Calls the Skill tool with `tdd` (a docs-only ticket has no test to write:
+   skip `tdd` and its cycles, and checkpoint after each logical edit instead).
+   Runs `orbit heartbeat <id> --by <by>` at
    least every 10 minutes and before long commands, so the lease does not lapse.
 3. After each tdd cycle (one red-green-refactor), runs
    `orbit checkpoint <id> --by <by> --progress "<cycles done, tests green>" --next "<next cycle>"`.
@@ -54,13 +61,16 @@ Each implementer:
 
 ### Per-ticket evidence and review (extends step 4; precedes stock step 5)
 
-Skip this whole section when the ticket's `allowed_transitions` in
-`orbit show <id>` (while claimed) does not list `submit`: the Board has no
+After claiming, re-read `allowed_transitions` in `orbit show <id>`: it is
+`claim, defer, done, cancel` before the claim and lists `submit` only once the
+ticket is claimed. Skip this whole section when it does not list `submit`: the Board has no
 review workflow, so follow the stock flow unchanged.
 
 1. Implementer, after its final commit and a green verify run:
    `orbit submit <id> --by <by> --command "<test command>" --exit-code <code> --commit <sha> --file <path>...`
-   (`--file` repeatable). Every ticket gets evidence, even when the exit code
+   (`--file` repeatable). With no test command (docs-only), pass the real check
+   that was run, for example `--command "git diff --check"` with its exit code.
+   Every ticket gets evidence, even when the exit code
    is non-zero. It then reports the branch and sha; it still does not run
    `orbit done`.
 2. Reviewer, a separate subagent that receives the ticket id and nothing more
@@ -68,7 +78,7 @@ review workflow, so follow the stock flow unchanged.
    acceptance criteria) and the diff, then either:
    - records `orbit review <id> --by <reviewer> --verdict request-changes --reason "<what to fix>"`, or
    - when the work passes, reports `pass: <id>` and records nothing yet.
-   Recording `approve` is deferred to the orchestrator, after the merge (item 5).
+   The orchestrator records `approve` after the merge (item 5).
 
    The reviewer name must differ from the implementer's when the Board's
    policy has `distinct_from = ["author"]`; a policy refusal is final, pick
@@ -141,8 +151,9 @@ more of them, read from each ticket's `repository` field. Otherwise skip this
 section; one repo keeps one integration branch and one draft PR.
 
 1. Group the spec's tickets by Repository. In each repo that has tickets,
-   create one per-repo integration branch (for example
-   `integration/<spec-slug>`) from that repo's base branch.
+   the orchestrator creates one per-repo integration branch
+   `integration/<spec-id>` from that repo's base branch, before any claim. The
+   orchestrator, never an implementer, runs `orbit batch` for any bulk change.
 2. Claim each ticket from its own Repository with
    `orbit claim <id> --by <by> --worktree --base <that repo's integration branch>`.
    Never base a ticket on another repo's branch.

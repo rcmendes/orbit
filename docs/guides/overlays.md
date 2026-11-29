@@ -33,7 +33,7 @@ Single-repository specs with at most 5 tickets use the stock skill unchanged. An
 
 ## Worked example: a two-repository spec
 
-In this example `<spec-id>` and `<id>` always mean the Issue id from `orbit show --json` (for example `orbit-23q4ea`), never the `ORBIT-n` key; branches, worktrees and `.worktrees/<id>` use that id, while implementer and reviewer names (`impl-ORBIT-51`, `rev-ORBIT-51`) are built from the key. A spec `orbit-23q4ea` (key `ORBIT-50`) has one ticket (`orbit-ef4nre`, key `ORBIT-51`) in repository `api` and one in repository `web`, and the `web` ticket depends on the `api` one. Names follow `orbit-implement-spec`: the integration branch is `integration/<spec-id>` in every repo, and the implementer name is `impl-<ticket key>`.
+Ids follow the note above: branches, worktrees and `.worktrees/<id>` use the Issue id (for example `orbit-23q4ea`), while implementer and reviewer names (`impl-ORBIT-51`, `rev-ORBIT-51`) are built from the key. A spec `orbit-23q4ea` (key `ORBIT-50`) has one ticket (`orbit-ef4nre`, key `ORBIT-51`) in repository `api` and one in repository `web`, and the `web` ticket depends on the `api` one. Names follow `orbit-implement-spec`: the integration branch is `integration/<spec>` in every repo, and the implementer name is `impl-<key>`.
 
 ```bash
 # Publish: one atomic batch, each add carries its repository (orbit-to-tickets)

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.0 - 2026-12-01
 
 - `orbit doctor` and `orbit capabilities` warn when the installed mattpocock-skills version is outside the `mattpocock` profile's tested range (`[upstream] tested_from`/`tested_below`, half-open); a malformed range is now a profile error. A conformance test (`tests/setup_conformance.rs`) executes every upstream tracker operation against a Board. The `implement-spec` overlay now defers `approve` until after the ticket's merge and fixes the integration branch (`integration/<spec-id>`) and implementer name (`impl-<ticket key>`) so the ticket-id-only brief is enough.
 

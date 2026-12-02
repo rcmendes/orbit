@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 - 2026-12-02
+
+- `orbit setup mattpocock` also exposes each overlay to Claude Code, which does not read `.agents/skills/`: `.claude/skills/<name>` is a relative symlink to `../../.agents/skills/<name>` (a managed copy where symlinks fail). Re-runs report `unchanged`, `--remove` deletes the links, and a hand-made `.claude/skills/<name>` is reported `skipped` and never overwritten. Setup no longer prints the "commit the generated files" hint when the root is not inside a git work tree (for example a Board anchor).
+
 ## 0.13.0 - 2026-12-01
 
 - `orbit doctor` and `orbit capabilities` warn when the installed mattpocock-skills version is outside the `mattpocock` profile's tested range (`[upstream] tested_from`/`tested_below`, half-open); a malformed range is now a profile error. A conformance test (`tests/setup_conformance.rs`) executes every upstream tracker operation against a Board. The `implement-spec` overlay now defers `approve` until after the ticket's merge and fixes the integration branch (`integration/<spec-id>`) and implementer name (`impl-<ticket key>`) so the ticket-id-only brief is enough.

@@ -220,6 +220,9 @@ struct FilePlan {
     action: Action,
     content: Option<String>,
     warning: Option<String>,
+    /// Set for a skill exposure: the relative symlink target. `content` is the
+    /// copy fallback body written when symlinks fail.
+    link: Option<PathBuf>,
 }
 
 /// The typed result for one file setup touched. Callers consume this instead
@@ -1450,6 +1453,9 @@ struct ClientPaths {
     tracker: Option<&'static str>,
     triage_labels: Option<&'static str>,
     overlays: bool,
+    /// Also expose each overlay under `.claude/skills/` (Claude Code does not
+    /// read `.agents/skills/`).
+    claude_skills: bool,
 }
 
 fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
@@ -1545,6 +1551,7 @@ fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
                 "docs/agents/triage-labels.md"
             }),
             overlays: true,
+            claude_skills: true,
             ..ClientPaths::default()
         },
         SetupClient::All => unreachable!("All is expanded before planning"),
@@ -1652,6 +1659,9 @@ fn plan_install(
     if paths.overlays {
         for overlay in crate::overlay::ALL {
             plan_full_file(root, &overlay.path(), overlay.body, plan)?;
+            if paths.claude_skills {
+                plan_skill_link(root, &overlay.name(), overlay.body, plan)?;
+            }
         }
     }
     if options.hooks
@@ -1703,6 +1713,9 @@ fn plan_remove(
     if paths.overlays {
         for overlay in crate::overlay::ALL {
             plan_full_file_remove(root, &overlay.path(), plan)?;
+            if paths.claude_skills {
+                plan_skill_link_remove(root, &overlay.name(), plan)?;
+            }
         }
     }
     if let Some(hooks) = paths.hooks {
@@ -1743,6 +1756,7 @@ fn plan_section(
             action,
             content: Some(content),
             warning: None,
+            link: None,
         },
     )
 }
@@ -1799,6 +1813,7 @@ fn skipped_plan(
         action: Action::Skipped,
         content: None,
         warning: Some(warning),
+        link: None,
     }
 }
 
@@ -1828,6 +1843,7 @@ fn plan_section_remove(
             action,
             content,
             warning: None,
+            link: None,
         },
     )
 }
@@ -1858,8 +1874,105 @@ fn plan_full_file(
             action,
             content: Some(content.to_string()),
             warning: None,
+            link: None,
         },
     )
+}
+
+/// Exposes `.agents/skills/<name>` to Claude Code as a relative symlink at
+/// `.claude/skills/<name>`. A managed copy (the fallback where symlinks fail)
+/// is kept current; anything else at that path is the user's and left alone.
+fn plan_skill_link(
+    root: &Path,
+    name: &str,
+    body: &str,
+    plan: &mut BTreeMap<PathBuf, FilePlan>,
+) -> Result<()> {
+    let relative = format!(".claude/skills/{name}");
+    let absolute = root.join(&relative);
+    let target = skill_link_target(name);
+    let (action, warning) = match std::fs::symlink_metadata(&absolute) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => (Action::Created, None),
+        Err(error) => return Err(OrbitError::io(format!("inspect {relative}"), error)),
+        Ok(meta) if meta.file_type().is_symlink() => {
+            if std::fs::read_link(&absolute).is_ok_and(|current| current == target) {
+                (Action::Unchanged, None)
+            } else {
+                (
+                    Action::Skipped,
+                    Some(format!(
+                        "{relative} is a symlink Orbit does not manage; left alone"
+                    )),
+                )
+            }
+        }
+        Ok(_) => {
+            let copy = format!("{relative}/SKILL.md");
+            if read_optional(&root.join(&copy))?.is_some_and(|text| text.contains(BEGIN_MARKER)) {
+                return plan_full_file(root, &copy, body, plan);
+            }
+            (
+                Action::Skipped,
+                Some(format!("{relative} is not managed by Orbit; left alone")),
+            )
+        }
+    };
+    insert_plan(
+        plan,
+        FilePlan {
+            absolute,
+            relative: PathBuf::from(relative),
+            action,
+            content: Some(body.to_string()),
+            warning,
+            link: Some(target),
+        },
+    )
+}
+
+fn plan_skill_link_remove(
+    root: &Path,
+    name: &str,
+    plan: &mut BTreeMap<PathBuf, FilePlan>,
+) -> Result<()> {
+    let relative = format!(".claude/skills/{name}");
+    let absolute = root.join(&relative);
+    let target = skill_link_target(name);
+    if std::fs::read_link(&absolute).is_ok_and(|current| current == target) {
+        insert_plan(
+            plan,
+            FilePlan {
+                absolute,
+                relative: PathBuf::from(relative),
+                action: Action::Removed,
+                content: None,
+                warning: None,
+                link: Some(target),
+            },
+        )?;
+    } else {
+        plan_full_file_remove(root, &format!("{relative}/SKILL.md"), plan)?;
+    }
+    Ok(())
+}
+
+fn skill_link_target(name: &str) -> PathBuf {
+    Path::new("../../.agents/skills").join(name)
+}
+
+/// Symlink `link` to `target`; on failure (Windows without privilege, odd
+/// filesystems) write `body` as a real skill directory instead.
+fn create_skill_link(link: &Path, target: &Path, body: &str) -> Result<()> {
+    #[cfg(unix)]
+    let linked = std::os::unix::fs::symlink(target, link);
+    #[cfg(not(unix))]
+    let linked: std::io::Result<()> = Err(std::io::ErrorKind::Unsupported.into());
+    if linked.is_ok() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(link)
+        .map_err(|error| OrbitError::io(format!("create {}", link.display()), error))?;
+    crate::atomic::write_atomic(&link.join("SKILL.md"), body.as_bytes(), true)
 }
 
 fn plan_full_file_remove(
@@ -1880,6 +1993,7 @@ fn plan_full_file_remove(
                 action: Action::Removed,
                 content: None,
                 warning: None,
+                link: None,
             },
         )?;
     } else {
@@ -1944,6 +2058,7 @@ fn plan_hooks(
             action,
             content,
             warning: None,
+            link: None,
         },
     )
 }
@@ -2077,6 +2192,7 @@ fn plan_mcp_json(
                     action: Action::Unchanged,
                     content: None,
                     warning: None,
+                    link: None,
                 },
             );
         }
@@ -2112,6 +2228,7 @@ fn plan_mcp_json(
             action,
             content,
             warning: None,
+            link: None,
         },
     )
 }
@@ -2214,6 +2331,7 @@ fn plan_mcp_toml(
                     action: Action::Unchanged,
                     content: None,
                     warning: None,
+                    link: None,
                 },
             );
         }
@@ -2245,6 +2363,7 @@ fn plan_mcp_toml(
             action,
             content,
             warning: None,
+            link: None,
         },
     )
 }
@@ -2510,6 +2629,19 @@ fn apply_plan(plan: BTreeMap<PathBuf, FilePlan>) -> Result<Vec<FileOutcome>> {
     let mut results = Vec::new();
     for file in plan.into_values() {
         match file.action {
+            Action::Created if file.link.is_some() => {
+                if let Some(parent) = file.absolute.parent() {
+                    std::fs::create_dir_all(parent).map_err(|error| {
+                        OrbitError::io(format!("create {}", parent.display()), error)
+                    })?;
+                }
+                let target = file.link.as_deref().unwrap_or(Path::new(""));
+                create_skill_link(
+                    &file.absolute,
+                    target,
+                    file.content.as_deref().unwrap_or(""),
+                )?;
+            }
             Action::Created | Action::Updated => {
                 if let Some(content) = &file.content {
                     if let Some(parent) = file.absolute.parent() {
@@ -3094,6 +3226,7 @@ fn render_human(root: &Path, preview: bool, files: &[FileOutcome], scope: SetupS
         }
     }
     if !preview
+        && crate::git::git_output(root, &["rev-parse", "--is-inside-work-tree"]).is_ok()
         && files.iter().any(|file| {
             matches!(
                 file.action,

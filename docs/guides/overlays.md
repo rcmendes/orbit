@@ -75,12 +75,17 @@ Validated on a fresh repository with a build from `main` (0.12.9). Orbit v0.12.4
    created .agents/skills/orbit-status-retro/SKILL.md
    created .agents/skills/orbit-to-tickets/SKILL.md
    created .agents/skills/orbit-triage/SKILL.md
+   created .claude/skills/orbit-artifact-links   (one symlink per overlay)
+   created .claude/skills/orbit-implement-spec
+   created .claude/skills/orbit-status-retro
+   created .claude/skills/orbit-to-tickets
+   created .claude/skills/orbit-triage
    created docs/agents/issue-tracker.md
    created docs/agents/triage-labels.md
    profile `mattpocock` applied on <board>
    ```
 
-   It also applies the `mattpocock` workflow profile to the Board's `config.toml`. Commit the generated files so agent guidance stays in sync.
+   It also applies the `mattpocock` workflow profile to the Board's `config.toml`. Inside a git repository it ends with a hint to commit the generated files; on a non-git Board anchor the hint is omitted. `.claude/skills/<name>` is a relative symlink to `../../.agents/skills/<name>` (a managed copy where symlinks fail), so Claude Code, which does not read `.agents/skills/`, sees the overlays. A hand-made `.claude/skills/<name>` is reported `skipped` and never overwritten.
 5. **Verify.** `orbit setup mattpocock --check` (every file `unchanged`, `profile mattpocock is installed`), `orbit doctor`, and `orbit capabilities` (`profiles: mattpocock`; a warning appears if the installed mattpocock-skills version is outside the tested range). Re-running step 4 is safe: every file reports `unchanged`.
 6. **Use it.** Run the skills as usual: `grill`, `to-spec`, then `orbit-to-tickets` to publish, `orbit-implement-spec` to build, the stock `code-review`, and `pr`. See the routing rule and the worked example above.
 

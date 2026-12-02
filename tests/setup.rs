@@ -263,6 +263,46 @@ fn setup_mattpocock_writes_the_issue_tracker_bridge() {
 /// they rely on must be generated: a rename upstream should break this test,
 /// not silently break the skills.
 #[test]
+fn setup_mattpocock_exposes_overlays_to_claude_and_skips_commit_hint_outside_git() {
+    let repo = TestRepo::new();
+    let outside = tempfile::tempdir().unwrap();
+    let anchor = outside.path().join("anchor");
+    std::fs::create_dir_all(&anchor).unwrap();
+    repo.init_at(&anchor);
+    let run = |args: &[&str]| {
+        let out = repo.orbit_in(&anchor, args);
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8_lossy(&out.stdout).to_string()
+    };
+
+    let first = run(&["setup", "mattpocock"]);
+    assert!(first.contains("created .claude/skills/orbit-triage"));
+    assert!(!first.contains("commit the generated files"));
+    let skill = anchor.join(".claude/skills/orbit-triage/SKILL.md");
+    assert!(
+        std::fs::read_to_string(skill)
+            .unwrap()
+            .contains("orbit-triage")
+    );
+
+    // A hand-made directory is left alone; the rest report unchanged.
+    std::fs::remove_file(anchor.join(".claude/skills/orbit-triage")).unwrap();
+    std::fs::create_dir(anchor.join(".claude/skills/orbit-triage")).unwrap();
+    let second = run(&["setup", "mattpocock"]);
+    assert!(second.contains("unchanged .claude/skills/orbit-to-tickets"));
+    assert!(second.contains("skipped .claude/skills/orbit-triage"));
+    assert!(anchor.join(".claude/skills/orbit-triage").is_dir());
+    assert!(!anchor.join(".claude/skills/orbit-triage/SKILL.md").exists());
+}
+
+#[test]
+fn setup_mattpocock_shows_commit_hint_inside_git() {
+    let repo = TestRepo::new();
+    let out = repo.orbit(&["setup", "mattpocock"]);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("commit the generated files"));
+}
+
+#[test]
 fn setup_mattpocock_writes_every_upstream_tracker_heading() {
     let repo = TestRepo::new();
     repo.init();

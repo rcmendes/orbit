@@ -1,13 +1,15 @@
 ---
 title: 'orbit setup mattpocock: expose overlays to Claude Code via .claude/skills, and skip git-commit hint on non-git anchors'
-status: ready
+status: done
 key: ORBIT-200
+resolution: completed
 type: story
 priority: medium
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-12-02T20:37:41.175056Z
-updated_at: 2026-12-02T20:37:41.175056Z
+updated_at: 2026-12-03T18:34:11.397002Z
+resolved_at: 2026-12-03T18:34:11.397002Z
 ---
 
 ## Problem

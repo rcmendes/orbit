@@ -22,7 +22,7 @@ orbit setup cursor           # .cursor/rules/orbit.mdc + skill + MCP
 orbit setup codex            # AGENTS.md + skill + MCP
 orbit setup opencode         # AGENTS.md + MCP
 orbit setup devin            # .devin/ rule + skill + MCP
-orbit setup mattpocock       # docs/agents guides + mattpocock profile
+orbit setup mattpocock       # docs/agents guides + AGENTS.md/CLAUDE.md block + mattpocock profile
 orbit setup all --scope user # machine-wide instruction and MCP files
 orbit setup all --check      # installed / missing / stale
 orbit setup all --no-mcp     # instruction files only
@@ -34,7 +34,11 @@ orbit setup all --remove     # remove only Orbit-managed content
 `docs/agents/triage-labels.md` with the sections the upstream skills look up
 by heading (Conventions, the publish/fetch sections, and Wayfinding
 operations) inside a managed marker block; a hand-written file without the
-marker is skipped, and the warning names the missing headings. Profiles are
+marker is skipped, and the warning names the missing headings. It also manages
+a `## Creating Orbit tickets` block in `AGENTS.md` and `CLAUDE.md` under its
+own `ORBIT MATTPOCOCK` markers — the publish layout applies whether or not a
+skill is running, and the block coexists with a harness's `ORBIT INTEGRATION`
+block in the same file. `--scope user` writes neither. Profiles are
 also applied through `setup`: when a different profile already owns the
 Board's `[workflow]`, applying another workflow-bearing profile fails with
 `PROFILE_CONFLICT` naming it — nothing is written.

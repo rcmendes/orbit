@@ -82,6 +82,8 @@ Validated on a fresh repository with a build from `main` (0.12.9). Orbit v0.12.4
    created .claude/skills/orbit-triage
    created docs/agents/issue-tracker.md
    created docs/agents/triage-labels.md
+   created AGENTS.md          (a "Creating Orbit tickets" guidance block)
+   created CLAUDE.md
    profile `mattpocock` applied on <board>
    ```
 
@@ -99,12 +101,12 @@ orbit setup mattpocock --remove    # delete the Orbit-managed files
 orbit setup mattpocock --scope user  # install under ~/.agents instead
 ```
 
-- Project scope installs to `.agents/skills/orbit-<stock-skill>/SKILL.md` and `docs/agents/`. User scope installs to `~/.agents/skills/...`, `~/.agents/issue-tracker.md` and `~/.agents/triage-labels.md`.
+- Project scope installs to `.agents/skills/orbit-<stock-skill>/SKILL.md` and `docs/agents/`, plus a `## Creating Orbit tickets` block in `AGENTS.md` and `CLAUDE.md` under its own `ORBIT MATTPOCOCK` markers — it points every agent at the publish layout whether or not a skill is running and coexists with a harness's `ORBIT INTEGRATION` block. User scope installs to `~/.agents/skills/...`, `~/.agents/issue-tracker.md` and `~/.agents/triage-labels.md`, and writes no guidance block.
 - Re-running is idempotent (`unchanged`); a stale file is rewritten.
 - Every file carries Orbit's managed marker block, so setup updates and removes only files it owns. A hand-written file at an overlay path is an error, and `--remove` does not delete it.
 - A hand-written `docs/agents/issue-tracker.md` (no Orbit marker) is skipped, not overwritten. Setup prints a warning naming the headings the upstream skills look up and the file lacks (`## Conventions`, the publish/fetch sections, `## Wayfinding operations`).
 - Overlays install together; there is no per-overlay switch. To disable one, do not invoke it: the stock skill still works on its own.
-- `--remove` deletes the overlays and the generated `docs/agents` files, but not the profile: it stays applied (`profile mattpocock stays applied; profiles are declarative`). Edit `config.toml` or apply a different profile to change it. Only one profile may set the Board's workflow; a second one fails with `PROFILE_CONFLICT` and writes nothing. See [Agent setup](./agents.md).
+- `--remove` deletes the overlays, the generated `docs/agents` files, and the `ORBIT MATTPOCOCK` block in `AGENTS.md`/`CLAUDE.md` (other blocks and user text stay), but not the profile: it stays applied (`profile mattpocock stays applied; profiles are declarative`). Edit `config.toml` or apply a different profile to change it. Only one profile may set the Board's workflow; a second one fails with `PROFILE_CONFLICT` and writes nothing. See [Agent setup](./agents.md).
 
 ## Kinetic
 

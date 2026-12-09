@@ -1,7 +1,8 @@
 ---
 title: 'Board view: Backlog and Pending lanes with reason chips, collapsible lanes'
-status: in_progress
+status: done
 key: ORBIT-207
+resolution: completed
 type: story
 priority: high
 checkpoint:
@@ -11,15 +12,10 @@ checkpoint:
   next: Push branch and open PR when the user asks; then orbit done.
 component: board
 repository: orbit
-assignee:
-  name: devin
-  kind: agent
-lease:
-  claimed_at: 2026-12-09T20:50:12.251106Z
-  lease_until: 2026-12-09T21:20:12.251106Z
 reporter: rodrigomendes
 created_at: 2026-12-09T20:47:01.914951Z
-updated_at: 2026-12-09T21:03:25.028016Z
+updated_at: 2026-12-09T21:03:59.578213Z
+resolved_at: 2026-12-09T21:03:59.578213Z
 ---
 
 Rework the Board view lanes so each lane matches what the people looking at it need to know, and let viewers collapse any lane. The design was settled in a grilling session. `GLOSSARY.md` has the terms **Backlog** and **Pending**.

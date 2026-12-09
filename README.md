@@ -124,7 +124,7 @@ Orbit can be the issue tracker behind [mattpocock/skills](https://github.com/mat
 ```bash
 orbit init                          # create the Board (or `orbit init <folder>` for several repos)
 orbit setup mattpocock --print      # preview every file, write nothing
-orbit setup mattpocock              # profile + docs/agents/*.md + the five overlays
+orbit setup mattpocock              # profile + docs/agents/*.md + AGENTS.md/CLAUDE.md guidance + the five overlays
 orbit setup mattpocock --check      # missing / stale / installed
 ```
 

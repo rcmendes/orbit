@@ -257,6 +257,109 @@ fn setup_mattpocock_writes_the_issue_tracker_bridge() {
     repo.ok_json(&["setup", "mattpocock", "--remove", "--json"]);
     assert!(!repo.exists("docs/agents/issue-tracker.md"));
     assert!(!repo.exists("docs/agents/triage-labels.md"));
+    assert!(!repo.exists("AGENTS.md"));
+    assert!(!repo.exists("CLAUDE.md"));
+}
+
+/// `orbit setup mattpocock` manages its own block in AGENTS.md and
+/// CLAUDE.md — under its own markers, so it coexists with a harness's
+/// ORBIT INTEGRATION block and any user text.
+#[test]
+fn setup_mattpocock_manages_a_guidance_block_in_agents_and_claude() {
+    let repo = TestRepo::new();
+    let user_text = "# Project\n\nKeep this.\n";
+    std::fs::write(repo.path().join("AGENTS.md"), user_text).unwrap();
+    repo.ok_json(&["setup", "opencode", "--no-mcp", "--json"]);
+
+    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
+    assert_eq!(status, 1, "{value}");
+    // AGENTS.md already holds the harness block, so the run reports stale
+    // rather than missing; both mean the guidance block is absent.
+    assert!(
+        matches!(value["data"]["status"].as_str(), Some("missing" | "stale")),
+        "{value}"
+    );
+
+    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    for path in ["AGENTS.md", "CLAUDE.md"] {
+        let content = repo.read(path);
+        assert_eq!(
+            content.matches("BEGIN ORBIT MATTPOCOCK").count(),
+            1,
+            "{path}:\n{content}"
+        );
+        assert_eq!(
+            content.matches("END ORBIT MATTPOCOCK").count(),
+            1,
+            "{path}:\n{content}"
+        );
+        assert!(
+            content.contains("## Creating Orbit tickets"),
+            "{path}:\n{content}"
+        );
+    }
+    // User text and the harness block survive.
+    let agents = repo.read("AGENTS.md");
+    assert!(agents.contains("Keep this."), "{agents}");
+    assert_eq!(
+        agents.matches("BEGIN ORBIT INTEGRATION").count(),
+        1,
+        "{agents}"
+    );
+
+    // A re-run is unchanged and still has exactly one block.
+    let value = repo.ok_json(&["setup", "mattpocock", "--json"]);
+    let files = value["data"]["files"].as_array().unwrap();
+    for path in ["AGENTS.md", "CLAUDE.md"] {
+        assert!(
+            files
+                .iter()
+                .any(|file| file["path"] == path && file["action"] == "unchanged"),
+            "{path} not reported unchanged: {files:?}"
+        );
+        assert_eq!(repo.read(path).matches("BEGIN ORBIT MATTPOCOCK").count(), 1);
+    }
+    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
+    assert_eq!(status, 0, "{value}");
+    assert_eq!(value["data"]["status"], "installed");
+
+    // Editing the block makes --check stale; setup repairs it.
+    let edited = repo.read("CLAUDE.md").replace(
+        "## Creating Orbit tickets",
+        "## Creating Orbit tickets, maybe",
+    );
+    std::fs::write(repo.path().join("CLAUDE.md"), edited).unwrap();
+    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
+    assert_eq!(status, 1, "{value}");
+    assert_eq!(value["data"]["status"], "stale");
+    repo.ok_json(&["setup", "mattpocock", "--json"]);
+
+    // --remove drops only the mattpocock block: the ORBIT INTEGRATION block
+    // and user text stay; a file that held only the block is deleted.
+    repo.ok_json(&["setup", "mattpocock", "--remove", "--json"]);
+    assert!(!repo.exists("CLAUDE.md"));
+    let agents = repo.read("AGENTS.md");
+    assert!(agents.contains("Keep this."), "{agents}");
+    assert_eq!(
+        agents.matches("BEGIN ORBIT INTEGRATION").count(),
+        1,
+        "{agents}"
+    );
+    assert!(!agents.contains("BEGIN ORBIT MATTPOCOCK"), "{agents}");
+}
+
+/// User scope keeps the guidance block out of the repository — and writes
+/// no new guidance file in the home either.
+#[test]
+fn setup_mattpocock_user_scope_writes_no_guidance_block() {
+    let repo = TestRepo::new();
+    repo.ok_json(&["setup", "mattpocock", "--scope", "user", "--json"]);
+    let home = repo.home();
+    assert!(home.join(".agents/issue-tracker.md").is_file());
+    assert!(!repo.exists("AGENTS.md"));
+    assert!(!repo.exists("CLAUDE.md"));
+    assert!(!home.join("AGENTS.md").exists());
+    assert!(!home.join("CLAUDE.md").exists());
 }
 
 /// The upstream skills look up tracker sections by heading, so every heading

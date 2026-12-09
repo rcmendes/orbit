@@ -11,6 +11,28 @@ use crate::output::CommandOutput;
 
 pub const BEGIN_MARKER: &str = "<!-- BEGIN ORBIT INTEGRATION (managed by orbit setup) -->";
 pub const END_MARKER: &str = "<!-- END ORBIT INTEGRATION -->";
+pub const MATTPOCOCK_BEGIN_MARKER: &str =
+    "<!-- BEGIN ORBIT MATTPOCOCK (managed by orbit setup mattpocock) -->";
+pub const MATTPOCOCK_END_MARKER: &str = "<!-- END ORBIT MATTPOCOCK -->";
+
+/// The marker pair delimiting one managed section. Each managed block gets
+/// its own pair so blocks coexist in one file and are replaced or removed
+/// independently.
+#[derive(Clone, Copy)]
+struct Markers {
+    begin: &'static str,
+    end: &'static str,
+}
+
+const ORBIT_MARKERS: Markers = Markers {
+    begin: BEGIN_MARKER,
+    end: END_MARKER,
+};
+
+const MATTPOCOCK_MARKERS: Markers = Markers {
+    begin: MATTPOCOCK_BEGIN_MARKER,
+    end: MATTPOCOCK_END_MARKER,
+};
 
 /// Completion guidance shared by `orbit prime` and every generated agent file.
 pub const COMPLETION_LINE: &str = "- `orbit done <id> --by <agent> --comment \"...\"` completes it and records the note with the status change; `orbit cancel <id> --by <agent>` abandons it.";
@@ -734,9 +756,15 @@ pub fn workspace_guidance(root: &Path, print: bool, remove: bool) -> Result<Inst
     let remote_details = crate::remote::details_visible_for(Some(root));
     for relative in ["AGENTS.md", "CLAUDE.md"] {
         if remove {
-            plan_section_remove(root, relative, &mut plan)?;
+            plan_section_remove(root, relative, ORBIT_MARKERS, &mut plan)?;
         } else {
-            plan_section(root, relative, &workflow_section(remote_details), &mut plan)?;
+            plan_section(
+                root,
+                relative,
+                &workflow_section(remote_details),
+                ORBIT_MARKERS,
+                &mut plan,
+            )?;
         }
     }
     let files: Vec<FileOutcome> = if print {
@@ -1452,6 +1480,10 @@ struct ClientPaths {
     mcp_toml: Option<&'static str>,
     tracker: Option<&'static str>,
     triage_labels: Option<&'static str>,
+    /// Files that hold the client's own guidance block (mattpocock only),
+    /// managed under `MATTPOCOCK_MARKERS` so it coexists with a harness's
+    /// `ORBIT INTEGRATION` block in the same file.
+    guidance: &'static [&'static str],
     overlays: bool,
     /// Also expose each overlay under `.claude/skills/` (Claude Code does not
     /// read `.agents/skills/`).
@@ -1550,6 +1582,11 @@ fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
             } else {
                 "docs/agents/triage-labels.md"
             }),
+            guidance: if user {
+                &[]
+            } else {
+                &["AGENTS.md", "CLAUDE.md"]
+            },
             overlays: true,
             claude_skills: true,
             ..ClientPaths::default()
@@ -1629,6 +1666,7 @@ fn plan_install(
             root,
             instructions,
             &workflow_section(options.remote_details),
+            ORBIT_MARKERS,
             plan,
         )?;
     }
@@ -1644,6 +1682,7 @@ fn plan_install(
             tracker,
             &mattpocock_section(options.remote_details),
             UPSTREAM_TRACKER_HEADINGS,
+            ORBIT_MARKERS,
             plan,
         )?;
     }
@@ -1653,6 +1692,16 @@ fn plan_install(
             triage_labels,
             &mattpocock_triage_labels_section(),
             UPSTREAM_TRIAGE_LABEL_COLUMNS,
+            ORBIT_MARKERS,
+            plan,
+        )?;
+    }
+    for guidance in paths.guidance {
+        plan_section(
+            root,
+            guidance,
+            &mattpocock_guidance_section(),
+            MATTPOCOCK_MARKERS,
             plan,
         )?;
     }
@@ -1696,7 +1745,7 @@ fn plan_remove(
     let target = PlanTarget { root, scope };
 
     if let Some(instructions) = paths.instructions {
-        plan_section_remove(root, instructions, plan)?;
+        plan_section_remove(root, instructions, ORBIT_MARKERS, plan)?;
     }
     if let Some((rule, _)) = paths.rule {
         plan_full_file_remove(root, rule, plan)?;
@@ -1705,10 +1754,13 @@ fn plan_remove(
         plan_full_file_remove(root, skill, plan)?;
     }
     if let Some(tracker) = paths.tracker {
-        plan_section_remove(root, tracker, plan)?;
+        plan_section_remove(root, tracker, ORBIT_MARKERS, plan)?;
     }
     if let Some(triage_labels) = paths.triage_labels {
-        plan_section_remove(root, triage_labels, plan)?;
+        plan_section_remove(root, triage_labels, ORBIT_MARKERS, plan)?;
+    }
+    for guidance in paths.guidance {
+        plan_section_remove(root, guidance, MATTPOCOCK_MARKERS, plan)?;
     }
     if paths.overlays {
         for overlay in crate::overlay::ALL {
@@ -1734,22 +1786,39 @@ fn plan_remove(
     Ok(())
 }
 
+/// The text a section plan builds on: the content an earlier client already
+/// planned for `relative`, or the file on disk. Section planning composes so
+/// a harness block and the mattpocock block can land in one file during a
+/// combined install without tripping `insert_plan`'s conflict check.
+fn section_base<'a>(
+    plan: &'a BTreeMap<PathBuf, FilePlan>,
+    relative: &str,
+    existing: &'a Option<String>,
+) -> &'a str {
+    plan.get(Path::new(relative))
+        .and_then(|planned| planned.content.as_deref())
+        .or(existing.as_deref())
+        .unwrap_or("")
+}
+
 fn plan_section(
     root: &Path,
     relative: &str,
     section: &str,
+    markers: Markers,
     plan: &mut BTreeMap<PathBuf, FilePlan>,
 ) -> Result<()> {
     let absolute = root.join(relative);
     let existing = read_optional(&absolute)?;
-    let content = upsert_section(existing.as_deref().unwrap_or(""), section, relative)?;
+    let base = section_base(plan, relative, &existing);
+    let content = upsert_section(base, section, relative, markers)?;
     let action = match &existing {
         None => Action::Created,
         Some(existing) if existing == &content => Action::Unchanged,
         Some(_) => Action::Updated,
     };
-    insert_plan(
-        plan,
+    plan.insert(
+        PathBuf::from(relative),
         FilePlan {
             absolute,
             relative: PathBuf::from(relative),
@@ -1758,7 +1827,8 @@ fn plan_section(
             warning: None,
             link: None,
         },
-    )
+    );
+    Ok(())
 }
 
 /// Install a managed section only when the file is absent or already managed.
@@ -1770,6 +1840,7 @@ fn plan_section_unless_custom(
     relative: &str,
     section: &str,
     expected: &[&str],
+    markers: Markers,
     plan: &mut BTreeMap<PathBuf, FilePlan>,
 ) -> Result<()> {
     let absolute = root.join(relative);
@@ -1783,7 +1854,7 @@ fn plan_section_unless_custom(
             skipped_plan(absolute, PathBuf::from(relative), expected, existing),
         );
     }
-    plan_section(root, relative, section, plan)
+    plan_section(root, relative, section, markers, plan)
 }
 
 fn skipped_plan(
@@ -1820,14 +1891,23 @@ fn skipped_plan(
 fn plan_section_remove(
     root: &Path,
     relative: &str,
+    markers: Markers,
     plan: &mut BTreeMap<PathBuf, FilePlan>,
 ) -> Result<()> {
     let absolute = root.join(relative);
-    let Some(existing) = read_optional(&absolute)? else {
+    let existing = read_optional(&absolute)?;
+    if existing.is_none() && !plan.contains_key(Path::new(relative)) {
         return Ok(());
-    };
-    let (content, changed) = remove_section(&existing, relative)?;
+    }
+    let base = section_base(plan, relative, &existing);
+    let (content, changed) = remove_section(base, relative, markers)?;
     if !changed {
+        return Ok(());
+    }
+    if existing.is_none() && content.trim().is_empty() {
+        // A prior client planned the file and this removal empties it:
+        // nothing to write at all.
+        plan.remove(Path::new(relative));
         return Ok(());
     }
     let (action, content) = if content.trim().is_empty() {
@@ -1835,8 +1915,8 @@ fn plan_section_remove(
     } else {
         (Action::Updated, Some(content))
     };
-    insert_plan(
-        plan,
+    plan.insert(
+        PathBuf::from(relative),
         FilePlan {
             absolute,
             relative: PathBuf::from(relative),
@@ -1845,7 +1925,8 @@ fn plan_section_remove(
             warning: None,
             link: None,
         },
-    )
+    );
+    Ok(())
 }
 
 fn plan_full_file(
@@ -2697,12 +2778,17 @@ fn read_optional(path: &Path) -> Result<Option<String>> {
     }
 }
 
-fn upsert_section(existing: &str, section: &str, relative: &str) -> Result<String> {
-    let begin = existing.find(BEGIN_MARKER);
-    let end = existing.find(END_MARKER);
+fn upsert_section(
+    existing: &str,
+    section: &str,
+    relative: &str,
+    markers: Markers,
+) -> Result<String> {
+    let begin = existing.find(markers.begin);
+    let end = existing.find(markers.end);
     match (begin, end) {
         (Some(begin), Some(end)) if end > begin => {
-            let end = end + END_MARKER.len();
+            let end = end + markers.end.len();
             let before = existing[..begin].trim_end_matches('\n');
             let after = existing[end..]
                 .trim_start_matches('\n')
@@ -2734,12 +2820,12 @@ fn upsert_section(existing: &str, section: &str, relative: &str) -> Result<Strin
     }
 }
 
-fn remove_section(existing: &str, relative: &str) -> Result<(String, bool)> {
-    let begin = existing.find(BEGIN_MARKER);
-    let end = existing.find(END_MARKER);
+fn remove_section(existing: &str, relative: &str, markers: Markers) -> Result<(String, bool)> {
+    let begin = existing.find(markers.begin);
+    let end = existing.find(markers.end);
     match (begin, end) {
         (Some(begin), Some(end)) if end > begin => {
-            let end = end + END_MARKER.len();
+            let end = end + markers.end.len();
             let before = existing[..begin].trim_end_matches('\n');
             let after = existing[end..].trim_start_matches('\n');
             let mut result = String::new();
@@ -3075,13 +3161,43 @@ We use Orbit, a Git-native issue tracker for coding agents. Issues live as Markd
 
 ## When a skill says \"publish to the issue tracker\"
 
-Create one Issue per ticket, blockers first, and capture the returned `data.id`:
+Use this layout whenever pending work becomes Orbit tickets: when a skill publishes a breakdown, and when a prompt asks to turn a plan, review findings, or follow-ups into tasks. It is the layout the `orbit-to-tickets` overlay publishes and the one `orbit-implement-spec` reads.
 
-```bash
-orbit add \"<title>\" -p high --body-file -
+- Spec parent: every ticket is a sub-issue of one spec Issue with `type: epic` — the existing source Issue, or a new one in the same plan.
+- Ticket: one `add` per ticket with a stable Source Key (`<spec-key>:<slug>`), the member `repository` it lands in, the spec as `parent`, and a Markdown body with testable acceptance criteria.
+- Blocking edge: one `depend` per real blocker, including edges across Repositories. Never use `depend` for parentage.
+- Ready: one `transition` to `ready-for-agent` per ticket; a ticket left in `{initial}` never reaches `orbit ready`.
+
+Write the plan to `plan.json`, blockers first. When the spec already exists, drop its `add` and use its id as `parent`:
+
+```json
+{{\"operations\": [
+  {{\"op\": \"add\", \"key\": \"<spec-key>\", \"title\": \"<spec title>\", \"type\": \"epic\", \"body\": \"<scope and decisions>\"}},
+  {{\"op\": \"add\", \"key\": \"<spec-key>:<slug-a>\", \"title\": \"<ticket A>\", \"parent\": \"key:<spec-key>\", \"repository\": \"<repository>\", \"body\": \"<acceptance criteria>\"}},
+  {{\"op\": \"add\", \"key\": \"<spec-key>:<slug-b>\", \"title\": \"<ticket B>\", \"parent\": \"key:<spec-key>\", \"repository\": \"<repository>\", \"body\": \"<acceptance criteria>\"}},
+  {{\"op\": \"depend\", \"id\": \"key:<spec-key>:<slug-b>\", \"on\": \"key:<spec-key>:<slug-a>\"}},
+  {{\"op\": \"transition\", \"id\": \"key:<spec-key>:<slug-a>\", \"name\": \"ready-for-agent\"}},
+  {{\"op\": \"transition\", \"id\": \"key:<spec-key>:<slug-b>\", \"name\": \"ready-for-agent\"}}
+]}}
 ```
 
-Feed the Markdown body on stdin. A ticket ready for an agent starts in `{initial}` and moves with `orbit transition <ID> ready-for-agent`. If the source is an existing Issue or spec, create each ticket as a sub-issue with `--parent <source-id>`; otherwise create top-level Issues, and use `--type epic` when publishing a spec or epic parent. Then use the returned ID for any dependent ticket. To add a blocking edge later, run `orbit depend <dependent-id> <blocker-id>`.
+```bash
+orbit batch --file plan.json --dry-run --json
+orbit batch --file plan.json --json
+```
+
+Show the dry run to the user and write nothing until they approve it. The batch is all-or-none and lands as one commit; `data.keys` maps each Source Key to its Issue id. After a failure, re-run the same file: Source Keys match the tickets already created, so the retry adds no duplicates.
+
+One standalone ticket that belongs to no spec may skip the plan:
+
+```bash
+orbit add \"<title>\" -p high --body-file - --json
+orbit transition <ID> ready-for-agent
+```
+
+Feed the Markdown body on stdin. When a single ticket belongs to a spec, add `--parent <spec-id> --source-key <spec-key>:<slug>`. `orbit add` records the Repository it runs in; run it there, or fix it with `orbit update <ID> --repository <name>`. Add a blocker with `orbit depend <dependent-id> <blocker-id>`.
+
+Without `batch`: when `orbit capabilities --json` does not list `batch`, publish the same layout one ticket at a time with the commands above, blockers first, using each returned `data.id` for its dependents.
 
 ## When a skill says \"fetch the relevant ticket\"
 
@@ -3104,6 +3220,20 @@ A map is a parent Issue labelled `wayfinder:map`; map membership is the parent e
 {END_MARKER}",
         ready = ready,
         initial = initial,
+    )
+}
+
+/// The block `orbit setup mattpocock` manages in `AGENTS.md`/`CLAUDE.md`:
+/// it points every agent — skill running or not — at the tracker doc's
+/// publish layout. Its own markers keep it independent of a harness's
+/// `ORBIT INTEGRATION` block in the same file.
+fn mattpocock_guidance_section() -> String {
+    format!(
+        "{MATTPOCOCK_BEGIN_MARKER}
+## Creating Orbit tickets
+
+When pending work becomes Orbit tickets — a skill's breakdown, or a prompt asking to turn a plan, findings, or follow-ups into tasks — follow \"When a skill says \\\"publish to the issue tracker\\\"\" in `docs/agents/issue-tracker.md`, whether or not a skill is running. In short: every ticket is a sub-issue of a `type: epic` spec, carries a Source Key and its `repository`, gets a `depend` per real blocker and a `ready-for-agent` transition, and the set is published as one `orbit batch` plan shown to the user as a `--dry-run` first.
+{MATTPOCOCK_END_MARKER}"
     )
 }
 
@@ -3293,6 +3423,20 @@ mod tests {
                 section.contains("`orbit done`") && section.contains("not through PRs"),
                 "section does not name `orbit done` as the close path:\n{section}"
             );
+            // The publish section documents the orbit-to-tickets batch
+            // layout, the single-ticket path, and the no-batch fallback.
+            for needle in [
+                "orbit batch --file plan.json --dry-run",
+                "ready-for-agent",
+                "\"op\": \"depend\"",
+                "--source-key",
+                "orbit capabilities --json",
+            ] {
+                assert!(
+                    section.contains(needle),
+                    "publish section missing `{needle}` (remote_details={remote_details}):\n{section}"
+                );
+            }
         }
         let labels = mattpocock_triage_labels_section();
         for marker in UPSTREAM_TRIAGE_LABEL_COLUMNS {
@@ -3304,15 +3448,121 @@ mod tests {
     fn upsert_and_remove_section_round_trip() {
         let existing = "# Project\n\nExisting instructions.\n";
         let section = workflow_section(true);
-        let updated = upsert_section(existing, &section, "CLAUDE.md").unwrap();
+        let updated = upsert_section(existing, &section, "CLAUDE.md", ORBIT_MARKERS).unwrap();
         assert!(updated.contains("Existing instructions."));
         assert!(updated.contains(BEGIN_MARKER));
         assert!(updated.contains(END_MARKER));
 
-        let (restored, changed) = remove_section(&updated, "CLAUDE.md").unwrap();
+        let (restored, changed) = remove_section(&updated, "CLAUDE.md", ORBIT_MARKERS).unwrap();
         assert!(changed);
         assert!(!restored.contains(BEGIN_MARKER));
         assert!(restored.contains("Existing instructions."));
+    }
+
+    #[test]
+    fn upsert_and_remove_sections_with_different_markers() {
+        let orbit = workflow_section(true);
+        let mattpocock = mattpocock_guidance_section();
+        let file = upsert_section("# Project\n", &orbit, "AGENTS.md", ORBIT_MARKERS).unwrap();
+        let file = upsert_section(&file, &mattpocock, "AGENTS.md", MATTPOCOCK_MARKERS).unwrap();
+        assert_eq!(file.matches(BEGIN_MARKER).count(), 1);
+        assert_eq!(file.matches(MATTPOCOCK_BEGIN_MARKER).count(), 1);
+        assert!(file.contains("# Project"));
+
+        // Replacing one block leaves the other untouched.
+        let file = upsert_section(&file, &mattpocock, "AGENTS.md", MATTPOCOCK_MARKERS).unwrap();
+        assert_eq!(file.matches(BEGIN_MARKER).count(), 1);
+        assert_eq!(file.matches(MATTPOCOCK_BEGIN_MARKER).count(), 1);
+
+        let (file, changed) = remove_section(&file, "AGENTS.md", MATTPOCOCK_MARKERS).unwrap();
+        assert!(changed);
+        assert!(!file.contains(MATTPOCOCK_BEGIN_MARKER));
+        assert!(file.contains(BEGIN_MARKER));
+
+        let (file, changed) = remove_section(&file, "AGENTS.md", ORBIT_MARKERS).unwrap();
+        assert!(changed);
+        assert!(!file.contains(BEGIN_MARKER));
+        assert!(file.contains("# Project"));
+    }
+
+    /// A harness and mattpocock can plan the same file in one install: the
+    /// mattpocock block composes onto the harness's planned `ORBIT
+    /// INTEGRATION` block instead of conflicting.
+    #[test]
+    fn combined_harness_and_mattpocock_install_shares_agents_md() {
+        let root = tempfile::tempdir().unwrap();
+        let outcome = install(
+            root.path(),
+            InstallOptions {
+                scope: SetupScope::Project,
+                clients: vec![SetupClient::Opencode, SetupClient::Mattpocock],
+                hooks: false,
+                hook_bin: None,
+                mcp_bin: None,
+                print: false,
+                remove: false,
+                remote_details: false,
+            },
+        )
+        .unwrap();
+        let agents = std::fs::read_to_string(root.path().join("AGENTS.md")).unwrap();
+        assert_eq!(agents.matches(BEGIN_MARKER).count(), 1, "{agents}");
+        assert_eq!(
+            agents.matches(MATTPOCOCK_BEGIN_MARKER).count(),
+            1,
+            "{agents}"
+        );
+        let claude = std::fs::read_to_string(root.path().join("CLAUDE.md")).unwrap();
+        assert!(!claude.contains(BEGIN_MARKER), "{claude}");
+        assert_eq!(
+            claude.matches(MATTPOCOCK_BEGIN_MARKER).count(),
+            1,
+            "{claude}"
+        );
+        assert!(
+            outcome
+                .files
+                .iter()
+                .any(|file| file.relative == Path::new("AGENTS.md")
+                    && file.action == Action::Created)
+        );
+
+        // Re-running the pair reports both blocks unchanged.
+        let outcome = install(
+            root.path(),
+            InstallOptions {
+                scope: SetupScope::Project,
+                clients: vec![SetupClient::Opencode, SetupClient::Mattpocock],
+                hooks: false,
+                hook_bin: None,
+                mcp_bin: None,
+                print: false,
+                remove: false,
+                remote_details: false,
+            },
+        )
+        .unwrap();
+        assert!(outcome.files.iter().all(|file| {
+            file.relative != Path::new("AGENTS.md") || file.action == Action::Unchanged
+        }));
+
+        // A combined removal strips both blocks, deleting the file.
+        install(
+            root.path(),
+            InstallOptions {
+                scope: SetupScope::Project,
+                clients: vec![SetupClient::Opencode, SetupClient::Mattpocock],
+                hooks: false,
+                hook_bin: None,
+                mcp_bin: None,
+                print: false,
+                remove: true,
+                remote_details: false,
+            },
+        )
+        .unwrap();
+        assert!(!root.path().join("AGENTS.md").exists());
+        assert!(!root.path().join("CLAUDE.md").exists());
     }
 
     #[test]
@@ -3328,8 +3578,8 @@ mod tests {
     #[test]
     fn upsert_is_idempotent() {
         let section = workflow_section(true);
-        let first = upsert_section("", &section, "AGENTS.md").unwrap();
-        let second = upsert_section(&first, &section, "AGENTS.md").unwrap();
+        let first = upsert_section("", &section, "AGENTS.md", ORBIT_MARKERS).unwrap();
+        let second = upsert_section(&first, &section, "AGENTS.md", ORBIT_MARKERS).unwrap();
         assert_eq!(first, second);
         assert_eq!(first.matches(BEGIN_MARKER).count(), 1);
     }
@@ -3338,21 +3588,27 @@ mod tests {
     fn upsert_does_not_accumulate_trailing_blank_lines() {
         let section = workflow_section(true);
         let existing = format!("Before.\n\n{section}\n\nAfter.\n\n\n");
-        let first = upsert_section(&existing, &section, "AGENTS.md").unwrap();
-        let second = upsert_section(&first, &section, "AGENTS.md").unwrap();
+        let first = upsert_section(&existing, &section, "AGENTS.md", ORBIT_MARKERS).unwrap();
+        let second = upsert_section(&first, &section, "AGENTS.md", ORBIT_MARKERS).unwrap();
         assert_eq!(first, second);
         assert!(first.ends_with("After.\n"));
 
-        let only_section =
-            upsert_section(&format!("{section}\n\n\n"), &section, "AGENTS.md").unwrap();
-        let again = upsert_section(&only_section, &section, "AGENTS.md").unwrap();
+        let only_section = upsert_section(
+            &format!("{section}\n\n\n"),
+            &section,
+            "AGENTS.md",
+            ORBIT_MARKERS,
+        )
+        .unwrap();
+        let again = upsert_section(&only_section, &section, "AGENTS.md", ORBIT_MARKERS).unwrap();
         assert_eq!(only_section, again);
         assert_eq!(only_section, format!("{section}\n"));
     }
 
     #[test]
     fn incomplete_markers_are_rejected() {
-        let error = upsert_section(BEGIN_MARKER, "section", "CLAUDE.md").unwrap_err();
+        let error =
+            upsert_section(BEGIN_MARKER, "section", "CLAUDE.md", ORBIT_MARKERS).unwrap_err();
         assert_eq!(error.code, crate::error::code::CONFIG_ERROR);
     }
 

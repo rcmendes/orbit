@@ -343,7 +343,11 @@ run. Profiles without a `[workflow]` section compose freely.
 sections the upstream skills look up by heading: `Conventions`, `When a skill
 says "publish to the issue tracker"`, `When a skill says "fetch the relevant
 ticket"`, and `Wayfinding operations` — including the rule that work closes
-through `orbit done`, not through PRs. A hand-written file without the marker
+through `orbit done`, not through PRs. It also manages a `Creating Orbit
+tickets` block in `AGENTS.md` and `CLAUDE.md` under its own `ORBIT MATTPOCOCK`
+markers, so the publish layout reaches agents even when no skill is running;
+the block coexists with a harness's `ORBIT INTEGRATION` block and `--remove`
+drops only it. A hand-written file without the marker
 is skipped, and the warning names the headings the skills will not find.
 
 User scope writes Claude memory to `~/.claude/CLAUDE.md`, its hook to

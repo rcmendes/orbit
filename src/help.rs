@@ -1264,6 +1264,9 @@ workflow the Board does not run. The mattpocock guides carry the sections the
 upstream skills read by heading: Conventions, the 'publish to the issue
 tracker' and 'fetch the relevant ticket' sections, and Wayfinding operations,
 plus the closing rule that work closes through `orbit done`, not through PRs.
+At project scope, setup mattpocock also manages a 'Creating Orbit tickets'
+block in AGENTS.md and CLAUDE.md under its own ORBIT MATTPOCOCK markers, so
+the publish layout reaches agents even when no skill is running.
 
 --scope project (the default) writes repository-level files. --scope user writes
 the same managed content under the user's home: Claude memory, settings, and

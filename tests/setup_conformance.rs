@@ -38,7 +38,8 @@ fn tokens(line: &str) -> Vec<String> {
 }
 
 /// Every operation the generated doc documents, as `(operation, command)`:
-/// the bold-labelled bullets, plus the first command of each publish/fetch block.
+/// the bold-labelled bullets, every `orbit` line of each publish block, and
+/// the first command of the fetch block.
 fn documented_operations(doc: &str) -> Vec<(String, String)> {
     let first_orbit = |text: &str| {
         text.split('`')
@@ -54,13 +55,10 @@ fn documented_operations(doc: &str) -> Vec<(String, String)> {
         } else if line.starts_with("```") {
             in_block = !in_block;
         } else if in_block && line.starts_with("orbit ") {
-            let op = if section.contains("publish") {
-                "publish"
-            } else {
-                "fetch"
-            };
-            if !ops.iter().any(|(name, _)| name == op) {
-                ops.push((op.to_string(), line.to_string()));
+            if section.contains("publish") {
+                ops.push(("publish".to_string(), line.to_string()));
+            } else if !ops.iter().any(|(name, _)| name == "fetch") {
+                ops.push(("fetch".to_string(), line.to_string()));
             }
         } else if let Some(rest) = line.strip_prefix("- **") {
             let label = rest.split(":**").next().unwrap();
@@ -74,6 +72,17 @@ fn documented_operations(doc: &str) -> Vec<(String, String)> {
         }
     }
     ops
+}
+
+/// The first ```json fenced block in the doc — the publish section's plan
+/// sample.
+fn json_block(doc: &str) -> String {
+    let start = doc
+        .find("```json\n")
+        .unwrap_or_else(|| panic!("doc has no ```json block:\n{doc}"))
+        + "```json\n".len();
+    let end = doc[start..].find("```").expect("unclosed ```json block") + start;
+    doc[start..end].trim_end().to_string()
 }
 
 struct Run<'a> {
@@ -129,13 +138,95 @@ fn every_documented_upstream_operation_executes_against_a_board() {
             .clone()
     };
     let run = Run { repo: &repo };
-    let mut done: Vec<&str> = vec![];
-    let mut step = |op: &'static str, subs: &[(&str, &str)]| {
-        done.push(op);
+    let done = std::cell::RefCell::new(Vec::<&str>::new());
+    let step = |op: &'static str, subs: &[(&str, &str)]| {
+        done.borrow_mut().push(op);
         run.exec(op, &command(op), subs)
     };
 
-    let a = Run::id(&step("publish", &[("title", "Published")]));
+    // The publish section documents a batch plan plus a single-ticket path;
+    // run every orbit line in its bash blocks, in order.
+    let publish: Vec<String> = ops
+        .iter()
+        .filter(|(name, _)| name == "publish")
+        .map(|(_, line)| line.clone())
+        .collect();
+    assert!(
+        publish.len() >= 4,
+        "publish section must document the batch pair and the single-ticket pair:\n{doc}"
+    );
+
+    // The plan sample, with the doc's placeholders filled in, is the
+    // `plan.json` the batch lines read.
+    let mut plan = json_block(&doc);
+    for (name, value) in [
+        ("spec-key", "spec"),
+        ("spec title", "Spec title"),
+        ("slug-a", "a"),
+        ("slug-b", "b"),
+        ("ticket A", "Ticket A"),
+        ("ticket B", "Ticket B"),
+        ("repository", "repo"),
+        ("scope and decisions", "Scope"),
+        ("acceptance criteria", "AC"),
+    ] {
+        assert!(
+            plan.contains(&format!("<{name}>")),
+            "plan sample has no `<{name}>` placeholder:\n{plan}"
+        );
+        plan = plan.replace(&format!("<{name}>"), value);
+    }
+    std::fs::write(repo.path().join("plan.json"), plan).unwrap();
+
+    let count = |repo: &TestRepo| {
+        repo.ok_json(&["list", "--all", "--include-closed", "--json"])["data"]["issues"]
+            .as_array()
+            .unwrap()
+            .len()
+    };
+    let before = count(&repo);
+
+    let dry = run.exec("publish", &publish[0], &[]);
+    assert_eq!(dry["dry_run"], true, "dry run must be flagged: {dry}");
+    assert_eq!(dry["committed"], false, "dry run must not commit: {dry}");
+    assert_eq!(count(&repo), before, "dry run created Issues");
+
+    let applied = run.exec("publish", &publish[1], &[]);
+    let keys = applied["keys"].as_object().expect("data.keys");
+    let spec = keys["spec"].as_str().unwrap().to_string();
+    let ticket_a = keys["spec:a"].as_str().unwrap().to_string();
+    let ticket_b = keys["spec:b"].as_str().unwrap().to_string();
+    for id in [&ticket_a, &ticket_b] {
+        let shown = repo.ok_json(&["show", id, "--json"]);
+        assert_eq!(
+            shown["data"]["parent"].as_str().unwrap(),
+            spec,
+            "ticket {id} is not a sub-issue of the spec"
+        );
+        assert_eq!(shown["data"]["status"].as_str().unwrap(), "Ready");
+    }
+    let ready: Vec<String> = repo.ok_json(&["ready", "--all", "--json"])["data"]["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| issue["id"].as_str().unwrap().to_string())
+        .collect();
+    assert!(
+        ready.contains(&ticket_a),
+        "unblocked ticket A must be ready: {ready:?}"
+    );
+    assert!(
+        !ready.contains(&ticket_b),
+        "ticket B depends on A and must not be ready: {ready:?}"
+    );
+
+    let single = Run::id(&run.exec("publish", &publish[2], &[("title", "Published")]));
+    run.exec("publish", &publish[3], &[("ID", &single)]);
+    let shown = repo.ok_json(&["show", &single, "--json"]);
+    assert_eq!(shown["data"]["status"].as_str().unwrap(), "Ready");
+    done.borrow_mut().push("publish");
+    // Later steps need an Issue that can parent a sub-issue: the epic spec.
+    let a = spec;
     let fetched = step("fetch", &[("ID", &a)]);
     assert_eq!(
         Run::id(&fetched),
@@ -183,6 +274,7 @@ fn every_documented_upstream_operation_executes_against_a_board() {
     step("Conventions/Close", &[("ID", &c), ("agent", AGENT)]);
 
     // Anything documented without a check above is a new upstream operation.
+    let done = done.borrow();
     for (op, _) in &ops {
         assert!(
             done.contains(&op.as_str()),

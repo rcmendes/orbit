@@ -206,24 +206,65 @@ status.
 
 ## When a skill says "publish to the issue tracker"
 
-Create one issue per ticket, blockers first, and capture the returned `data.id`:
+Use this layout whenever pending work becomes Orbit tickets: when a skill
+publishes a breakdown, and when a prompt asks to turn a plan, review findings,
+or follow-ups into tasks. It is the layout the `orbit-to-tickets` overlay
+publishes and the one `orbit-implement-spec` reads.
 
-```bash
-orbit add "<title>" -p <priority-name> --body-file -
+- Spec parent: every ticket is a sub-issue of one spec Issue with `type: epic` —
+  the existing source Issue, or a new one in the same plan.
+- Ticket: one `add` per ticket with a stable Source Key (`<spec-key>:<slug>`),
+  the member `repository` it lands in, the spec as `parent`, and a Markdown
+  body with testable acceptance criteria.
+- Blocking edge: one `depend` per real blocker, including edges across
+  Repositories. Never use `depend` for parentage.
+- Ready: one `transition` to `ready-for-agent` per ticket; a ticket left in the
+  initial status never reaches `orbit ready`. On an unprofiled Board there is
+  no such transition — use `--label ready-for-agent` (or `orbit label add`)
+  instead.
+
+Write the plan to `plan.json`, blockers first. When the spec already exists,
+drop its `add` and use its id as `parent`:
+
+```json
+{"operations": [
+  {"op": "add", "key": "<spec-key>", "title": "<spec title>", "type": "epic", "body": "<scope and decisions>"},
+  {"op": "add", "key": "<spec-key>:<slug-a>", "title": "<ticket A>", "parent": "key:<spec-key>", "repository": "<repository>", "body": "<acceptance criteria>"},
+  {"op": "add", "key": "<spec-key>:<slug-b>", "title": "<ticket B>", "parent": "key:<spec-key>", "repository": "<repository>", "body": "<acceptance criteria>"},
+  {"op": "depend", "id": "key:<spec-key>:<slug-b>", "on": "key:<spec-key>:<slug-a>"},
+  {"op": "transition", "id": "key:<spec-key>:<slug-a>", "name": "ready-for-agent"},
+  {"op": "transition", "id": "key:<spec-key>:<slug-b>", "name": "ready-for-agent"}
+]}
 ```
 
-Feed the Markdown body on stdin. On a Board with the `mattpocock` profile, a
-ticket that is ready for an agent starts in `Triage` and moves with
-`orbit transition <ID> ready-for-agent`; on an unprofiled Board, add
-`--label ready-for-agent` (or `orbit label add` afterward). If the
-source is an existing issue or spec, create each ticket as a sub-issue with
-`--parent <source-id>`; otherwise create top-level Issues. Use `--type epic` when
-publishing a spec or epic parent. Then use the returned ID for any dependent
-ticket. To add a blocking edge later:
+```bash
+orbit batch --file plan.json --dry-run --json
+orbit batch --file plan.json --json
+```
+
+Show the dry run to the user and write nothing until they approve it. The
+batch is all-or-none and lands as one commit; `data.keys` maps each Source Key
+to its Issue id. After a failure, re-run the same file: Source Keys match the
+tickets already created, so the retry adds no duplicates. On an unprofiled
+Board, replace the `transition` operations with `label` operations adding
+`ready-for-agent`.
+
+One standalone ticket that belongs to no spec may skip the plan:
 
 ```bash
-orbit depend <dependent-id> <blocker-id>
+orbit add "<title>" -p high --body-file - --json
+orbit transition <ID> ready-for-agent
 ```
+
+Feed the Markdown body on stdin. When a single ticket belongs to a spec, add
+`--parent <spec-id> --source-key <spec-key>:<slug>`. `orbit add` records the
+Repository it runs in; run it there, or fix it with
+`orbit update <ID> --repository <name>`. Add a blocker with
+`orbit depend <dependent-id> <blocker-id>`.
+
+Without `batch`: when `orbit capabilities --json` does not list `batch`,
+publish the same layout one ticket at a time with the commands above, blockers
+first, using each returned `data.id` for its dependents.
 
 Orbit has no label registry. Parentage follows the Board's `board.hierarchy`
 (default `epic` > `story`/`task`/`bug` > `sub-task`): create a sub-issue with

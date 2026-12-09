@@ -1118,6 +1118,13 @@ descendant sub-issue and then closes the parent, and also overrides a competing
 live claim. `--comment`
 records the completion note in the same transaction as the status change.
 
+When the operation newly closes the last open descendant of a Parent Issue,
+the Board's `[policy.close]` table runs a sweep over its ancestors: `auto`
+closes each eligible Parent through the same transition (with an audit
+Comment), `suggest` records a Close Candidate Comment without closing, and
+`off` leaves it for `orbit prime` to report. See
+[SPEC §3.2](./SPEC.md#32-policy).
+
 **Good fit:** the work is implemented and verified. This is the normal end of the
 agent loop.
 
@@ -1132,7 +1139,8 @@ orbit done orb-a7b2c9 --force --comment "Deferred the remaining pieces"
 Cancels an issue without completing it. Cancelled issues count as resolved, so
 dependents can become ready. A live lease from another agent blocks cancellation
 unless `--force` is passed. A Parent Issue with open sub-issues is refused; `--force`
-cancels every open descendant sub-issue too.
+cancels every open descendant sub-issue too. Like `orbit done`, resolving the
+last open descendant runs the `[policy.close]` ancestor sweep.
 
 **Good fit:** the work is no longer needed, is a duplicate, or is a wontfix. Add
 `--comment` to record the reason.

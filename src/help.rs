@@ -656,7 +656,13 @@ it appends another note.
 
 Pass --comment or --comment-file to write the completion note in the same locked
 transaction as the status change, so a note cannot be recorded before the Issue is
-closed.";
+closed.
+
+When this closes the last open descendant of a Parent Issue, the Board's
+`[policy.close]` table decides what happens to each ancestor: `auto` closes it
+through the same transition, `suggest` (the default for configured types)
+records a Close Candidate comment, and `off` leaves it for `orbit prime` to
+report.";
 
 pub const DONE_EXAMPLES: &str = "\
 Examples:
@@ -676,7 +682,10 @@ pub const CANCEL_LONG: &str = "\
 Abandons an Issue without completing it. Cancelled issues count as resolved for
 dependents, so blocked work becomes ready. A Parent Issue with open sub-issues is
 refused; --force cancels those sub-issues too, and also overrides a live claim from
-another agent. Pass --comment to record the reason with the status change.";
+another agent. Pass --comment to record the reason with the status change.
+
+Like `orbit done`, resolving the last open descendant runs the Board's
+`[policy.close]` sweep over the Issue's ancestors.";
 
 pub const CANCEL_EXAMPLES: &str = "\
 Examples:

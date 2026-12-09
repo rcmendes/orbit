@@ -447,6 +447,8 @@ The failure codes follow the gate: `WAITING_EXTERNAL` for an external blocking l
 
 On top of the structural gate, `[policy]` rules with `lint = true` (`src/policy.rs`) add declarative field/property requirements to `is_ready` itself: a Task that fails the Board's readiness lint leaves the `ready` queue, and `claim` reports `POLICY_VIOLATION` instead of claiming it. Transition guards beyond the lint — required fields, evidence properties, WIP limits, attempt limits, reviewer/assignee distinctness, and post-functions — are enforced in `src/ops.rs`, the shared operation layer every surface (CLI, `orbit batch`, MCP) funnels through, so a violating transition fails atomically with `POLICY_VIOLATION` and `details.violations` naming each failed check.
 
+The same `[policy]` section can also declare `[policy.close]`, the Board's policy-driven closing of Close Candidates: after any operation newly lands an Issue in a closed Status, `ops::sweep_close_candidates` walks its ancestors and applies each eligible Parent's per-type mode (`off`/`suggest`/`auto`). `auto` runs the Workflow's closing transition through the same `ops` checks, `suggest` only records a Comment, and the mutation layer (`src/mutation.rs`, `orbit batch`) persists the results inside the triggering operation's commit.
+
 ### Stored versus derived
 
 | Concept | Stored? | Source |

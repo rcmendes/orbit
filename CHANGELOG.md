@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `[policy.close]` adds policy-driven closing of Close Candidates: when an operation newly lands an Issue in a closed Status (`done`, `cancel`, a named `transition`, `review` approve, or the same inside `orbit batch`), Orbit walks its ancestors and applies each eligible Parent Issue's mode — `auto` closes it through the Workflow's closing transition with an audit Comment, `suggest` records a Close Candidate Comment without closing, `off` (the default when the table is absent) changes nothing. Per-type overrides sit beside a `default` mode; the walk cascades upward, `[policy]` rules still enforce on auto-closed Parents, and a skipped Parent reports a warning instead of failing the triggering operation.
+
 ## 0.13.1 - 2026-12-02
 
 - `orbit setup mattpocock` also exposes each overlay to Claude Code, which does not read `.agents/skills/`: `.claude/skills/<name>` is a relative symlink to `../../.agents/skills/<name>` (a managed copy where symlinks fail). Re-runs report `unchanged`, `--remove` deletes the links, and a hand-made `.claude/skills/<name>` is reported `skipped` and never overwritten. Setup no longer prints the "commit the generated files" hint when the root is not inside a git work tree (for example a Board anchor).

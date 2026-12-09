@@ -1,7 +1,8 @@
 ---
 title: Close-candidate suggestions and audit comments
-status: ready
+status: done
 key: ORBIT-205
+resolution: completed
 type: sub-task
 priority: medium
 links:
@@ -11,6 +12,7 @@ parent: orbit-z8g1gf
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-12-09T20:18:03.876390Z
-updated_at: 2026-12-09T20:18:06.574591Z
+updated_at: 2026-12-09T20:33:46.600070Z
+resolved_at: 2026-12-09T20:33:46.600070Z
 ---
 

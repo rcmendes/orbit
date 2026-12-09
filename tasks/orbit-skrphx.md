@@ -19,7 +19,7 @@ lease:
   lease_until: 2026-12-09T21:20:12.251106Z
 reporter: rodrigomendes
 created_at: 2026-12-09T20:47:01.914951Z
-updated_at: 2026-12-09T21:00:19.895275Z
+updated_at: 2026-12-09T21:03:25.028016Z
 ---
 
 Rework the Board view lanes so each lane matches what the people looking at it need to know, and let viewers collapse any lane. The design was settled in a grilling session. `GLOSSARY.md` has the terms **Backlog** and **Pending**.

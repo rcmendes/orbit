@@ -4,6 +4,11 @@ status: in_progress
 key: ORBIT-207
 type: story
 priority: high
+checkpoint:
+  by: devin
+  at: 2026-12-09T21:00:19.895275Z
+  progress: 'Implemented and committed on ticket/orbit-skrphx (d3f2c7b): planner lanes backlog/pending/ready/active/done, pending_reasons in snapshot, collapsible lanes persisted in localStorage, Queue regrouped, docs + glossary + changelog. fmt/clippy/cargo test green; collapse+reload verified in browser.'
+  next: Push branch and open PR when the user asks; then orbit done.
 component: board
 repository: orbit
 assignee:
@@ -14,7 +19,7 @@ lease:
   lease_until: 2026-12-09T21:20:12.251106Z
 reporter: rodrigomendes
 created_at: 2026-12-09T20:47:01.914951Z
-updated_at: 2026-12-09T20:50:12.251106Z
+updated_at: 2026-12-09T21:00:19.895275Z
 ---
 
 Rework the Board view lanes so each lane matches what the people looking at it need to know, and let viewers collapse any lane. The design was settled in a grilling session. `GLOSSARY.md` has the terms **Backlog** and **Pending**.

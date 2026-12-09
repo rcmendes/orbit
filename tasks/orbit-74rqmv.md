@@ -1,22 +1,18 @@
 ---
 title: 'fix(init): interactive ''visible folder'' option fails with INVALID_ARGUMENT'
-status: in_progress
+status: done
 key: ORBIT-201
+resolution: completed
 type: bug
 priority: high
 labels:
 - bug
 - ready-for-agent
 repository: orbit
-assignee:
-  name: devin
-  kind: agent
-lease:
-  claimed_at: 2026-12-09T18:59:31.012303Z
-  lease_until: 2026-12-09T20:06:42.970728Z
 reporter: rodrigomendes
 created_at: 2026-12-09T18:56:48.326559Z
-updated_at: 2026-12-09T19:36:42.970728Z
+updated_at: 2026-12-09T20:11:57.119145Z
+resolved_at: 2026-12-09T20:11:57.119145Z
 ---
 
 ## Summary

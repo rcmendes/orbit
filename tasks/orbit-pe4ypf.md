@@ -4,11 +4,13 @@ status: ready
 key: ORBIT-210
 type: task
 priority: low
+labels:
+- ready-for-human
 component: board
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-12-09T21:06:50.023314Z
-updated_at: 2026-12-09T21:06:50.023314Z
+updated_at: 2026-12-09T21:06:53.667268Z
 ---
 
 Open design question left over from the ORBIT-207 lane design. Today `defer` (`ready → todo`, the Backlog) takes no reason. Nothing records why an Issue was parked or what would make it ready again. `ask` and `escalate` already carry context.

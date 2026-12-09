@@ -1,7 +1,8 @@
 ---
 title: Decide whether defer should require a reason
-status: ready
+status: done
 key: ORBIT-210
+resolution: completed
 type: task
 priority: low
 labels:
@@ -10,7 +11,8 @@ component: board
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-12-09T21:06:50.023314Z
-updated_at: 2026-12-09T21:06:53.667268Z
+updated_at: 2026-12-09T22:13:36.129533Z
+resolved_at: 2026-12-09T22:13:36.129533Z
 ---
 
 Open design question left over from the ORBIT-207 lane design. Today `defer` (`ready → todo`, the Backlog) takes no reason. Nothing records why an Issue was parked or what would make it ready again. `ask` and `escalate` already carry context.

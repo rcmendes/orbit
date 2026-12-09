@@ -473,10 +473,8 @@ pub fn plan_column(issue: &Value, col: &str, wf: &Value, viewer: &str, now: Date
         );
     }
     let cols = columns(wf);
-    let statuses = cols
-        .iter()
-        .find(|c| c.id == col)
-        .map_or(&[][..], |c| &c.statuses[..]);
+    let lane = cols.iter().find(|c| c.id == col);
+    let statuses = lane.map_or(&[][..], |c| &c.statuses[..]);
     let mut run = Vec::new();
     let mut refusals = Vec::new();
     // Cancel is menu-only: dropping on Done never cancels.
@@ -489,12 +487,18 @@ pub fn plan_column(issue: &Value, col: &str, wf: &Value, viewer: &str, now: Date
     if !run.is_empty() {
         return Plan::Run(run);
     }
-    let reason = refusals
-        .iter()
-        .find(|r| !r.starts_with("No transition"))
-        .or(refusals.first())
-        .map_or("Nothing can move here.", String::as_str);
-    refuse(reason)
+    // The person dropped on a lane, so name the lane, not a Status behind it.
+    if let Some(r) = refusals.iter().find(|r| !r.starts_with("No transition")) {
+        return refuse(r.as_str());
+    }
+    match lane {
+        Some(lane) if !refusals.is_empty() => refuse(format!(
+            "No transition goes from {} to {}.",
+            label(s(issue, "status")),
+            lane.name
+        )),
+        _ => refuse("Nothing can move here."),
+    }
 }
 
 pub fn stale_actions(issue: &Value, wf: &Value, viewer: &str, now: DateTime<Utc>) -> Vec<Action> {
@@ -1075,6 +1079,33 @@ mod tests {
         let r = reason(plan_column(
             &issue("in_progress", json!({})),
             "backlog",
+            &std_wf(),
+            "me",
+            now(),
+        ));
+        assert_eq!(r, "No transition goes from In progress to Backlog.");
+    }
+
+    #[test]
+    fn plan_column_meaningful_refusal_beats_the_lane_named_one() {
+        let ask = json!({"orbit": {"ask": {
+            "question": "Which DB?", "by": "bot", "at": "x", "return_to": "in_progress",
+        }}});
+        let r = reason(plan_column(
+            &issue("in_progress", json!({"properties": ask})),
+            "backlog",
+            &std_wf(),
+            "me",
+            now(),
+        ));
+        assert_eq!(r, "Answer the open Ask first. Use orbit answer.");
+    }
+
+    #[test]
+    fn plan_move_still_names_the_status() {
+        let r = reason(plan_move(
+            &issue("in_progress", json!({})),
+            "todo",
             &std_wf(),
             "me",
             now(),

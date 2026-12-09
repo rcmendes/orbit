@@ -4,16 +4,21 @@ status: in_progress
 key: ORBIT-208
 type: story
 priority: high
+checkpoint:
+  by: devin
+  at: 2026-12-09T21:17:51.970831Z
+  progress: Implemented and committed aa78144 on ticket/orbit-8z4zr4; fmt, clippy, full cargo test green
+  next: Push and open PR when the user asks; then orbit done
 repository: orbit
 assignee:
   name: devin
   kind: agent
 lease:
   claimed_at: 2026-12-09T21:06:05.305397Z
-  lease_until: 2026-12-09T21:36:05.305397Z
+  lease_until: 2026-12-09T21:47:07.438670Z
 reporter: rodrigomendes
 created_at: 2026-12-09T21:06:02.531253Z
-updated_at: 2026-12-09T21:06:05.305397Z
+updated_at: 2026-12-09T21:17:51.970831Z
 ---
 
 ## Problem

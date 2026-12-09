@@ -1,7 +1,8 @@
 ---
 title: 'setup mattpocock: make the orbit-to-tickets layout the default for creating tickets, incl. from prompts'
-status: in_progress
+status: done
 key: ORBIT-208
+resolution: completed
 type: story
 priority: high
 checkpoint:
@@ -10,15 +11,10 @@ checkpoint:
   progress: Pushed ticket/orbit-8z4zr4 and opened PR https://github.com/rcmendes/orbit/pull/59
   next: Wait for review/merge, then orbit done and remove .worktrees/orbit-8z4zr4
 repository: orbit
-assignee:
-  name: devin
-  kind: agent
-lease:
-  claimed_at: 2026-12-09T21:06:05.305397Z
-  lease_until: 2026-12-09T21:47:07.438670Z
 reporter: rodrigomendes
 created_at: 2026-12-09T21:06:02.531253Z
-updated_at: 2026-12-09T22:02:53.433089Z
+updated_at: 2026-12-09T22:08:51.986234Z
+resolved_at: 2026-12-09T22:08:51.986234Z
 ---
 
 ## Problem

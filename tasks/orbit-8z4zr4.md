@@ -1,13 +1,19 @@
 ---
 title: 'setup mattpocock: make the orbit-to-tickets layout the default for creating tickets, incl. from prompts'
-status: ready
+status: in_progress
 key: ORBIT-208
 type: story
 priority: high
 repository: orbit
+assignee:
+  name: devin
+  kind: agent
+lease:
+  claimed_at: 2026-12-09T21:06:05.305397Z
+  lease_until: 2026-12-09T21:36:05.305397Z
 reporter: rodrigomendes
 created_at: 2026-12-09T21:06:02.531253Z
-updated_at: 2026-12-09T21:06:02.531253Z
+updated_at: 2026-12-09T21:06:05.305397Z
 ---
 
 ## Problem

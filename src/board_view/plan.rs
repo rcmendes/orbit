@@ -492,10 +492,10 @@ pub fn plan_column(issue: &Value, col: &str, wf: &Value, viewer: &str, now: Date
         return refuse(r.as_str());
     }
     match lane {
-        Some(c) if !refusals.is_empty() => refuse(format!(
+        Some(lane) if !refusals.is_empty() => refuse(format!(
             "No transition goes from {} to {}.",
             label(s(issue, "status")),
-            c.name
+            lane.name
         )),
         _ => refuse("Nothing can move here."),
     }
@@ -1084,6 +1084,21 @@ mod tests {
             now(),
         ));
         assert_eq!(r, "No transition goes from In progress to Backlog.");
+    }
+
+    #[test]
+    fn plan_column_meaningful_refusal_beats_the_lane_named_one() {
+        let ask = json!({"orbit": {"ask": {
+            "question": "Which DB?", "by": "bot", "at": "x", "return_to": "in_progress",
+        }}});
+        let r = reason(plan_column(
+            &issue("in_progress", json!({"properties": ask})),
+            "backlog",
+            &std_wf(),
+            "me",
+            now(),
+        ));
+        assert_eq!(r, "Answer the open Ask first. Use orbit answer.");
     }
 
     #[test]

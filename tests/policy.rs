@@ -409,3 +409,214 @@ fn reserved_property_owners_cannot_be_set_by_hand() {
         assert_eq!(error["error"]["code"], "INVALID_ARGUMENT", "{error}");
     }
 }
+
+// --- [policy.close]: policy-driven closing of Close Candidates -----------
+
+fn add_child(repo: &TestRepo, parent: &str, title: &str, extra: &[&str]) -> String {
+    let mut args = vec!["add", title, "--parent", parent, "--json"];
+    args.extend_from_slice(extra);
+    let value = repo.ok_json(&args);
+    value["data"]["id"].as_str().unwrap().to_string()
+}
+
+fn comment_bodies(repo: &TestRepo, id: &str) -> Vec<String> {
+    let listed = repo.ok_json(&["comment", "list", id, "--json"]);
+    listed["data"]["comments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|comment| comment["body"].as_str().unwrap().to_string())
+        .collect()
+}
+
+fn meta_warnings(value: &serde_json::Value) -> Vec<String> {
+    value["meta"]["warnings"]
+        .as_array()
+        .map(|warnings| {
+            warnings
+                .iter()
+                .map(|warning| warning.as_str().unwrap().to_string())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+#[test]
+fn close_policy_auto_closes_parent_and_cascades_to_grandparent() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(&repo, "[policy.close]\ndefault = \"auto\"\n");
+
+    let epic = repo.add("Epic", &["--type", "epic"]);
+    let story = add_child(&repo, &epic, "Story", &["--type", "story"]);
+    let leaf = add_child(&repo, &story, "Leaf", &[]);
+
+    let done = repo.ok_json(&["done", &leaf, "--by", "test", "--json"]);
+    assert_eq!(status_of(&repo, &story), "done");
+    assert_eq!(status_of(&repo, &epic), "done");
+    assert!(
+        meta_warnings(&done)
+            .iter()
+            .any(|line| line.contains("closed")),
+        "{done}"
+    );
+
+    let story_comments = comment_bodies(&repo, &story);
+    assert!(
+        story_comments
+            .iter()
+            .any(|body| body.contains("[policy.close]")),
+        "{story_comments:?}"
+    );
+    let epic_comments = comment_bodies(&repo, &epic);
+    assert!(
+        epic_comments
+            .iter()
+            .any(|body| body.contains("[policy.close]")),
+        "{epic_comments:?}"
+    );
+}
+
+#[test]
+fn close_policy_suggest_comments_without_closing() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(&repo, "[policy.close]\ntask = \"suggest\"\n");
+
+    let parent = repo.add("Feature", &[]);
+    let child = add_child(&repo, &parent, "Part", &[]);
+
+    let done = repo.ok_json(&["done", &child, "--by", "test", "--json"]);
+    assert_ne!(status_of(&repo, &parent), "done");
+    assert!(
+        meta_warnings(&done)
+            .iter()
+            .any(|line| line.contains("close candidate")),
+        "{done}"
+    );
+    let comments = comment_bodies(&repo, &parent);
+    assert!(
+        comments.iter().any(|body| body.contains("Close Candidate")),
+        "{comments:?}"
+    );
+
+    // The candidate stays closable by hand afterwards.
+    repo.ok_json(&["done", &parent, "--by", "test", "--json"]);
+    assert_eq!(status_of(&repo, &parent), "done");
+}
+
+#[test]
+fn close_policy_off_and_absent_table_leave_parents_open() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(&repo, "[policy.close]\ndefault = \"off\"\n");
+
+    let parent = repo.add("Feature", &[]);
+    let child = add_child(&repo, &parent, "Part", &[]);
+    repo.ok_json(&["done", &child, "--by", "test", "--json"]);
+    assert_ne!(status_of(&repo, &parent), "done");
+    assert!(comment_bodies(&repo, &parent).is_empty());
+}
+
+#[test]
+fn close_policy_scopes_by_type() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(
+        &repo,
+        "[policy.close]\nepic = \"auto\"\ndefault = \"off\"\n",
+    );
+
+    let epic = repo.add("Epic", &["--type", "epic"]);
+    let story = add_child(&repo, &epic, "Story", &["--type", "story"]);
+    let leaf = add_child(&repo, &story, "Leaf", &[]);
+
+    // `story` is off: the epic stays blocked behind its open child.
+    repo.ok_json(&["done", &leaf, "--by", "test", "--json"]);
+    assert_ne!(status_of(&repo, &story), "done");
+    assert_ne!(status_of(&repo, &epic), "done");
+
+    // Closing the story by hand makes the epic eligible; `epic = "auto"`
+    // closes it in the same operation.
+    let done = repo.ok_json(&["done", &story, "--by", "test", "--json"]);
+    assert_eq!(status_of(&repo, &epic), "done");
+    assert!(
+        meta_warnings(&done)
+            .iter()
+            .any(|line| line.contains("closed")),
+        "{done}"
+    );
+}
+
+#[test]
+fn close_policy_uses_cancel_for_a_cancelled_family() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(&repo, "[policy.close]\ndefault = \"auto\"\n");
+
+    let parent = repo.add("Feature", &[]);
+    let child = add_child(&repo, &parent, "Part", &[]);
+    repo.ok_json(&["cancel", &child, "--by", "test", "--json"]);
+    assert_eq!(status_of(&repo, &parent), "cancelled");
+}
+
+#[test]
+fn close_policy_skips_parent_when_transition_policy_violates() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(
+        &repo,
+        r#"
+[policy.close]
+default = "auto"
+
+[[policy.rules]]
+name = "epic-needs-verification"
+transition = "done"
+types = ["epic"]
+require_fields = ["verification"]
+"#,
+    );
+
+    let epic = repo.add("Epic", &["--type", "epic"]);
+    let story = add_child(&repo, &epic, "Story", &["--type", "story"]);
+    let leaf = add_child(&repo, &story, "Leaf", &[]);
+
+    let done = repo.ok_json(&["done", &leaf, "--by", "test", "--json"]);
+    // The story closes; the epic's own `done` guard stops the sweep there.
+    assert_eq!(status_of(&repo, &story), "done");
+    assert_ne!(status_of(&repo, &epic), "done");
+    assert!(
+        meta_warnings(&done)
+            .iter()
+            .any(|line| line.contains("stays open")),
+        "{done}"
+    );
+}
+
+#[test]
+fn batch_done_runs_the_close_sweep() {
+    let repo = TestRepo::new();
+    repo.init();
+    write_policy(&repo, "[policy.close]\ndefault = \"auto\"\n");
+
+    let parent = repo.add("Feature", &[]);
+    let child = add_child(&repo, &parent, "Part", &[]);
+
+    let input = serde_json::json!({"operations": [
+        {"op": "done", "id": child, "by": "test"}
+    ]});
+    let args = vec!["batch", "--file", "-", "--json"];
+    let (status, value) = repo.json_with_stdin(&args, &input.to_string());
+    assert_eq!(status, 0, "{value}");
+    assert_eq!(value["ok"], true, "{value}");
+    assert_eq!(status_of(&repo, &parent), "done");
+    assert!(
+        value["data"]["close_sweep"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|event| event["action"] == "closed"),
+        "{value}"
+    );
+}

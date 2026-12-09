@@ -251,6 +251,10 @@ struct Applier<'a> {
     created: Vec<String>,
     keys: BTreeMap<String, String>,
     comments: Vec<(String, String, String)>,
+    /// Policy-driven closing outcomes: human lines for `warnings` and
+    /// structured events for the JSON payload.
+    sweep_notes: Vec<String>,
+    sweep_events: Vec<Value>,
     default_by: Option<String>,
     /// `updated_at` of every Task as the Batch found it; `if_version`
     /// compares against this snapshot, not the in-memory state earlier
@@ -306,6 +310,64 @@ impl Applier<'_> {
         comment::validate_body(&body)?;
         self.comments.push((id.to_string(), author, body));
         Ok(())
+    }
+
+    /// Policy-driven closing after `seed` reached a closed Status:
+    /// auto-closes eligible Parents per `[policy.close]`, queues the audit
+    /// and Close Candidate Comments, and records notes/events for output.
+    /// Changed Parent Tasks are written by the Batch's normal write pass.
+    fn sweep(
+        &mut self,
+        seed: &str,
+        kind: crate::mutation::TerminalKind,
+        actor: Option<&str>,
+        now: chrono::DateTime<Utc>,
+    ) -> Result<()> {
+        let sweep = crate::ops::sweep_close_candidates(&mut self.graph, seed, kind, actor, now)?;
+        let author = actor.unwrap_or("orbit").to_string();
+        for (parent, trigger) in &sweep.closed {
+            let task_type = self.graph.get(parent)?.front.task_type.clone();
+            let display = self.graph.display_id(parent);
+            let body = format!(
+                "Closed by the Board's `[policy.close]` policy (`{task_type}` = `auto`) after {} reached a closed status.",
+                self.graph.display_id(trigger)
+            );
+            self.queue_comment(parent, author.clone(), body)?;
+            self.sweep_notes.push(format!(
+                "closed {display} (close policy `{task_type}` = `auto`)"
+            ));
+            self.sweep_events.push(json!({
+                "seed": self.graph.display_id(seed),
+                "parent": display,
+                "trigger": self.graph.display_id(trigger),
+                "action": "closed",
+            }));
+        }
+        for (parent, trigger) in &sweep.suggested {
+            let display = self.graph.display_id(parent);
+            let body = format!(
+                "All sub-issues are resolved after {}; this Issue is a Close Candidate. Close it with `orbit done {display}` or set `[policy.close]` for its type.",
+                self.graph.display_id(trigger)
+            );
+            self.queue_comment(parent, author.clone(), body)?;
+            self.sweep_notes.push(format!(
+                "{display} is a close candidate; all sub-issues resolved — run `orbit done {display}`"
+            ));
+            self.sweep_events.push(json!({
+                "seed": self.graph.display_id(seed),
+                "parent": display,
+                "trigger": self.graph.display_id(trigger),
+                "action": "suggested",
+            }));
+        }
+        self.sweep_notes.extend(sweep.warnings.iter().cloned());
+        Ok(())
+    }
+
+    /// The [`TerminalKind`] for a Task that just reached a closed Status,
+    /// when it did — decides which closing transition the sweep applies.
+    fn terminal_kind(&self, id: &str) -> Option<crate::mutation::TerminalKind> {
+        crate::mutation::terminal_kind_of(&self.graph, id)
     }
 
     /// Applies one operation; returns (task id, changed, matched).
@@ -588,15 +650,18 @@ impl Applier<'_> {
                 let id = self.resolve(&id)?;
                 self.check_version(&id, if_version.as_deref())?;
                 let caller = self.optional(by);
-                let outcome = crate::ops::transition(
+                let changed = crate::ops::transition(
                     &mut self.graph,
                     &id,
                     &name,
                     caller.as_deref(),
                     force,
                     now,
-                )?;
-                Ok((id, outcome == crate::transition::Outcome::Changed, false))
+                )? == crate::transition::Outcome::Changed;
+                if changed && let Some(kind) = self.terminal_kind(&id) {
+                    self.sweep(&id, kind, caller.as_deref(), now)?;
+                }
+                Ok((id, changed, false))
             }
             Operation::Submit {
                 id,
@@ -662,6 +727,11 @@ impl Applier<'_> {
                     force,
                     now,
                 )?;
+                if outcome.changed
+                    && let Some(sweep_kind) = self.terminal_kind(&id)
+                {
+                    self.sweep(&id, sweep_kind, Some(by.as_str()), now)?;
+                }
                 Ok((id, outcome.changed, false))
             }
             Operation::Ask {
@@ -731,6 +801,10 @@ impl Applier<'_> {
             let author = self.agent(by)?;
             self.queue_comment(&id, author, body)?;
         }
+        let was_terminal = self
+            .graph
+            .get(&id)
+            .is_ok_and(|task| self.graph.workflow.is_terminal(&task.front.status));
         let outcome = crate::ops::finish(
             &mut self.graph,
             &id,
@@ -739,6 +813,9 @@ impl Applier<'_> {
             kind,
             Utc::now(),
         )?;
+        if !was_terminal {
+            self.sweep(&id, kind, caller.as_deref(), Utc::now())?;
+        }
         Ok((id, outcome.changed, false))
     }
 }
@@ -820,6 +897,8 @@ pub(super) fn cmd_batch(board: &Board, args: BatchArgs) -> Result<crate::output:
         keys: BTreeMap::new(),
         comments: Vec::new(),
         created: Vec::new(),
+        sweep_notes: Vec::new(),
+        sweep_events: Vec::new(),
         default_by: args.by,
         versions,
     };
@@ -874,16 +953,18 @@ pub(super) fn cmd_batch(board: &Board, args: BatchArgs) -> Result<crate::output:
         if args.dry_run { "dry run: " } else { "" },
         results.len()
     );
-    let mut output = crate::output::CommandOutput::new(
-        json!({
-            "keys": run.keys,
-            "results": results,
-            "committed": committed,
-            "dry_run": args.dry_run,
-        }),
-        human,
-    );
+    let mut data = json!({
+        "keys": run.keys,
+        "results": results,
+        "committed": committed,
+        "dry_run": args.dry_run,
+    });
+    if !run.sweep_events.is_empty() {
+        data["close_sweep"] = json!(run.sweep_events);
+    }
+    let mut output = crate::output::CommandOutput::new(data, human);
     output.warnings.extend(warnings);
+    output.warnings.extend(run.sweep_notes);
     Ok(output)
 }
 

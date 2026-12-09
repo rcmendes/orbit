@@ -36,15 +36,9 @@ pub(super) fn cmd_init(args: InitArgs, dir: Option<&Path>) -> Result<crate::outp
     // The implicit target is the repository's `.orbit` anchor; `--visible`
     // means "the enclosing root", so resolve it one level up. An explicit
     // `.orbit` target stays an error inside `init_layout`.
-    let requested_root = if matches!(visible_choice, VisibleChoice::Named(_))
-        && args.target.is_none()
-        && dir.is_none()
-        && requested_root.file_name().and_then(|name| name.to_str()) == Some(".orbit")
-    {
-        requested_root
-            .parent()
-            .map(Path::to_path_buf)
-            .unwrap_or(requested_root)
+    let explicit_target = args.target.is_some() || dir.is_some();
+    let requested_root = if matches!(visible_choice, VisibleChoice::Named(_)) {
+        visible_board_anchor(&requested_root, explicit_target).to_path_buf()
     } else {
         requested_root
     };
@@ -98,7 +92,11 @@ pub(super) fn cmd_init(args: InitArgs, dir: Option<&Path>) -> Result<crate::outp
         {
             let name = prompt_board_name(&mut input, &mut prompt)?;
             let choice = VisibleChoice::Named(Some(name));
-            let (orbit, root, visible) = init_layout(&requested_root, workspace_root, &choice)?;
+            // The interactive visible layout follows the same anchoring
+            // rule as `--visible`: an implicit `.orbit` target means the
+            // enclosing root.
+            let anchor = visible_board_anchor(&requested_root, explicit_target);
+            let (orbit, root, visible) = init_layout(anchor, workspace_root, &choice)?;
             orbit_dir = orbit;
             board_root = root;
             visible_board = visible;
@@ -653,6 +651,21 @@ fn board_folder_name(name: &str) -> Result<String> {
     Ok(name.to_string())
 }
 
+/// The implicit init target is the repository's `.orbit` anchor; a visible
+/// Board layout means "the enclosing root", so the anchor resolves one
+/// level up. An explicit target keeps the `.orbit` anchor, where
+/// `init_layout` reports the `INVALID_ARGUMENT` error.
+fn visible_board_anchor(requested: &Path, explicit_target: bool) -> &Path {
+    if !explicit_target
+        && requested.file_name().and_then(|name| name.to_str()) == Some(".orbit")
+        && let Some(parent) = requested.parent()
+    {
+        parent
+    } else {
+        requested
+    }
+}
+
 /// Maps the requested init target to the ADR 0019 layout: the Orbit folder
 /// and the Board folder it anchors. Returns `(orbit_dir, board_dir, visible)`
 /// where `visible` means the Board folder is named explicitly and `.orbit`
@@ -1155,4 +1168,45 @@ fn prompt_board_host(input: &mut impl BufRead, prompt: &mut impl Write) -> Resul
         return Ok(None);
     }
     Ok(Some(answer.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An implicit `.orbit` target anchors a visible layout at the
+    /// enclosing root — the same resolution the `--visible` flag applies.
+    #[test]
+    fn implicit_orbit_target_anchors_visible_layout_at_the_enclosing_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let repo = dir.path().join("repo");
+        std::fs::create_dir_all(&repo).unwrap();
+        crate::git::init_repo(&repo).unwrap();
+        let repo = dunce::canonicalize(&repo).unwrap();
+        let implicit = repo.join(".orbit");
+
+        let anchor = visible_board_anchor(&implicit, false);
+        let (orbit, root, visible) =
+            init_layout(anchor, false, &VisibleChoice::Named(Some("issues".into()))).unwrap();
+
+        assert_eq!(orbit, repo.join(".orbit"));
+        assert_eq!(root, repo.join("issues"));
+        assert!(visible);
+    }
+
+    /// An explicit `.orbit` target still cannot anchor a visible Board.
+    #[test]
+    fn explicit_orbit_target_rejects_a_visible_layout() {
+        let dir = tempfile::tempdir().unwrap();
+        let repo = dir.path().join("repo");
+        std::fs::create_dir_all(&repo).unwrap();
+        crate::git::init_repo(&repo).unwrap();
+        let explicit = repo.join(".orbit");
+
+        let anchor = visible_board_anchor(&explicit, true);
+        let error =
+            init_layout(anchor, false, &VisibleChoice::Named(Some("issues".into()))).unwrap_err();
+
+        assert_eq!(error.code, crate::error::code::INVALID_ARGUMENT);
+    }
 }

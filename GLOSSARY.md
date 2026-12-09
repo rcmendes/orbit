@@ -49,7 +49,10 @@ _Avoid_: Max depth, nesting limit
 
 **Close Candidate**:
 A non-terminal Parent Issue with at least one sub-issue and no open sub-issues.
-`orbit prime` reports Close Candidates; Orbit never closes one automatically.
+`orbit prime` reports Close Candidates. A Board's `[policy.close]` table may close
+one automatically when its last descendant resolves (`auto`), report it with a
+Comment (`suggest`), or leave it for an explicit `orbit done` (`off`, the default
+when no close policy is configured).
 _Avoid_: Completed parent, auto-close
 
 **Type**:

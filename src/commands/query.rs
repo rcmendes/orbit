@@ -851,7 +851,7 @@ Use the CLI; never edit task files directly.\n\
 {COMPLETION_LINE}\n\
 - `orbit add \"title\" -p high --depends-on <id>` creates work.\n\
 - `orbit depend <id> <dep-id>` links work; cycles and unfinished dependencies are rejected.\n\
-- A Parent Task whose SubTasks are all resolved appears under close candidates; close it explicitly when the family is done.\n\
+- A Parent Task whose SubTasks are all resolved appears under close candidates; close it explicitly when the family is done, unless the Board's `[policy.close]` already closed or reported it.\n\
 - `orbit show <id>` reads the full body."
     );
 

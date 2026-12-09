@@ -45,12 +45,58 @@ use crate::workflow::{StatusCategory, TransitionDef, Workflow};
 pub struct PolicyConfig {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rules: Vec<PolicyRule>,
+    /// Policy-driven closing of Parent Issues ([`ClosePolicy`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub close: Option<ClosePolicy>,
 }
 
 impl PolicyConfig {
     /// True when no `[policy]` section was configured.
     pub fn is_empty(&self) -> bool {
-        self.rules.is_empty()
+        self.rules.is_empty() && self.close.is_none()
+    }
+}
+
+/// How the Board's close policy treats a Parent Issue whose descendants
+/// all reached a closed Status Category.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CloseMode {
+    /// Leave the Parent Issue open; `orbit prime` still lists it as a
+    /// Close Candidate. This is the behavior when `[policy.close]` is
+    /// absent.
+    Off,
+    /// Report the Close Candidate — a stdout hint plus a Comment on the
+    /// Parent Issue — without closing it.
+    Suggest,
+    /// Close the Parent Issue through the Workflow's closing transition in
+    /// the same operation that resolved its last descendant, and record an
+    /// audit Comment naming the policy and the triggering Issue.
+    Auto,
+}
+
+fn default_close_mode() -> CloseMode {
+    CloseMode::Suggest
+}
+
+/// The `[policy.close]` table: a `default` mode plus per-type overrides.
+/// Type names are Issue types from `board.types`; `default` is reserved.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ClosePolicy {
+    /// Mode for Issue types not listed in `types`; `suggest` when unset.
+    #[serde(default = "default_close_mode")]
+    pub default: CloseMode,
+    /// Per-type overrides keyed by Issue type name.
+    #[serde(flatten)]
+    pub types: BTreeMap<String, CloseMode>,
+}
+
+impl ClosePolicy {
+    /// The mode for `task_type`, normalized the way `board.types` names
+    /// are. Unknown types fall back to `default`.
+    pub fn mode_for(&self, task_type: &str) -> CloseMode {
+        let normalized = hierarchy::normalize_type_name(task_type);
+        self.types.get(&normalized).copied().unwrap_or(self.default)
     }
 }
 
@@ -195,6 +241,9 @@ pub struct Policy {
     pub rules: Vec<PolicyRule>,
     /// Names of the `[[profiles]]` records applied to the Board.
     applied_profiles: Vec<String>,
+    /// Resolved `[policy.close]` table; `None` when the Board configured
+    /// none, which means every type behaves as `off`.
+    close: Option<ClosePolicy>,
 }
 
 /// One failed check, phrased for the `POLICY_VIOLATION` details payload.
@@ -224,7 +273,25 @@ impl Policy {
         let mut policy_set = Self {
             rules: Vec::new(),
             applied_profiles,
+            close: None,
         };
+        if let Some(close) = &policy.close {
+            let mut types = BTreeMap::new();
+            for (task_type, mode) in &close.types {
+                let normalized = hierarchy::normalize_type_name(task_type);
+                if !hierarchy.is_known_type(&normalized) {
+                    return Err(OrbitError::config(format!(
+                        "[policy.close] scopes to unknown type `{task_type}`; the Board types are: {}",
+                        hierarchy.type_names().join(", ")
+                    )));
+                }
+                types.insert(normalized, *mode);
+            }
+            policy_set.close = Some(ClosePolicy {
+                default: close.default,
+                types,
+            });
+        }
         let mut names = std::collections::BTreeSet::new();
         for rule in &policy.rules {
             rule.validate_shape()?;
@@ -299,6 +366,16 @@ impl Policy {
         }
         policy_set.rules = policy.rules.clone();
         Ok(policy_set)
+    }
+
+    /// The close mode for an Issue of `task_type`: the `[policy.close]`
+    /// per-type override, else its `default`, else `off` when the Board
+    /// configured no close policy.
+    pub fn close_mode(&self, task_type: &str) -> CloseMode {
+        self.close
+            .as_ref()
+            .map(|close| close.mode_for(task_type))
+            .unwrap_or(CloseMode::Off)
     }
 
     /// Rules whose conditions match `task` for the transition `name`
@@ -770,6 +847,37 @@ mod tests {
         let mut config: Config = toml::from_str(&text).unwrap();
         config.board = BoardConfig::default();
         config
+    }
+
+    #[test]
+    fn close_policy_parses_modes_and_validates_types() {
+        let config = config_with_policy(
+            r#"
+[policy.close]
+default = "off"
+epic = "auto"
+story = "suggest"
+"#,
+        );
+        let policy = Policy::from_config(&config).unwrap();
+        assert_eq!(policy.close_mode("epic"), CloseMode::Auto);
+        assert_eq!(policy.close_mode("story"), CloseMode::Suggest);
+        assert_eq!(policy.close_mode("task"), CloseMode::Off);
+
+        // No `[policy.close]` table: every type behaves as `off`.
+        let config = config_with_policy("");
+        let policy = Policy::from_config(&config).unwrap();
+        assert_eq!(policy.close_mode("epic"), CloseMode::Off);
+
+        // A present table defaults unlisted types to `suggest`.
+        let config = config_with_policy("[policy.close]\nepic = \"auto\"\n");
+        let policy = Policy::from_config(&config).unwrap();
+        assert_eq!(policy.close_mode("task"), CloseMode::Suggest);
+
+        // Unknown Issue types are rejected at Board load.
+        let config = config_with_policy("[policy.close]\nnonexistent = \"auto\"\n");
+        let error = Policy::from_config(&config).unwrap_err();
+        assert!(error.message.contains("unknown type"), "{error}");
     }
 
     #[test]

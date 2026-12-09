@@ -897,6 +897,140 @@ pub fn cancel(
     Ok(finish(graph, id, by, force, TerminalKind::Cancelled, now)?.changed)
 }
 
+/// What [`sweep_close_candidates`] did, for callers to persist and report.
+#[derive(Debug, Default)]
+pub struct CloseSweep {
+    /// Parent Issues closed by `[policy.close]` `auto`, nearest-first,
+    /// paired with the descendant whose resolution triggered each close.
+    pub closed: Vec<(String, String)>,
+    /// Close Candidates the policy reports but does not close
+    /// (`suggest`), paired with the Issue whose resolution triggered them.
+    pub suggested: Vec<(String, String)>,
+    /// Parents the policy left open and why (policy violation, open Ask,
+    /// blocking dependencies, failed transition).
+    pub warnings: Vec<String>,
+}
+
+/// Policy-driven closing: after `seed` reached a terminal Status, walks its
+/// ancestors nearest-first and applies each one's `[policy.close]` mode.
+/// `auto` closes the Parent Issue through the Workflow's closing transition
+/// matching `kind` — the resolution the triggering operation landed with —
+/// so a cancelled family cancels its Parents and a done family completes
+/// them. Closing a Parent can make its own Parent eligible, so the walk
+/// cascades upward in one pass. `suggest` only records the candidate; the
+/// caller emits the hint and Comment. `[policy]` rules on the closing
+/// transition enforce for each auto-closed Parent; a violation skips that
+/// Parent with a warning rather than failing the triggering operation.
+pub fn sweep_close_candidates(
+    graph: &mut Graph,
+    seed: &str,
+    kind: TerminalKind,
+    actor: Option<&str>,
+    now: DateTime<Utc>,
+) -> Result<CloseSweep> {
+    let mut sweep = CloseSweep::default();
+    // The descendant whose resolution made each ancestor eligible: the seed
+    // at first, then each Parent this sweep closes.
+    let mut trigger = seed.to_string();
+    for ancestor_id in graph.ancestors(seed) {
+        let task = match graph.tasks.get(&ancestor_id) {
+            Some(task) => task.clone(),
+            None => continue,
+        };
+        if !graph.eligible_for_close(&task) {
+            continue;
+        }
+        match graph.policy.close_mode(&task.front.task_type) {
+            crate::policy::CloseMode::Off => {}
+            crate::policy::CloseMode::Suggest => {
+                sweep.suggested.push((ancestor_id, trigger.clone()));
+            }
+            crate::policy::CloseMode::Auto => {
+                match close_parent(graph, &ancestor_id, kind, actor, now) {
+                    Ok(()) => {
+                        sweep.closed.push((ancestor_id.clone(), trigger.clone()));
+                        trigger = ancestor_id;
+                    }
+                    Err(reason) => sweep.warnings.push(format!(
+                        "{} stays open: {reason}",
+                        graph.display_id(&ancestor_id)
+                    )),
+                }
+            }
+        }
+    }
+    Ok(sweep)
+}
+
+/// Closes one eligible Parent Issue under `auto`: the Workflow's `done` or
+/// `cancel` transition for `kind`, with the same gates `finish` applies
+/// (no open Ask; `done` also needs clear blocking dependencies). Policy
+/// rules on the closing transition enforce; any failure restores the
+/// Parent and returns the reason as a warning string.
+fn close_parent(
+    graph: &mut Graph,
+    id: &str,
+    kind: TerminalKind,
+    actor: Option<&str>,
+    now: DateTime<Utc>,
+) -> std::result::Result<(), String> {
+    let before = graph
+        .tasks
+        .get(id)
+        .cloned()
+        .ok_or_else(|| "task is gone".to_string())?;
+    if crate::review::has_open_ask(&before) {
+        return Err("it has an unanswered ask".to_string());
+    }
+    let workflow = graph.workflow.clone();
+    let blocking = graph.blocking_ids(&before);
+    if matches!(kind, TerminalKind::Done) && !blocking.is_empty() {
+        return Err(format!(
+            "it has unfinished dependencies: {}",
+            blocking
+                .iter()
+                .map(|dep| graph.display_id(dep))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    let outcome = {
+        let task = graph
+            .tasks
+            .get_mut(id)
+            .ok_or_else(|| "task is gone".to_string())?;
+        match kind {
+            TerminalKind::Done => task.complete(actor, false, &blocking, &[], now, &workflow),
+            TerminalKind::Cancelled => task.cancel(actor, false, now, &workflow),
+        }
+    };
+    if let Err(error) = outcome {
+        graph.tasks.insert(id.to_string(), before.clone());
+        return Err(OrbitError::from(error).message);
+    }
+    let transition_name = match kind {
+        TerminalKind::Done => crate::workflow::TRANSITION_DONE,
+        TerminalKind::Cancelled => crate::workflow::TRANSITION_CANCEL,
+    };
+    let status = graph
+        .tasks
+        .get(id)
+        .map(|task| task.front.status.clone())
+        .unwrap_or_default();
+    if let Err(error) = crate::policy::enforce(
+        graph,
+        id,
+        transition_name,
+        Some(status.as_str()),
+        &before,
+        now,
+    ) {
+        graph.tasks.insert(id.to_string(), before);
+        return Err(error.message);
+    }
+    Ok(())
+}
+
 /// Runs one named workflow transition on a Task, e.g. `orbit transition
 /// orb-… promote`. Closing transitions record the transition's resolution.
 /// `[policy]` rules scoped to the transition name enforce here, so the CLI,

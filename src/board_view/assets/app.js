@@ -47,11 +47,22 @@ const CW_KEY = "orbit.closedWindow";
 const CAT_VAR = { todo: "--cat-todo", active: "--cat-active", done: "--cat-done", canceled: "--cat-canceled" };
 const PRIORITIES = ["highest", "high", "medium", "low", "lowest"];
 
+// ---------- collapsed lanes (Columns layout): {laneId: true|false} in localStorage ----------
+const COLLAPSE_KEY = "orbit.collapsed";
+function loadCollapsed() {
+  try { const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; }
+}
+const isCollapsed = (id) => S.collapsed[id] ?? (id === "done");
+function setCollapsed(id, v) {
+  S.collapsed[id] = v;
+  try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(S.collapsed)); } catch {}
+}
+
 // ---------- state ----------
 const S = {
   viewer: "", wf: null, issues: [], byId: new Map(), prios: PRIORITIES, etag: null, error: "",
   q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
-  selected: null, expanded: new Set(), bodies: new Map(), writing: false, writeId: null, polling: false,
+  selected: null, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
 };
 function layout() {
@@ -233,7 +244,7 @@ function ancestors(i) {
   return out;
 }
 // The server's plan::columns owns ids, order, names and home; only color is decided here.
-const COLUMN_COLORS = { blocked: "var(--blocked)", todo: "var(--cat-todo)", ready: "var(--cat-todo)", done: "var(--cat-done)" };
+const COLUMN_COLORS = { backlog: "var(--cat-todo)", pending: "var(--blocked)", ready: "var(--cat-todo)", done: "var(--cat-done)" };
 const columns = () => S.columns.map((c) => ({ ...c, color: COLUMN_COLORS[c.id] || "var(--cat-active)" }));
 
 // ---------- links: blocking edges (open or resolved), related Issues, external references ----------
@@ -442,15 +453,18 @@ function badges(i, compact, noClaim) {
     if (cs === "stale") out.push(h("span", { class: "chip stale" }, `Stale ${ago(now() - new Date(i.lease_until))}`));
     else if (cs === "live") out.push(h("span", { class: "chip live" }, compact ? "Claimed" : `Claimed until ${clock(i.lease_until)}`));
   }
+  // One chip per Pending reason the planner computed; the chip's title carries the reason text.
+  const reasons = i.pending_reasons || [];
   const bl = i.blocking || [];
-  if (bl.length) out.push(h("span", { class: "chip blocked", title: `Blocked by ${bl.join(", ")}` }, compact ? `Blocked by ${bl.length}` : `Blocked by ${bl.join(", ")}`));
+  for (const r of reasons) {
+    if (r.kind === "blocked") out.push(h("span", { class: "chip blocked", title: r.text }, compact && bl.length ? `Blocked by ${bl.length}` : r.text));
+    else if (r.kind === "waiting") out.push(h("span", { class: "chip hold", title: r.text }, compact ? "Waiting" : r.text));
+  }
   const waits = openDependents(i);
   if (waits.length) out.push(h("span", { class: "chip deps", title: `${waits.map((x) => x.key).join(", ")} wait on this` }, `Blocks ${waits.length}`));
-  const ext = (i.links || []).filter((l) => l.blocking && extRef(l)).map(extRef);
-  if (ext.length) out.push(h("span", { class: "chip hold", title: ext.join(", ") }, "Waiting"));
   if (readyForHuman(i)) out.push(h("span", { class: "chip forhuman" }, "For a human"));
-  // Stale cards keep their amber bar but also count toward Needs a human, so they carry the violet chip too.
-  if (needsHuman(i) && (compact || claimState(i) === "stale")) out.push(h("span", { class: "chip human", title: needsHuman(i) }, "Needs a human"));
+  // Stale and Pending cards always show the step a person has to take; elsewhere the humanbar says it.
+  if (needsHuman(i) && (compact || claimState(i) === "stale" || i.column === "pending")) out.push(h("span", { class: "chip human", title: needsHuman(i) }, "Needs a human"));
   if (i.sub_issue_count) out.push(h("span", { class: "chip", title: "Sub-issues resolved" }, `${i.resolved_sub_issue_count}/${i.sub_issue_count} done`));
   if (i.parent && !compact) out.push(h("span", { class: "chip", title: "Parent" }, `in ${keyOf(i.parent)}`));
   if (i.eligible_for_close) out.push(h("span", { class: "chip live" }, "Ready to close"));
@@ -704,7 +718,7 @@ function dropZone(el, colId) {
   return el;
 }
 function draggableProps(i) {
-  const movable = !claimState(i) && i.column !== "blocked" && !S.writing;
+  const movable = !claimState(i) && !(i.pending_reasons || []).some((r) => r.kind === "blocked") && !S.writing;
   return { draggable: movable ? "true" : "false", ondragstart: movable ? (e) => dragStart(e, i) : null, ondragend: movable ? dragEnd : null };
 }
 const stateClass = (i) => ({ live: "is-live", stale: "is-stale" })[claimState(i)] || "";
@@ -712,8 +726,8 @@ const stateClass = (i) => ({ live: "is-live", stale: "is-stale" })[claimState(i)
 // ---------- Columns layout ----------
 function cardEl(i, col) {
   const cancelled = catOf(i.status) === "canceled";
-  // In Blocked, "Status: ready" so the chip is not read as the Ready condition.
-  const chip = cancelled ? "Cancelled" : col.id === "blocked" ? statusText(i) : i.status !== col.home ? label(i.status) : null;
+  // In Pending, "Status: ready" so the chip is not read as the Ready condition.
+  const chip = cancelled ? "Cancelled" : col.id === "pending" ? statusText(i) : i.status !== col.home ? label(i.status) : null;
   const foot = badges(i, false, true);
   const badgeId = foot.length ? `bd-${i.id}` : null;
   const why = col.id === "ready" ? notReadyReason(i) : null;
@@ -768,17 +782,17 @@ function renderColumns(stage, list) {
   const cols = columns().map((col) => {
     const items = list.filter((i) => i.column === col.id).sort(byPrio);
     const style = { "--c": col.color };
-    if (col.id === "done" && !S.expanded.has("done")) {
-      const show = () => { S.expanded.add("done"); render(); };
-      return dropZone(h("section", { class: "col collapsed", style, "aria-label": `Done, ${items.length} Issues` },
-        h("button", { class: "colbtn", onclick: show, "aria-label": `Done, ${items.length} Issues, show` },
-          h("div", { class: "vlabel" }, `Done ${items.length}`))), col.id);
+    if (isCollapsed(col.id)) {
+      const show = () => { setCollapsed(col.id, false); render(); };
+      return dropZone(h("section", { class: "col collapsed", style, "aria-label": `${col.name}, ${items.length} Issues` },
+        h("button", { class: "colbtn", onclick: show, "aria-label": `${col.name}, ${items.length} Issues, show` },
+          h("div", { class: "vlabel" }, `${col.name} ${items.length}`))), col.id);
     }
-    const idle = col.id === "blocked" && !items.length ? "Nothing is blocked." : "";
+    const idle = col.id === "pending" && !items.length ? "Nothing is pending." : "";
     const zone = dropZone(h("section", { class: "col", style, "aria-label": col.name },
       h("header", {}, h("h2", {}, col.name),
         h("span", { class: "n" }, col.id === "ready" ? `${items.length} · ${items.filter(readyForAgents).length} for agents` : items.length),
-        col.id === "done" ? h("button", { class: "btn ghost push", onclick: () => { S.expanded.delete("done"); render(); } }, "Hide") : null),
+        h("button", { class: "btn ghost push", onclick: () => { setCollapsed(col.id, true); render(); } }, "Hide")),
       h("p", { class: "why" }, idle),
       h("div", { class: "list" }, items.map((i) => cardEl(i, col)), col.id === "done" ? olderFooter() : null)), col.id);
     zone.dataset.idle = idle;
@@ -789,15 +803,16 @@ function renderColumns(stage, list) {
 
 // ---------- Queue layout ----------
 function renderQueue(stage, list) {
-  const human = list.filter((i) => needsHuman(i));
-  const rest = list.filter((i) => !needsHuman(i));
+  // Active and stale Issues that need a person stay here; not-started ones sit in Pending.
+  const human = list.filter((i) => needsHuman(i) && i.column !== "pending");
+  const rest = list.filter((i) => !human.includes(i));
   const inCol = (id) => rest.filter((i) => i.column === id);
   const sections = [
     ["Needs a human", "Nothing moves until a person takes the step named on each Issue.", human.sort(byPrio)],
     ["In progress", "Being worked by agents or people. Stale or human-blocked active Issues are listed under Needs a human.", rest.filter((i) => catOf(i.status) === "active").sort(byPrio)],
     ["Up next", "Agents take these in order; Issues marked For a human wait for a person.", inCol("ready").sort((a, b) => readyForHuman(a) - readyForHuman(b) || byPrio(a, b))],
-    ["Blocked", "They move to Up next when their blockers close.", inCol("blocked").sort(byPrio)],
-    ["Todo", "Not ready to start yet.", inCol("todo").sort(byPrio)],
+    ["Pending", "Held by a blocker, an external wait, or a step for a person.", inCol("pending").sort(byPrio)],
+    ["Backlog", "Parked on purpose. Promote to make them ready.", inCol("backlog").sort(byPrio)],
     ["Closed recently", `Closed in the window: ${cwText()}.`, inCol("done").sort((a, b) => closedAt(b) - closedAt(a))],
   ];
   const flat = sections.flatMap((s) => s[2]);
@@ -820,7 +835,7 @@ function renderQueue(stage, list) {
           whoEl(i)),
         humanId ? h("span", { class: "sr-only", id: humanId }, needsHuman(i)) : null,
         h("button", { class: "statusbtn", "data-menu": "1", style: dotStyle(catOf(i.status)), "aria-label": `${i.key}: ${label(i.status)}, move`, ...writingProps(),
-          onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, h("span", { class: "dot" }), i.column === "blocked" ? statusText(i) : label(i.status)));
+          onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, h("span", { class: "dot" }), i.column === "pending" ? statusText(i) : label(i.status)));
     })));
   const selIssue = S.byId.get(S.selected);
   const empty = h("p", { class: "qempty" }, "No Issues match these filters.",

@@ -263,3 +263,21 @@ Drop: demo data, the "What the server would run" log, the variant switcher, the 
 - [ ] **Step 4:** Run `cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test --all`. Expected: all pass.
 - [ ] **Step 5: Manual check in a browser** against this repo's Board (`cargo run -- board view`). Confirm: both layouts render; dragging a ready card to In progress makes you the Assignee; a claimed card cannot be dragged; Take over on a Stale card (make one with `orbit claim` and wait, or use the test helper) shows the server's confirmation copy; light and dark mode are both legible; at 375 px width the layout is usable.
 - [ ] **Step 6:** Commit: `feat(board-view): ship the Columns and Queue page`. Then capture the prototype on a throwaway branch: `git switch -c prototype/board-view`, commit `scripts/board-view-prototype/`, switch back, and delete the folder and the `board-view-prototype` entry in `.claude/launch.json` from the feature branch.
+
+---
+
+## Amendment (2026-12-09): Backlog and Pending lanes, collapsible lanes
+
+Supersedes the lane list above. The planner's `columns()` now returns
+`backlog, pending, ready, <active statuses>, done`: the old `blocked` column is
+gone and `todo` is renamed Backlog (the stored `todo` Status is unchanged).
+**Backlog** holds the `todo`-category Statuses that are neither the Ready
+Status nor a hold Status (`ask`/`escalate` targets plus a Status named
+`blocked`); dropping on it still runs `defer`. **Pending** holds the other
+open, not-started Issues that can't be claimed and refuses drops; the snapshot
+carries each Issue's `pending_reasons` (`blocked`, `waiting`, `needs_human`)
+so the page renders one chip per reason without recomputing. `column_of` takes
+`now` for `pending_reasons`. Every lane collapses to the Done-style strip
+(state in `localStorage` `orbit.collapsed`; only Done starts collapsed), and
+the Queue sections are Needs a human, In progress, Up next, Pending, Backlog,
+Closed recently.

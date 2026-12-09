@@ -159,6 +159,14 @@ _Avoid_: Blocked status, waiting
 A condition of an Issue that cannot proceed because of something outside the dependency graph, such as a human decision, a credential, or a third party. Waiting is expressed as a `waiting-on` Link to an external reference, recorded separately from Status.
 _Avoid_: Blocked, on hold
 
+**Backlog**:
+Issues parked by a deliberate decision: not started, not in the Ready Status, and not wanted yet. `defer` parks an Issue in the Backlog and `promote` returns it to Ready. The shipped Workflows store this as the `todo` Status. A parked Issue stays in the Backlog even when it is also Blocked.
+_Avoid_: Todo (as a lane name), deferred, parked queue
+
+**Pending**:
+A condition of an open, not-started Issue outside the Backlog that cannot be claimed for at least one stated reason: Blocked, Waiting, or Needs a human. Each Pending Issue shows its reasons. Derived, never stored.
+_Avoid_: Waiting (that is one reason), on hold, stuck
+
 **Done**:
 A Status in the `done` Status Category for an Issue whose work is complete. Counts as resolved for dependent Issues.
 _Avoid_: Closed, complete
@@ -260,8 +268,8 @@ _Avoid_: Board, issue store, Workspace cache
 
 **Board view**:
 The kanban rendering of one Board in a web browser, one card per Issue across
-all member Repositories. Columns group Statuses: Blocked Issues, the other
-`todo` Statuses, the Ready Status, each `active` Status, then the closed ones.
+all member Repositories. Columns, left to right: Backlog, Pending, the Ready
+Status, each `active` Status, then the closed ones.
 Moving a card
 between columns runs a Transition; the Board view is a front door onto the
 Board, never a second copy of it.

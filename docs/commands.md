@@ -1455,6 +1455,17 @@ active drop over a lease-free Assignee, always after that server-side check,
 ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens the move menu,
 Esc closes, and `?` shows the shortcut sheet. Stop with Ctrl-C.
 
+The Columns layout lanes are **Backlog** (`todo`-category Statuses that are
+neither the Ready Status nor a hold Status — the `todo` Status in the shipped
+Workflows; dropping here runs `defer`), **Pending** (open, not-started Issues
+outside Backlog that can't be claimed — a hold Status, or the Ready Status
+with a reason; each card chips its reasons: Blocked, Waiting, Needs a human;
+nothing drops here), **Ready**, one lane per `active` Status, and **Done**.
+Every lane collapses to a strip with a Hide/show button; Done starts
+collapsed, the browser remembers each lane's state, collapsed lanes still
+accept drops, and ←/→ skips them. The Queue layout groups the same Issues into
+Needs a human, In progress, Up next, Pending, Backlog, and Closed recently.
+
 The Closed columns show only Issues closed within the **Closed window**. The
 page's "Closed:" dropdown offers 24 hours, 3 days, 1 week, 1 month, All, and
 Custom (a from/to date range); the choice is remembered in the browser, "Reset"

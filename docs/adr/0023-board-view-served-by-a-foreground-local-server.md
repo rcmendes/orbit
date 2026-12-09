@@ -180,3 +180,32 @@ The fixed 14-day window and the "Show all closed" checkbox are replaced by a
   the window; the Type, Epic, and Assignee filters still respect it.
 - **Display filter only.** Hidden closed Issues still count in Epic rollups,
   Blocked-by lists, Ready logic, and the Ready to close pill.
+
+## Amendment (2026-12-09): Backlog and Pending lanes, collapsible lanes
+
+The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
+**Ready**, and every lane can collapse.
+
+- **Lane order.** `Backlog | Pending | Ready | one per active Status | Done`.
+- **Backlog** holds `todo`-category Statuses that are neither the Ready Status
+  nor a hold Status (the `ask`/`escalate` targets and a Status named
+  `blocked`) — the `todo` Status in the shipped Workflows. Backlog wins over
+  Pending: a Backlog Issue with an open blocker stays put and shows its chip.
+  A drop on it runs `defer`. The stored `todo` Status is unchanged; only the
+  lane's label changed.
+- **Pending** holds open, not-started Issues outside Backlog that can't be
+  claimed: a `todo`-category hold Status, or the Ready Status with a Pending
+  reason. The planner ships each Issue's reasons in the snapshot
+  (`pending_reasons`): **Blocked** (open Dependency or a `blocked` Status),
+  **Waiting** (a blocking Link to an external reference), **Needs a human**
+  (the existing `needs_human` causes). Each renders as a chip. Nothing drops
+  onto Pending, and an Issue with a Blocked reason moves only to a
+  `canceled`-category Status — the same refusal the Blocked lane had.
+- **Ready** keeps `ready-for-human` Issues with their "For a human" chip.
+  `active` Issues keep their lane and show the chips too.
+- **Collapsible lanes.** Any lane collapses to the strip Done already had;
+  expanded lanes show a Hide button. Done starts collapsed, the rest expanded;
+  the per-lane state persists in `localStorage` (`orbit.collapsed`). A
+  collapsed lane still accepts drops under the same rules, and ←/→ skip it.
+- **Queue** follows the same grouping: Needs a human (active/stale only), In
+  progress, Up next, Pending, Backlog, Closed recently.

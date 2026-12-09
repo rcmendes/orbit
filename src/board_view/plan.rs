@@ -190,6 +190,32 @@ pub fn claim_state(issue: &Value, now: DateTime<Utc>) -> ClaimState {
     }
 }
 
+/// The statuses a person must unstick: `ask`/`escalate` targets plus a Status
+/// named `blocked`.
+fn hold_statuses(wf: &Value) -> Vec<&str> {
+    let mut hold = targets_of(wf, &["ask", "escalate"]);
+    if list(wf, "statuses")
+        .iter()
+        .any(|d| s(d, "name") == "blocked")
+    {
+        hold.push("blocked");
+    }
+    hold
+}
+
+/// `todo`-category statuses that park on purpose: neither the Ready Status nor
+/// a hold Status.
+fn backlog_statuses(wf: &Value) -> Vec<String> {
+    let hold = hold_statuses(wf);
+    list(wf, "statuses")
+        .iter()
+        .filter(|d| {
+            s(d, "category") == "todo" && d["ready"] != true && !hold.contains(&s(d, "name"))
+        })
+        .map(|d| s(d, "name").to_string())
+        .collect()
+}
+
 pub fn columns(wf: &Value) -> Vec<Column> {
     let st = list(wf, "statuses");
     let names = |pred: &dyn Fn(&Value) -> bool| -> Vec<String> {
@@ -198,24 +224,23 @@ pub fn columns(wf: &Value) -> Vec<Column> {
             .map(|d| s(d, "name").to_string())
             .collect()
     };
-    let todo =
-        names(&|d| s(d, "category") == "todo" && d["ready"] != true && s(d, "name") != "blocked");
+    let backlog = backlog_statuses(wf);
     let ready = names(&|d| d["ready"] == true);
     let closed_st = names(&|d| closed(s(d, "category")));
     // The column's own status if the Workflow has it, else its first status.
     let home = |own: &str, sts: &[String]| sts.iter().find(|n| *n == own).or(sts.first()).cloned();
     let mut out = vec![
         Column {
-            id: "blocked".into(),
-            name: "Blocked".into(),
-            statuses: vec![],
-            home: None,
+            id: "backlog".into(),
+            name: "Backlog".into(),
+            home: home("todo", &backlog),
+            statuses: backlog,
         },
         Column {
-            id: "todo".into(),
-            name: "Todo".into(),
-            home: home("todo", &todo),
-            statuses: todo,
+            id: "pending".into(),
+            name: "Pending".into(),
+            statuses: vec![],
+            home: None,
         },
         Column {
             id: "ready".into(),
@@ -243,20 +268,71 @@ pub fn columns(wf: &Value) -> Vec<Column> {
     out
 }
 
-pub fn column_of(issue: &Value, wf: &Value) -> String {
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Reason {
+    /// `blocked`, `waiting` or `needs_human`.
+    pub kind: &'static str,
+    pub text: String,
+}
+
+/// Why an open, not-started Issue can't be claimed; the Pending lane's chips.
+pub fn pending_reasons(issue: &Value, wf: &Value, now: DateTime<Utc>) -> Vec<Reason> {
+    let status = s(issue, "status");
+    if closed(cat_of(wf, status)) {
+        return vec![];
+    }
+    let mut out = Vec::new();
+    let by = blocking(issue);
+    if !by.is_empty() {
+        out.push(Reason {
+            kind: "blocked",
+            text: format!("Blocked by {}", by.join(", ")),
+        });
+    } else if status == "blocked" {
+        out.push(Reason {
+            kind: "blocked",
+            text: "In a blocked Status".into(),
+        });
+    }
+    for l in list(issue, "links") {
+        // The same test as the page's extRef: a blocking Link to an external ref.
+        if l["blocking"] == true && l["target"].is_object() {
+            out.push(Reason {
+                kind: "waiting",
+                text: format!(
+                    "Waiting on {}:{}",
+                    s(&l["target"], "system"),
+                    s(&l["target"], "id")
+                ),
+            });
+        }
+    }
+    if let Some(text) = needs_human(issue, wf, now) {
+        out.push(Reason {
+            kind: "needs_human",
+            text,
+        });
+    }
+    out
+}
+
+pub fn column_of(issue: &Value, wf: &Value, now: DateTime<Utc>) -> String {
     let status = s(issue, "status");
     let cat = cat_of(wf, status);
     if closed(cat) {
-        "done".into()
-    } else if cat == "todo" && (!blocking(issue).is_empty() || status == "blocked") {
-        "blocked".into()
-    } else if is_ready(wf, status) {
-        "ready".into()
-    } else if cat == "todo" {
-        "todo".into()
-    } else {
-        status.into()
+        return "done".into();
     }
+    if cat == "todo" {
+        // Backlog wins over Pending: a parked Issue stays parked, chips or not.
+        if !is_ready(wf, status) && !hold_statuses(wf).contains(&status) {
+            return "backlog".into();
+        }
+        if !is_ready(wf, status) || !pending_reasons(issue, wf, now).is_empty() {
+            return "pending".into();
+        }
+        return "ready".into();
+    }
+    status.into()
 }
 
 pub fn plan_move(
@@ -275,7 +351,11 @@ pub fn plan_move(
         return refuse("Answer the open Ask first. Use orbit answer.");
     }
     let target_cat = cat_of(wf, target);
-    if column_of(issue, wf) == "blocked" && target_cat != "canceled" {
+    if pending_reasons(issue, wf, now)
+        .iter()
+        .any(|r| r.kind == "blocked")
+        && target_cat != "canceled"
+    {
         let by = blocking(issue);
         return refuse(if by.is_empty() {
             "In a blocked Status. Unblock it from the CLI.".to_string()
@@ -384,12 +464,12 @@ fn action_for(issue: &Value, t: &Value, wf: &Value, viewer: &str) -> Action {
 }
 
 pub fn plan_column(issue: &Value, col: &str, wf: &Value, viewer: &str, now: DateTime<Utc>) -> Plan {
-    if column_of(issue, wf) == col {
+    if column_of(issue, wf, now) == col {
         return refuse("Already in this column.");
     }
-    if col == "blocked" {
+    if col == "pending" {
         return refuse(
-            "Nothing is dropped onto Blocked. Issues land there when they gain an open blocker.",
+            "Nothing is dropped onto Pending. Issues land there when a blocker, an external wait, or a step for a person holds them.",
         );
     }
     let cols = columns(wf);
@@ -554,7 +634,8 @@ pub fn annotate(issue: &Value, wf: &Value, viewer: &str, now: DateTime<Utc>) -> 
         ClaimState::Stale => "stale",
     };
     json!({
-        "column": column_of(issue, wf),
+        "column": column_of(issue, wf, now),
+        "pending_reasons": pending_reasons(issue, wf, now),
         "needs_human": needs_human(issue, wf, now),
         "ready_for_human": ready_for_human(issue, wf),
         "claim": claim,
@@ -835,71 +916,144 @@ mod tests {
         assert_eq!(
             ids,
             [
-                "blocked",
-                "todo",
+                "backlog",
+                "pending",
                 "ready",
                 "in_progress",
                 "in_review",
                 "done"
             ]
         );
-        assert!(cols[0].statuses.is_empty());
-        assert_eq!(cols[1].home.as_deref(), Some("todo"));
+        assert_eq!(cols[0].statuses, ["todo"]);
+        assert_eq!(cols[0].home.as_deref(), Some("todo"));
+        assert!(cols[1].statuses.is_empty());
         assert_eq!(cols[5].statuses, ["done", "cancelled"]);
     }
 
     #[test]
-    fn columns_on_agentic_put_needs_decision_in_todo() {
+    fn columns_on_agentic_keep_hold_statuses_out_of_backlog() {
         let cols = columns(&agentic_wf());
-        let todo = &cols.iter().find(|c| c.id == "todo").unwrap().statuses;
-        assert!(todo.contains(&"needs_decision".to_string()));
-        assert!(todo.contains(&"needs_human".to_string()));
-        assert!(!todo.contains(&"blocked".to_string()));
+        let backlog = &cols.iter().find(|c| c.id == "backlog").unwrap().statuses;
+        assert_eq!(backlog, &["todo"]);
         let i = issue("blocked", json!({}));
-        assert_eq!(column_of(&i, &agentic_wf()), "blocked");
+        assert_eq!(column_of(&i, &agentic_wf(), now()), "pending");
         assert_eq!(
             reason(plan_move(&i, "in_progress", &agentic_wf(), "me", now())),
             "In a blocked Status. Unblock it from the CLI."
         );
+        assert_eq!(
+            column_of(&issue("needs_decision", json!({})), &agentic_wf(), now()),
+            "pending"
+        );
+        assert_eq!(
+            column_of(&issue("needs_human", json!({})), &agentic_wf(), now()),
+            "pending"
+        );
     }
 
     #[test]
-    fn ready_issue_with_open_blocker_sits_in_blocked() {
+    fn ready_issue_with_open_blocker_sits_in_pending() {
+        let w = std_wf();
         let i = issue("ready", json!({"blocking": ["ORB-9"]}));
-        assert_eq!(column_of(&i, &std_wf()), "blocked");
-        assert_eq!(column_of(&issue("ready", json!({})), &std_wf()), "ready");
+        assert_eq!(column_of(&i, &w, now()), "pending");
+        assert_eq!(column_of(&issue("ready", json!({})), &w, now()), "ready");
         assert_eq!(
-            column_of(&issue("needs_human", json!({})), &std_wf()),
-            "todo"
+            column_of(&issue("needs_human", json!({})), &w, now()),
+            "pending"
         );
-        assert_eq!(column_of(&issue("cancelled", json!({})), &std_wf()), "done");
+        assert_eq!(column_of(&issue("cancelled", json!({})), &w, now()), "done");
+    }
+
+    #[test]
+    fn backlog_wins_over_pending() {
+        let w = std_wf();
+        let i = issue("todo", json!({"blocking": ["ORB-9"]}));
+        assert_eq!(column_of(&i, &w, now()), "backlog");
+    }
+
+    #[test]
+    fn pending_reasons_cover_blockers_waits_and_people() {
+        let w = std_wf();
+        let i = issue(
+            "ready",
+            json!({
+                "blocking": ["ORB-9"],
+                "links": [{"blocking": true, "target": {"system": "jira", "id": "ABC-1"}}],
+                "labels": ["needs-triage"],
+            }),
+        );
+        let kinds: Vec<_> = pending_reasons(&i, &w, now())
+            .iter()
+            .map(|r| r.kind)
+            .collect();
+        assert_eq!(kinds, ["blocked", "waiting", "needs_human"]);
+        let i = issue("ready", json!({"labels": ["needs-triage"]}));
+        let r = pending_reasons(&i, &w, now());
+        assert_eq!(r.len(), 1);
+        assert_eq!(r[0].kind, "needs_human");
+        assert_eq!(r[0].text, "Triage this Issue");
+        assert_eq!(column_of(&i, &w, now()), "pending");
+        let i = issue(
+            "ready",
+            json!({"links": [{"blocking": true, "target": {"system": "jira", "id": "ABC-1"}}]}),
+        );
+        let r = pending_reasons(&i, &w, now());
+        assert_eq!(r[0].kind, "waiting");
+        assert_eq!(r[0].text, "Waiting on jira:ABC-1");
+        assert_eq!(column_of(&i, &w, now()), "pending");
+        // A done Issue carries no reasons.
+        let i = issue(
+            "done",
+            json!({"blocking": ["ORB-9"], "labels": ["needs-triage"]}),
+        );
+        assert!(pending_reasons(&i, &w, now()).is_empty());
+    }
+
+    #[test]
+    fn ready_for_human_stays_in_ready() {
+        let w = std_wf();
+        let i = issue("ready", json!({"labels": ["ready-for-human"]}));
+        assert!(ready_for_human(&i, &w));
+        assert_eq!(column_of(&i, &w, now()), "ready");
     }
 
     #[test]
     fn in_progress_issue_with_blocker_stays_in_progress() {
         let i = issue("in_progress", json!({"blocking": ["ORB-9"]}));
-        assert_eq!(column_of(&i, &std_wf()), "in_progress");
+        assert_eq!(column_of(&i, &std_wf(), now()), "in_progress");
     }
 
     #[test]
     fn blocked_card_can_only_be_cancelled() {
-        let i = issue("todo", json!({"blocking": ["ORB-9", "ORB-10"]}));
-        let r = reason(plan_column(&i, "ready", &std_wf(), "me", now()));
+        let i = issue("ready", json!({"blocking": ["ORB-9", "ORB-10"]}));
+        let r = reason(plan_column(&i, "in_progress", &std_wf(), "me", now()));
         assert_eq!(r, "Blocked by ORB-9, ORB-10. It moves on when they close.");
         let a = actions(mv(&i, "cancelled"));
         assert_eq!(a[0].transition, "cancel");
         assert_eq!(
-            reason(plan_column(&i, "blocked", &std_wf(), "me", now())),
+            reason(plan_column(&i, "pending", &std_wf(), "me", now())),
             "Already in this column."
         );
         let r = reason(plan_column(
             &issue("ready", json!({})),
-            "blocked",
+            "pending",
             &std_wf(),
             "me",
             now(),
         ));
-        assert!(r.starts_with("Nothing is dropped onto Blocked."), "{r}");
+        assert!(r.starts_with("Nothing is dropped onto Pending."), "{r}");
+    }
+
+    #[test]
+    fn drop_on_backlog_plans_defer() {
+        let a = actions(plan_column(
+            &issue("ready", json!({})),
+            "backlog",
+            &std_wf(),
+            "me",
+            now(),
+        ));
+        assert_eq!(a[0].transition, "defer");
     }
 
     #[test]
@@ -917,15 +1071,15 @@ mod tests {
 
     #[test]
     fn plan_column_prefers_a_meaningful_refusal() {
-        // in_progress -> todo column: no route to `todo`, `needs_human` needs input.
+        // in_progress -> Backlog: the only status `todo` has no route.
         let r = reason(plan_column(
             &issue("in_progress", json!({})),
-            "todo",
+            "backlog",
             &std_wf(),
             "me",
             now(),
         ));
-        assert_eq!(r, "Asking needs a question. Use orbit ask.");
+        assert_eq!(r, "No transition goes from In progress to Todo.");
     }
 
     #[test]

@@ -568,14 +568,16 @@ fn snapshot_carries_server_columns() {
     let snapshot: Value = serde_json::from_str(&body).unwrap();
     let columns = snapshot["columns"].as_array().unwrap();
     let ids: Vec<&str> = columns.iter().map(|c| c["id"].as_str().unwrap()).collect();
-    assert_eq!(ids.first(), Some(&"blocked"));
+    assert_eq!(ids.first(), Some(&"backlog"));
     assert_eq!(ids.last(), Some(&"done"));
-    // Every Issue's column is one the page can render.
+    assert!(ids.contains(&"pending"));
+    // Every Issue's column is one the page can render, and carries its reasons.
     for issue in snapshot["issues"].as_array().unwrap() {
         assert!(ids.contains(&issue["column"].as_str().unwrap()), "{issue}");
+        assert!(issue["pending_reasons"].is_array(), "{issue}");
     }
-    let todo = columns.iter().find(|c| c["id"] == "todo").unwrap();
-    assert_eq!(todo["home"], "todo");
+    let backlog = columns.iter().find(|c| c["id"] == "backlog").unwrap();
+    assert_eq!(backlog["home"], "todo");
 }
 
 #[test]

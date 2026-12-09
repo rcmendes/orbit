@@ -1,0 +1,12 @@
+---
+title: Fix Windows Clippy unused variable in setup
+status: ready
+key: ORBIT-211
+type: task
+priority: high
+repository: orbit
+reporter: rodrigomendes
+created_at: 2026-12-09T22:20:31.233924Z
+updated_at: 2026-12-09T22:20:31.233924Z
+---
+

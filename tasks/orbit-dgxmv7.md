@@ -6,18 +6,18 @@ type: task
 priority: high
 checkpoint:
   by: devin
-  at: 2026-12-09T22:27:47.475224Z
-  progress: Reproduced the Windows CI failure locally with cargo clippy --target x86_64-pc-windows-msvc --all-targets -- -D warnings; fixed src/setup.rs by isolating platform-specific symlink behavior; committed c96456a on ticket/orbit-dgxmv7. Local fmt, host clippy, all tests, setup check, dist check, and version-bump script pass.
-  next: Push the branch and open a PR if approved; note that PR CI will also require a Cargo.toml version bump under the documented release policy.
+  at: 2026-12-10T00:12:33.357761Z
+  progress: 'Fix cherry-picked onto release/0.14.0 as f781422 and pushed. Local verification on the release branch passes: exact Windows-target clippy, fmt, host clippy, cargo test --all, setup check, dist check, and version-bump script. PR #62 CI is rerunning; all completed jobs are green, with the duplicate Windows CI jobs still in progress.'
+  next: 'Wait for the two remaining Windows CI jobs on PR #62. Separately, restore local main from the accidental unpushed duplicate commit only after the user confirms.'
 repository: orbit
 assignee:
   name: devin
   kind: agent
 lease:
   claimed_at: 2026-12-09T22:20:33.899959Z
-  lease_until: 2026-12-09T22:51:34.838393Z
+  lease_until: 2026-12-10T00:22:54.733541Z
 reporter: rodrigomendes
 created_at: 2026-12-09T22:20:31.233924Z
-updated_at: 2026-12-09T22:27:47.475224Z
+updated_at: 2026-12-10T00:12:33.357761Z
 ---
 

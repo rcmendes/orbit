@@ -285,3 +285,13 @@ search shortcut does not focus the hidden Board. Nested dialogs keep their
 own focus handling. Closing the drawer returns focus to its opener, or to the
 Board when polling has removed that Issue. Crossing the breakpoint updates
 modal semantics immediately; the desktop drawer stays nonmodal.
+
+
+## Amendment (2026-12-10): readable issue text and touch controls
+
+Issue titles use 14px type on desktop and 16px at widths up to 760px. Narrow
+Queue titles wrap, as do long card keys and badges. Fine-pointer desktop
+controls retain their compact density; coarse-pointer controls have at least
+44px width and height, including icon buttons. Light and dark text, badge, and
+focus colors retain their existing semantic tokens. Reduced-motion behavior is
+unchanged.

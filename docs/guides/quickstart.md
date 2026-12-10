@@ -182,6 +182,8 @@ orb-a7b2c9.hxdmqt  ready  P1  issue  api: OIDC callback  ... login flow ...
 
 ### Board view
 
+Issue titles grow on narrow screens and wrap in Queue. Touch controls provide at least 44px targets while desktop controls stay compact.
+
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 On narrow screens, opening an Issue shows a modal detail drawer: Tab stays inside it, and Esc or Close returns focus to the Issue (or the Board if the Issue was removed). The desktop detail drawer remains nonmodal.
 

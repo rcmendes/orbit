@@ -209,6 +209,12 @@ close. Selecting any counter filters the Board; a selected zero-count counter
 stays visibly pressed. Counts describe the full Board, independently of other
 filters. On narrow screens, Counter details is inside **Filters**.
 
+Cards and Queue rows use a subtle hover tint in both themes without shifting
+layout. The selected Issue has an inset accent border; dependency outlines
+remain separate. Each Columns card has a visible **Move** button (also available
+with `m`); it opens the move menu without opening the Issue details. Dragging
+still uses the card, and Move remains unavailable while a write is pending.
+
 Security: the server listens on `127.0.0.1` only, and every API call needs the per-run token from the printed URL, so other web pages and sites cannot read or move your Board. The token in the printed URL is the only credential; `--no-open` keeps it out of the browser-launch command line. See [ADR 0023](../../docs/adr/0023-board-view-served-by-a-foreground-local-server.md).
 
 Verify Board health, its branch, and uncommitted changes. If a Claude SessionStart hook is configured, `doctor` also warns when `orbit` is not the binary on `PATH`. From a Board anchor or member Repository it also names the resolved Board, checks Repository discovery and cached Issue freshness, and reports migration remnants, sync conflicts, and agent setup drift with a safe next action:

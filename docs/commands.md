@@ -1470,6 +1470,12 @@ close. Selecting any counter filters the Board; a selected zero-count counter
 stays visibly pressed. Counts describe the full Board, independently of other
 filters. On narrow screens, Counter details is inside **Filters**.
 
+Cards and Queue rows use a subtle hover tint in both themes without shifting
+layout. The selected Issue has an inset accent border; dependency outlines
+remain separate. Each Columns card has a visible **Move** button (also available
+with `m`); it opens the move menu without opening the Issue details. Dragging
+still uses the card, and Move remains unavailable while a write is pending.
+
 The Columns layout lanes are **Backlog** (`todo`-category Statuses that are
 neither the Ready Status nor a hold Status — the `todo` Status in the shipped
 Workflows; dropping here runs `defer`), **Pending** (open, not-started Issues

@@ -41,7 +41,7 @@ withBoard(async ({ page, orbit, url }) => {
   const phone = await touch.newPage();
   await phone.goto(url);
   await phone.getByRole('article', { name: /Read this long issue/ }).waitFor();
-  const sizes = await phone.locator('button:visible, select:visible, input:not([type="checkbox"]):visible').evaluateAll(els => els.map(el => ({ name: el.textContent || el.getAttribute('aria-label'), width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
+  const sizes = await phone.locator('button:visible, select:visible, summary:visible, input:not([type="checkbox"]):visible').evaluateAll(els => els.map(el => ({ name: el.textContent || el.getAttribute('aria-label'), width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
   assert.deepEqual(sizes.filter(s => s.width < 44 || s.height < 44), []);
   await touch.close();
 }).catch(error => { console.error(error); process.exitCode = 1; });

@@ -302,7 +302,7 @@ dialog.wide .md { max-height: none; font-size: 14px; }
   .qrow .badges { flex-wrap: wrap; }
 }
 @media (pointer: coarse) {
-  button, select, input:not([type="checkbox"]), .deckswitch {
+  button, select, summary, input:not([type="checkbox"]), .deckswitch {
     min-width: 44px !important; min-height: 44px !important;
   }
   .deckswitch { padding: 0 4px; }

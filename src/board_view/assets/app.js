@@ -61,16 +61,17 @@ function setCollapsed(id, v) {
 // ---------- state ----------
 const S = {
   viewer: "", wf: null, issues: [], byId: new Map(), prios: PRIORITIES, etag: null, error: "",
-  q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
+  layout: null, q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
   selected: null, showCompleted: false, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
   decks: (() => { try { return localStorage.getItem("orbit.decks") === "1"; } catch { return false; } })(),
   spread: new Map(), // deck top id -> viewer's choice this session; absent = closed unless a search match opens it
 };
 function layout() {
+  if (S.layout) return S.layout;
   const q = new URLSearchParams(location.search).get("layout");
-  if (LAYOUTS[q]) return q;
-  try { const saved = localStorage.getItem("orbit.layout"); if (LAYOUTS[saved]) return saved; } catch {}
+  if (Object.hasOwn(LAYOUTS, q)) return q;
+  try { const saved = localStorage.getItem("orbit.layout"); if (Object.hasOwn(LAYOUTS, saved)) return saved; } catch {}
   return "columns";
 }
 
@@ -100,8 +101,8 @@ async function refresh(flashId) {
     setData(d);
     S.syncedAt = new Date(); S.offlineSince = null;
     setBanner("");
-    renderControls();
-    render(flashId);
+    if (!urlInitialized) { urlInitialized = true; restoreUrl(); }
+    else { renderControls(); render(flashId); }
     paintSync();
   } catch {
     S.offlineSince ??= Date.now();
@@ -131,7 +132,7 @@ function activeFilters() {
 }
 function clearFilters() {
   S.q = ""; S.type = ""; S.repo = ""; S.who = ""; S.epic = ""; S.pulse = "";
-  renderControls(); render();
+  viewChanged();
 }
 function filterBanner() {
   if (S.error || !activeFilters()) return null;
@@ -681,11 +682,11 @@ function drawerSig(i) {
   const lease = cs === "live" ? ago(new Date(i.lease_until) - now()) : cs === "stale" ? ago(now() - new Date(i.lease_until)) : "";
   return [i.id, i.updated_at, i.status, i.assignee, cs, lease, i.needs_human || "", i.title, S.writing].join("|");
 }
-function select(id) {
+function select(id, record = true) {
   S.selected = id;
   const i = S.byId.get(id);
   if (!i) return;
-  if (layout() === "queue" && !narrow()) { render(); return; }
+  if (layout() === "queue" && !narrow()) { if (record) syncUrl(); render(); return; }
   const d = $("drawer");
   d.replaceChildren(detailEl(i, closeBtn(), "d"));
   S.drawerSig = drawerSig(i);
@@ -693,8 +694,9 @@ function select(id) {
   syncDrawerModal();
   loadBody(i);
   d.querySelector("h3")?.focus();
+  if (record) syncUrl();
 }
-function closeDrawer() {
+function closeDrawer(record = true) {
   const d = $("drawer");
   const was = d.classList.contains("open");
   d.classList.remove("open");
@@ -706,6 +708,7 @@ function closeDrawer() {
     (back || $("stage")).focus({ preventScroll: true });
     S.opener = null;
   }
+  if (record && was) syncUrl();
 }
 
 // ---------- filtering ----------
@@ -750,8 +753,8 @@ function visible() {
   return S.issues.filter((i) => passFilters(i) && !hiddenOlder(i));
 }
 const cwText = () => (S.closedWin && typeof S.closedWin === "object" ? `${S.closedWin.from} to ${S.closedWin.to}` : cwLabel(cwSpec()));
-// Reveals what the window hides, for this session only.
-const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; renderClosedWin(); render(); } }, `Show ${n} older completed ${n === 1 ? "Issue" : "Issues"}`) : null; };
+// Reveals what the window hides; the URL keeps the choice for reload and history.
+const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; viewChanged(); } }, `Show ${n} older completed ${n === 1 ? "Issue" : "Issues"}`) : null; };
 const olderCount = () => S.issues.filter((i) => passFilters(i) && hiddenOlder(i)).length;
 function setClosedWin(v) {
   if (v === "custom") {
@@ -761,12 +764,12 @@ function setClosedWin(v) {
     S.closedWin = null;
     try { localStorage.setItem(CW_KEY, v); } catch {}
   }
-  renderClosedWin(); render();
+  viewChanged();
 }
 function resetClosedWin() {
   S.closedWin = null;
   try { localStorage.removeItem(CW_KEY); } catch {}
-  renderClosedWin(); render();
+  viewChanged();
 }
 function renderClosedWin() {
   const custom = S.closedWin && typeof S.closedWin === "object";
@@ -776,7 +779,7 @@ function renderClosedWin() {
   const extras = [...new Set([S.teamCw, saved, spec])].filter((v) => v && !known.has(v));
   const opt = (v, t) => h("option", { value: v, selected: !custom && v === spec }, t);
   const range = (k) => h("input", { type: "date", "aria-label": k === "from" ? "Completed from" : "Completed to", value: S.closedWin[k],
-    onchange: (e) => { if (e.target.value) { S.closedWin[k] = e.target.value; render(); } } });
+    onchange: (e) => { if (e.target.value) { S.closedWin[k] = e.target.value; viewChanged(); } } });
   $("closedwin").replaceChildren(...[
     h("label", { for: "cwsel" }, "Completed within:"),
     h("select", { id: "cwsel", onchange: (e) => setClosedWin(e.target.value) },
@@ -998,7 +1001,7 @@ function qKeys(e) {
   const go = (n) => {
     e.preventDefault();
     S.selected = ids[Math.max(0, Math.min(ids.length - 1, at + n))];
-    render();
+    syncUrl(); render();
     document.querySelector('.qopen[aria-current="true"]')?.focus();
   };
   if (e.key === "j" || e.key === "ArrowDown") go(1);
@@ -1022,7 +1025,7 @@ function renderControls() {
   const counter = (k, title) => {
     const p = PULSES[k], n = all.filter(p.test).length;
     const text = k === "human" ? `${n === 1 ? "needs" : "need"} a human` : p.text;
-    return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; renderControls(); render(); } }, h("b", {}, n), " ", title || text);
+    return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; viewChanged(); } }, h("b", {}, n), " ", title || text);
   };
   $("summaries").replaceChildren(...["ready", "active", "attention"].map((k) => counter(k, k === "active" ? "Active" : null)));
   $("pulse").replaceChildren(...["agents", "forhuman", "human", "active", "claimed", "stale", "close"].map((k) => counter(k)));
@@ -1035,17 +1038,17 @@ function renderControls() {
   const repos = [...new Set(all.map((i) => i.repository || "(board-wide)"))].sort();
   const epics = all.filter((i) => i.type === "epic").sort(byPrio);
   if (!$("query").contains(document.activeElement)) $("query").replaceChildren(
-    h("input", { type: "search", placeholder: "Filter by key, title, label", value: S.q, "aria-label": "Filter", oninput: (e) => { S.q = e.target.value; render(); } }));
+    h("input", { type: "search", placeholder: "Filter by key, title, label", value: S.q, "aria-label": "Filter", oninput: (e) => { S.q = e.target.value; viewChanged("replace"); } }));
   $("filters").replaceChildren(
-    h("select", { "aria-label": "Type", onchange: (e) => { S.type = e.target.value; render(); } }, opt("", "All types", S.type), types.map((t) => opt(t, t, S.type))),
-    h("select", { "aria-label": "Assignee", onchange: (e) => { S.who = e.target.value; render(); } },
+    h("select", { "aria-label": "Type", onchange: (e) => { S.type = e.target.value; viewChanged(); } }, opt("", "All types", S.type), types.map((t) => opt(t, t, S.type))),
+    h("select", { "aria-label": "Assignee", onchange: (e) => { S.who = e.target.value; viewChanged(); } },
       opt("", "All assignees", S.who), opt("~me", `Me (${S.viewer})`, S.who), opt("~none", "Unassigned", S.who),
       ["agent", "human"].map((kind) => {
         const names = [...new Set(all.filter((i) => i.assignee && i.assignee !== S.viewer && (i.assignee_kind || "human") === kind).map((i) => i.assignee))].sort();
         return names.length ? h("optgroup", { label: kind === "agent" ? "Agents" : "People" }, names.map((n) => opt(n, n, S.who))) : null;
       })),
-    h("select", { "aria-label": "Repository", onchange: (e) => { S.repo = e.target.value; render(); } }, opt("", "All repositories", S.repo), repos.map((r) => opt(r, r, S.repo))),
-    h("select", { "aria-label": "Epic", onchange: (e) => { S.epic = e.target.value; render(); } }, opt("", "All epics", S.epic),
+    h("select", { "aria-label": "Repository", onchange: (e) => { S.repo = e.target.value; viewChanged(); } }, opt("", "All repositories", S.repo), repos.map((r) => opt(r, r, S.repo))),
+    h("select", { "aria-label": "Epic", onchange: (e) => { S.epic = e.target.value; viewChanged(); } }, opt("", "All epics", S.epic),
       epics.map((x) => opt(x.id, `${x.key} ${x.title.length > 40 ? `${x.title.slice(0, 40)}…` : x.title}`, S.epic))));
 }
 
@@ -1062,7 +1065,7 @@ function boardEmpty(list) {
     recent ? h("button", { class: "btn primary", onclick: () => {
       S.showCompleted = true;
       setCollapsed("done", false);
-      render();
+      viewChanged();
       document.querySelector('#stage .col[data-drop="done"] .card, #stage .qopen')?.focus();
     } }, "View completed") : olderFooter());
 }
@@ -1134,19 +1137,71 @@ function render(flashId) {
         restoreInner(d, dFocus);
       }
       loadBody(i);
-    } else closeDrawer();
+    } else closeDrawer(false);
   }
   restoreView(view);
   if (flashId) document.querySelector(`[data-id="${CSS.escape(flashId)}"]`)?.classList.add("flash");
   setBanner(S.error);
+  if (!restoringUrl) syncUrl("replace");
 }
 
 // ---------- layout switch ----------
 function setLayout(name) {
   try { localStorage.setItem("orbit.layout", name); } catch {}
-  const u = new URL(location.href); u.searchParams.set("layout", name); history.replaceState(null, "", u);
-  closeDrawer(); closeMenu(false); render();
+  S.layout = name;
+  closeDrawer(false); closeMenu(false); viewChanged();
 }
+
+// ---------- URL view state: explicit actions push; typing and snapshot normalization replace ----------
+let urlInitialized = false, restoringUrl = false;
+const URL_FILTERS = { q: "q", type: "type", who: "assignee", repo: "repository", epic: "epic", pulse: "pulse" };
+function syncUrl(mode = "push") {
+  if (restoringUrl || !S.wf) return;
+  const u = new URL(location.href);
+  for (const key of [...Object.values(URL_FILTERS), "layout", "window", "from", "to", "issue", "detail", "completed", "token"]) u.searchParams.delete(key);
+  u.searchParams.set("layout", layout());
+  for (const [key, param] of Object.entries(URL_FILTERS)) if (S[key]) u.searchParams.set(param, S[key]);
+  const custom = S.closedWin && typeof S.closedWin === "object";
+  u.searchParams.set("window", custom ? "custom" : cwSpec());
+  if (custom) { u.searchParams.set("from", S.closedWin.from); u.searchParams.set("to", S.closedWin.to); }
+  if (S.selected && S.byId.has(S.selected)) u.searchParams.set("issue", S.selected);
+  if ($("drawer").classList.contains("open")) u.searchParams.set("detail", "1");
+  if (S.showCompleted) u.searchParams.set("completed", "1");
+  if (u.href !== location.href) history[mode === "replace" ? "replaceState" : "pushState"](null, "", u);
+}
+function viewChanged(mode = "push") {
+  syncUrl(mode);
+  renderControls(); render();
+}
+function restoreUrl() {
+  restoringUrl = true;
+  try {
+    const p = new URLSearchParams(location.search);
+    closeMenu(false); closeDrawer(false);
+    S.layout = null;
+    S.layout = Object.hasOwn(LAYOUTS, p.get("layout")) ? p.get("layout") : layout();
+    for (const [key, param] of Object.entries(URL_FILTERS)) S[key] = p.get(param) || "";
+    if (S.type && !S.issues.some(i => i.type === S.type)) S.type = "";
+    if (S.repo && !S.issues.some(i => (i.repository || "(board-wide)") === S.repo)) S.repo = "";
+    if (S.epic && S.byId.get(S.epic)?.type !== "epic") S.epic = "";
+    if (S.who && !["~me", "~none"].includes(S.who) && !S.issues.some(i => i.assignee === S.who)) S.who = "";
+    if (!Object.hasOwn(PULSES, S.pulse)) S.pulse = "";
+    const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "") && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+    const from = p.get("from"), to = p.get("to"), window = p.get("window");
+    S.closedWin = window === "custom" && day(from) && day(to) && from <= to ? { from, to } : cwValid(window) ? window : null;
+    S.selected = S.byId.has(p.get("issue")) ? p.get("issue") : null;
+    S.showCompleted = p.get("completed") === "1";
+    const issue = S.byId.get(S.selected);
+    if (issue) { setCollapsed(issue.column, false); if (closedCat(catOf(issue.status))) S.showCompleted = true; }
+    const open = issue && (layout() === "columns" || p.get("detail") === "1");
+    // Popstate may leave focus in a filter; restore the URL's value rather than preserving that edit.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    renderControls(); render();
+    if (open) { S.opener = issue.id; select(issue.id, false); }
+  } finally { restoringUrl = false; }
+  syncUrl("replace");
+}
+window.addEventListener("popstate", () => { if (S.wf) restoreUrl(); });
 
 // ---------- start ----------
 const compactFilters = matchMedia("(max-width: 900px)");

@@ -26,13 +26,15 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(await page.getByRole('heading', { name: 'All caught up', exact: true }).count(), 0);
   await page.getByRole('button', { name: 'Clear filters', exact: true }).first().click();
   await page.getByRole('radio', { name: 'Queue', exact: true }).click();
-  await page.reload();
+  const freshQueue = new URL(url); freshQueue.search = '?layout=queue';
+  await page.goto(freshQueue.href);
   await page.getByRole('button', { name: 'View completed', exact: true }).waitFor();
   await page.getByRole('button', { name: 'View completed', exact: true }).click();
   await page.getByRole('button', { name: /Finished example/ }).first().waitFor();
   assert.equal(await page.getByRole('radio', { name: 'Queue', exact: true }).getAttribute('aria-checked'), 'true');
   await page.getByRole('searchbox', { name: 'Filter', exact: true }).fill('unmatched');
   await page.getByRole('heading', { name: 'No Issues match these filters.', exact: true }).waitFor();
+  await page.getByRole('searchbox', { name: 'Filter', exact: true }).fill('');
   orbit('add', 'Open example');
   await page.reload();
   await page.getByRole('button', { name: /Open example/ }).first().waitFor();

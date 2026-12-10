@@ -2044,16 +2044,22 @@ fn skill_link_target(name: &str) -> PathBuf {
 /// Symlink `link` to `target`; on failure (Windows without privilege, odd
 /// filesystems) write `body` as a real skill directory instead.
 fn create_skill_link(link: &Path, target: &Path, body: &str) -> Result<()> {
-    #[cfg(unix)]
-    let linked = std::os::unix::fs::symlink(target, link);
-    #[cfg(not(unix))]
-    let linked: std::io::Result<()> = Err(std::io::ErrorKind::Unsupported.into());
-    if linked.is_ok() {
+    if symlink_skill(target, link).is_ok() {
         return Ok(());
     }
     std::fs::create_dir_all(link)
         .map_err(|error| OrbitError::io(format!("create {}", link.display()), error))?;
     crate::atomic::write_atomic(&link.join("SKILL.md"), body.as_bytes(), true)
+}
+
+#[cfg(unix)]
+fn symlink_skill(target: &Path, link: &Path) -> std::io::Result<()> {
+    std::os::unix::fs::symlink(target, link)
+}
+
+#[cfg(not(unix))]
+fn symlink_skill(_target: &Path, _link: &Path) -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
 }
 
 fn plan_full_file_remove(

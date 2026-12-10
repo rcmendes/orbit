@@ -389,7 +389,16 @@ fn setup_mattpocock_exposes_overlays_to_claude_and_skips_commit_hint_outside_git
     );
 
     // A hand-made directory is left alone; the rest report unchanged.
-    std::fs::remove_file(anchor.join(".claude/skills/orbit-triage")).unwrap();
+    let generated = anchor.join(".claude/skills/orbit-triage");
+    if std::fs::symlink_metadata(&generated)
+        .unwrap()
+        .file_type()
+        .is_symlink()
+    {
+        std::fs::remove_file(generated).unwrap();
+    } else {
+        std::fs::remove_dir_all(generated).unwrap();
+    }
     std::fs::create_dir(anchor.join(".claude/skills/orbit-triage")).unwrap();
     let second = run(&["setup", "mattpocock"]);
     assert!(second.contains("unchanged .claude/skills/orbit-to-tickets"));

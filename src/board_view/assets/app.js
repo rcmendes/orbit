@@ -517,7 +517,7 @@ function whoEl(i) {
 }
 function moreBtn(i) {
   return h("button", { class: "btn ghost more", "data-menu": "1", "aria-label": `Move ${i.key} to another column`, title: "Move to…", ...writingProps(),
-    onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, "⋯");
+    onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, "Move");
 }
 function staleButtons(i) {
   if (claimState(i) !== "stale") return null;
@@ -682,10 +682,17 @@ function drawerSig(i) {
   const lease = cs === "live" ? ago(new Date(i.lease_until) - now()) : cs === "stale" ? ago(now() - new Date(i.lease_until)) : "";
   return [i.id, i.updated_at, i.status, i.assignee, cs, lease, i.needs_human || "", i.title, S.writing].join("|");
 }
+function paintCardSelection() {
+  document.querySelectorAll("#stage .card").forEach((card) => {
+    if (card.dataset.id === S.selected) card.setAttribute("aria-current", "true");
+    else card.removeAttribute("aria-current");
+  });
+}
 function select(id, record = true) {
   S.selected = id;
   const i = S.byId.get(id);
   if (!i) return;
+  paintCardSelection();
   if (layout() === "queue" && !narrow()) { if (record) syncUrl(); render(); return; }
   const d = $("drawer");
   d.replaceChildren(detailEl(i, closeBtn(), "d"));
@@ -703,6 +710,7 @@ function closeDrawer(record = true) {
   syncDrawerModal();
   S.drawerSig = "";
   if (layout() !== "queue") S.selected = null;
+  paintCardSelection();
   if (was && S.opener) {
     const back = document.querySelector(`#stage .card[data-id="${CSS.escape(S.opener)}"], #stage .qopen[data-open="${CSS.escape(S.opener)}"]`);
     (back || $("stage")).focus({ preventScroll: true });
@@ -1139,6 +1147,7 @@ function render(flashId) {
       loadBody(i);
     } else closeDrawer(false);
   }
+  paintCardSelection();
   restoreView(view);
   if (flashId) document.querySelector(`[data-id="${CSS.escape(flashId)}"]`)?.classList.add("flash");
   setBanner(S.error);

@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict');
+const { withBoard } = require('../scripts/board-view-test.cjs');
+withBoard(async ({ page, orbit, url }) => {
+  const issue = orbit('add', 'Interactive card fixture');
+  await page.goto(url);
+  const card = page.getByRole('article', { name: /Interactive card fixture/ });
+  await card.waitFor();
+  const move = card.getByRole('button', { name: /^Move / });
+  assert.equal(await move.textContent(), 'Move');
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await page.mouse.move(0, 0);
+    const before = await card.boundingBox();
+    const plain = await card.evaluate(el => getComputedStyle(el).backgroundColor);
+    await card.hover();
+    assert.notEqual(await card.evaluate(el => getComputedStyle(el).backgroundColor), plain);
+    assert.deepEqual(await card.boundingBox(), before);
+    await card.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await card.getAttribute('aria-current'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await card.getAttribute('aria-current'), null);
+    assert(await card.evaluate(el => document.activeElement === el));
+  }
+  await move.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#drawer.open').count(), 0);
+  await page.keyboard.press('Escape');
+  let release;
+  const held = new Promise(done => { release = done; });
+  await page.route('**/api/move', async route => { await held; await route.continue(); });
+  await move.click();
+  const options = page.locator('.menu button');
+  const names = await options.allTextContents();
+  const index = names.findIndex(name => /in progress/i.test(name));
+  assert(index >= 0, JSON.stringify(names));
+  await options.nth(index).click();
+  await page.waitForFunction(() => document.querySelector('.card .more')?.getAttribute('aria-disabled') === 'true');
+  assert.equal(await move.getAttribute('aria-disabled'), 'true');
+  release();
+  await page.waitForFunction(() => document.querySelector('.card .more')?.getAttribute('aria-disabled') !== 'true');
+}).catch(error => { console.error(error); process.exitCode = 1; });

@@ -314,3 +314,11 @@ dialog.wide .md { max-height: none; font-size: 14px; }
 @media (max-width: 900px) {
   .summaries { margin-left: 16px; margin-right: 16px; }
 }
+
+/* Inset selection leaves dependency outlines and card geometry intact. */
+.card[aria-current="true"], .qrow:has(.qopen[aria-current="true"]) { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (hover: hover) {
+  .card:hover, .qrow:hover { background: color-mix(in srgb, var(--surface) 94%, var(--accent)); }
+  .card .more:hover { background: var(--accent-soft); color: var(--ink); }
+}
+.card .more { flex-shrink: 0; }

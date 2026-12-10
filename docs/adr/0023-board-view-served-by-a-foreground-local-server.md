@@ -276,3 +276,12 @@ The filter disclosure uses a native button with `aria-expanded` and `aria-contro
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 The message uses the entire Board to decide whether open work exists; filters never imply that the Board is caught up. The completed count respects the current Closed window, and older completed work remains reachable through the existing older-results action. The reveal choice lasts until reload.
+
+## Amendment (2026-12-10): narrow-screen detail focus
+
+At widths up to 760px, the Issue detail drawer is a named modal dialog. The
+Board behind it is inert, Tab and Shift+Tab stay within the drawer, and the
+search shortcut does not focus the hidden Board. Nested dialogs keep their
+own focus handling. Closing the drawer returns focus to its opener, or to the
+Board when polling has removed that Issue. Crossing the breakpoint updates
+modal semantics immediately; the desktop drawer stays nonmodal.

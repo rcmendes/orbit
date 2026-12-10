@@ -6,6 +6,7 @@ Orbit uses [cargo-dist](https://axodotdev.github.io/cargo-dist/) for release bui
 
 Entries record what each release delivered. Some name commands that were later retired or renamed; [CHANGELOG.md](../CHANGELOG.md) maps each retired command to its replacement.
 
+- `v0.16.1` — Board view run folder in the tab title and a full-width header line, markdown Issue descriptions, hover outlines for Parent/sub-issues, and Decks
 - `v0.14.0` — `orbit setup mattpocock` makes the `orbit-to-tickets` layout the default for creating tickets; Board view lanes rework (Backlog and Pending lanes with reason chips, collapsible lanes); `[policy.close]` policy-driven closing of Parent Issues
 - `v0.13.1` — `orbit setup mattpocock` links overlays into `.claude/skills/` for Claude Code and omits the commit hint outside a git work tree
 - `v0.13.0` — `orbit doctor`/`orbit capabilities` warn when mattpocock-skills is outside the `mattpocock` profile's tested range; conformance test covering every upstream tracker operation; implement-spec overlay defers `approve` until after merge and fixes the integration branch and implementer naming; overlay guide and worked multi-repo example. Supersedes the untagged 0.12.5–0.12.10 bumps

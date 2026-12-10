@@ -150,9 +150,10 @@ function setData(d) {
   S.prios = [...PRIORITIES];
   for (const i of S.issues) if (!S.prios.includes(i.priority)) S.prios.push(i.priority);
 }
-// The folder `orbit board view` runs in: name in the tab and header, full path under it.
+// The folder `orbit board view` runs in: Orbit leads the tab title, the header keeps the
+// Orbit brand, and the run folder's name and full path get their own full-width line.
 function paintRunFolder(folder) {
-  document.title = `${folder.name} · Orbit`;
+  document.title = `Orbit · ${folder.name}`;
   $("runName").textContent = folder.name;
   const path = $("runPath");
   path.textContent = folder.path; path.title = folder.path;

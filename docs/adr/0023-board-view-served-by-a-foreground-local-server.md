@@ -248,10 +248,11 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
 that `orbit board view` runs in, or `--dir` when given. Outside any Repository
 it is the current folder.
 
-- **Tab title.** `<run folder name> · Orbit`, for example `orbit · Orbit`.
-- **Header.** The `<h1>` shows the run folder name. Under it, a smaller
-  monospace line shows the absolute path, as `pwd` prints it, without `~`
-  shortening. A long path is cut from the left (`…/lab/orbit`), and the full
+- **Tab title.** `Orbit · <run folder name>`, for example `Orbit · orbit`.
+- **Header.** The `<h1>` keeps the Orbit brand ("Orbit board"). The run folder
+  gets its own full-width line under the header: the folder name, then the
+  absolute path in monospace, as `pwd` prints it, without `~` shortening. A
+  path longer than the row is cut from the left (`…/lab/orbit`), and the full
   path appears on hover.
 - **Delivery.** The server sends the name and path in the snapshot response,
   like `closed_window`. The page stays static, so the CSP is unchanged, and the

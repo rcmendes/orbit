@@ -5,6 +5,11 @@ key: ORBIT-215
 type: story
 priority: high
 parent: orbit-ms0vw2
+checkpoint:
+  by: ux-toolbar
+  at: 2026-12-10T21:34:06.549523Z
+  progress: Implemented compact toolbar; browser regression and 25 HTTP/CLI board-view tests pass. Commits e73b471 and 7d6325e await integration.
+  next: Merge into integration/ORBIT-223 and integrated review
 repository: orbit
 assignee:
   name: ux-toolbar
@@ -15,7 +20,7 @@ lease:
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:1
 created_at: 2026-12-10T21:24:24.710071Z
-updated_at: 2026-12-10T21:30:47.721052Z
+updated_at: 2026-12-10T21:34:06.549523Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

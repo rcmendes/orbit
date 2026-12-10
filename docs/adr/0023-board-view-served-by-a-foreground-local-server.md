@@ -292,7 +292,7 @@ modal semantics immediately; the desktop drawer stays nonmodal.
 Issue titles use 14px type on desktop and 16px at widths up to 760px. Narrow
 Queue titles wrap, as do long card keys and badges. Fine-pointer desktop
 controls retain their compact density; coarse-pointer controls have at least
-44px width and height, including icon buttons. Light and dark text, badge, and
+44px width and height, including icon buttons and disclosure summaries. Light and dark text, badge, and
 focus colors retain their existing semantic tokens. Reduced-motion behavior is
 unchanged.
 ## Amendment (2026-12-10): actionable summaries

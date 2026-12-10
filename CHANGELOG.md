@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.1 - 2026-12-10
+
+- Board view shows the run folder: the tab title leads with Orbit (`Orbit · <name>`), the header keeps the Orbit brand, and a full-width line under the header shows the folder name and absolute path.
+- Board view renders Issue descriptions as markdown and opens them in a modal.
+- Board view outlines a card's Parent and sub-issues on hover.
+- Board view "Group into decks" switch piles a Parent Issue's same-lane sub-issues beneath its card (ADR 0023 amendment).
+
 ## 0.14.0 - 2026-12-09
 
 - `orbit setup mattpocock` makes the `orbit-to-tickets` layout the default for creating tickets: the generated publish section in `docs/agents/issue-tracker.md` now prescribes one `orbit batch` plan — spec parent (`type: epic`), a Source Key and `repository` per ticket, `depend` edges, a `ready-for-agent` transition, and a `--dry-run` shown to the user before apply — plus a single-ticket `orbit add` path and a no-`batch` fallback. At project scope it also manages a `Creating Orbit tickets` block in `AGENTS.md` and `CLAUDE.md` under new `ORBIT MATTPOCOCK` markers, so agents turning prompt-driven work into tickets follow the same layout whether or not a skill is running; the block coexists with a harness's `ORBIT INTEGRATION` block in the same file (combined installs compose instead of conflicting), and `--remove` drops only it.

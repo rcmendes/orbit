@@ -272,3 +272,7 @@ Considered and rejected:
 On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
 
 The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. Crossing the responsive breakpoint opens the panel on desktop and closes it on narrow screens.
+## Amendment (2026-12-10): completed-only and empty Boards
+
+When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
+The message uses the entire Board to decide whether open work exists; filters never imply that the Board is caught up. The completed count respects the current Closed window, and older completed work remains reachable through the existing older-results action. The reveal choice lasts until reload.

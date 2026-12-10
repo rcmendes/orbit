@@ -182,6 +182,8 @@ orb-a7b2c9.hxdmqt  ready  P1  issue  api: OIDC callback  ... login flow ...
 
 ### Board view
 
+When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
+
 `orbit board view` serves a kanban of the Board in your browser while the command runs, with two layouts: Columns (drag a card to move it, or walk the grid with the arrow keys) and Queue (a prioritized list with a detail pane). Hovering or focusing an Issue outlines its relations: dependency neighbors in red/green/grey (blocks it, waits on it, related) and its parent and sub-issues in violet. The keyboard covers everything: `/` focuses the filter, `j`/`k` or ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens its move menu, Esc closes, and `?` shows the full shortcut sheet. Every move runs the same `orbit` command you would type, with `--if-version`, so an agent that changed the Issue first wins. Stop it with Ctrl-C.
 
 ```bash

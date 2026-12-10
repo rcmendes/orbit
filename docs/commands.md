@@ -1472,6 +1472,8 @@ collapsed, the browser remembers each lane's state, collapsed lanes still
 accept drops, and ←/→ skips them. The Queue layout groups the same Issues into
 Needs a human, In progress, Up next, Pending, Backlog, and Closed recently.
 
+When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
+
 The Closed columns show only Issues closed within the **Closed window**. The
 page's "Closed:" dropdown offers 24 hours, 3 days, 1 week, 1 month, All, and
 Custom (a from/to date range); the choice is remembered in the browser, "Reset"

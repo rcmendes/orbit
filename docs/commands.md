@@ -1483,6 +1483,15 @@ Needs a human, In progress, Up next, Pending, Backlog, and Closed recently.
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 
+The URL preserves layout, search, Type, Assignee, Repository, Epic, counter filter,
+completed window (including custom dates), completed-work reveal, and selected Issue.
+Reload and browser Back/Forward restore that view. Explicit view changes add history
+entries; search typing replaces the current entry. Invalid or stale filter/Issue
+values are cleared, and malformed date ranges fall back to the saved/team window.
+Custom dates are stored in the URL, not in localStorage. Opening a copied view URL
+still requires the current server token in the tab: authentication remains in the
+fragment/sessionStorage and API header, never query parameters.
+
 The Closed columns show only Issues closed within the **Closed window**. The
 page's "Completed within:" dropdown offers Last 24 hours, Last 3 days, Last week,
 Last month, All time, and Custom (a from/to date range). The choice is remembered

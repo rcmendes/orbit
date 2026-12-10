@@ -288,8 +288,8 @@ How far back the Board view draws closed Issues, measured from each Issue's
 `resolved_at`. A duration (`24h`, `3d`, `1w`, `30d`) or `all`. The Board sets a
 team default (`[board_view] closed_window`, built-in `14d`); each viewer can
 override it with the **Completed within:** picker, return with **Use team default**,
-and may pick an absolute date range for the current
-session. It is a display filter only: hidden closed Issues still count in
+and may pick an absolute date range kept in the URL for reload and browser
+history (never in localStorage). It is a display filter only: hidden closed Issues still count in
 rollups, Blocked-by lists, and Ready logic.
 _Avoid_: Retention, archive threshold, history limit
 

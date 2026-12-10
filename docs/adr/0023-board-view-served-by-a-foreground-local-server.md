@@ -164,8 +164,8 @@ The fixed 14-day window and the "Show all closed" checkbox are replaced by a
 - **One window, both layouts, both categories.** It governs the Done column in
   Columns and Closed recently in Queue, and `done` and `canceled` share it.
 - **Header dropdown "Completed within:"** with `Last 24 hours`, `Last 3 days`,
-  `Last week`, `Last month`, `All time`, and `Custom…`. Custom is an absolute from–to date range, kept for the
-  current session only and never saved.
+  `Last week`, `Last month`, `All time`, and `Custom…`. Custom is an absolute from–to date range, kept in the URL for reload and
+  history restoration, never in localStorage.
 - **Three layers.** Built-in default `14d`; a team default in the Board config,
   `[board_view] closed_window = "14d"` (`<N>h|d|w` or `"all"`; a value outside
   the presets appears as an extra dropdown entry); and a per-viewer choice kept
@@ -275,7 +275,7 @@ The filter disclosure uses a native button with `aria-expanded` and `aria-contro
 ## Amendment (2026-12-10): completed-only and empty Boards
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
-The message uses the entire Board to decide whether open work exists; filters never imply that the Board is caught up. The completed count respects the current Closed window, and older completed work remains reachable through the existing older-results action. The reveal choice lasts until reload.
+The message uses the entire Board to decide whether open work exists; filters never imply that the Board is caught up. The completed count respects the current Closed window, and older completed work remains reachable through the existing older-results action. The reveal choice is kept in the URL for reload and history restoration.
 
 ## Amendment (2026-12-10): narrow-screen detail focus
 
@@ -306,3 +306,21 @@ close. Selecting any counter filters the Board; a selected zero-count counter
 stays visibly pressed. Counts describe the full Board, independently of other
 filters. On narrow screens, Counter details is inside **Filters**.
 
+
+## Amendment (2026-12-10): URL view state
+
+The URL preserves layout, search, Type, Assignee, Repository, Epic, counter filter,
+completed window (including custom dates), completed-work reveal, and selected Issue.
+Reload and browser Back/Forward restore that view. Explicit view changes add history
+entries; search typing replaces the current entry. Invalid or stale filter/Issue
+values are cleared, and malformed date ranges fall back to the saved/team window.
+Custom dates are stored in the URL, not in localStorage. Opening a copied view URL
+still requires the current server token in the tab: authentication remains in the
+fragment/sessionStorage and API header, never query parameters.
+
+The URL uses `layout`, `q`, `type`, `assignee`, `repository`, `epic`, `pulse`,
+`window` (a duration, `all`, or `custom` with `from`/`to`), `issue`,
+`detail=1` for an open drawer, and `completed=1` for revealed completed work.
+Queue may select its first visible Issue without opening a drawer. Restoration
+normalizes the current history entry and never adds another entry. Snapshot
+refreshes normalize selection without adding history.

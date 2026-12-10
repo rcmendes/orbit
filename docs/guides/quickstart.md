@@ -182,6 +182,8 @@ orb-a7b2c9.hxdmqt  ready  P1  issue  api: OIDC callback  ... login flow ...
 
 ### Board view
 
+Filters, selected Issue, completed window, and layout are kept in the URL. Reload or use browser Back/Forward to restore the view. Typing a search replaces the current history entry; other view changes add entries. A copied view URL still needs the server token in the receiving tab.
+
 Issue titles grow on narrow screens and wrap in Queue. Touch controls provide at least 44px targets while desktop controls stay compact.
 Use **Completed within:** to choose a recent window, **All time**, or a custom date range. **Use team default** restores the configured window. **Show N older completed Issues** reveals work outside the window; done and canceled Issues share it.
 

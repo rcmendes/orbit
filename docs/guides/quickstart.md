@@ -189,6 +189,8 @@ orbit board view            # opens http://127.0.0.1:<port>/#token=...
 orbit board view --no-open --port 8080 --by maria
 ```
 
+On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
+
 Security: the server listens on `127.0.0.1` only, and every API call needs the per-run token from the printed URL, so other web pages and sites cannot read or move your Board. The token in the printed URL is the only credential; `--no-open` keeps it out of the browser-launch command line. See [ADR 0023](../../docs/adr/0023-board-view-served-by-a-foreground-local-server.md).
 
 Verify Board health, its branch, and uncommitted changes. If a Claude SessionStart hook is configured, `doctor` also warns when `orbit` is not the binary on `PATH`. From a Board anchor or member Repository it also names the resolved Board, checks Repository discovery and cached Issue freshness, and reports migration remnants, sync conflicts, and agent setup drift with a safe next action:

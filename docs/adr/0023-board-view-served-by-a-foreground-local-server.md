@@ -266,3 +266,9 @@ Considered and rejected:
   Parent drop on Done.
 - **Literal `pwd` as the run folder.** Running from `orbit/src` would title the
   tab "src". The Repository or worktree root tells two open tabs apart.
+
+## Amendment (2026-12-10): compact toolbar
+
+On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
+
+The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. Crossing the responsive breakpoint opens the panel on desktop and closes it on narrow screens.

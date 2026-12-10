@@ -61,3 +61,15 @@ truth. See `src/index.rs` and the `orbit index` command.
 Threshold rationale for future Boards: below ~5k Tasks the plain scan keeps
 reads well under ~400 ms end-to-end and the index is unnecessary overhead;
 that is why the module stays opt-in rather than automatic.
+
+## Optional Board view browser regression checks
+
+The checks in `tests/board-view-*.cjs` use the rendered page against a disposable
+Board. Build the binary with `cargo build --bin orbit`, then run, for example,
+`node tests/board-view-toolbar.cjs` with Playwright available in Node's module
+search path (`NODE_PATH` can point at an existing installation). These checks
+are optional and are not part of `cargo test` or CI.
+
+`ORBIT_BIN` selects another built binary; `PLAYWRIGHT_CHROMIUM_EXECUTABLE`
+selects an existing Chromium executable when Playwright's default browser is
+unavailable. No browser or dependency is installed by the test runner.

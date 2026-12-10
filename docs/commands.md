@@ -1459,6 +1459,8 @@ active drop over a lease-free Assignee, always after that server-side check,
 ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens the move menu,
 Esc closes, and `?` shows the shortcut sheet. Stop with Ctrl-C.
 
+On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
+
 The Columns layout lanes are **Backlog** (`todo`-category Statuses that are
 neither the Ready Status nor a hold Status — the `todo` Status in the shipped
 Workflows; dropping here runs `defer`), **Pending** (open, not-started Issues

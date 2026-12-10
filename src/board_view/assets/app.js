@@ -400,6 +400,17 @@ document.addEventListener("keydown", (e) => {
     if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
   }
   if (menuEl) return;
+  if (drawerModal()) {
+    if (e.key === "Tab") {
+      const stops = [...$("drawer").querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter((el) => el.getClientRects().length);
+      const at = stops.indexOf(document.activeElement);
+      if (at < 0 || (e.shiftKey ? at === 0 : at === stops.length - 1)) {
+        e.preventDefault();
+        (e.shiftKey ? stops.at(-1) : stops[0])?.focus();
+      }
+    }
+    if (e.key === "/") return; // Search is behind the modal drawer.
+  }
   const t = e.target;
   const typing = t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable);
   if (typing) return;
@@ -645,6 +656,24 @@ async function loadBody(i) {
   } catch {}
 }
 const narrow = () => matchMedia("(max-width: 760px)").matches;
+const drawerModal = () => narrow() && $("drawer").classList.contains("open");
+function syncDrawerModal() {
+  const modal = drawerModal();
+  const d = $("drawer");
+  document.querySelector(".app").inert = modal;
+  if (modal) {
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    if (!d.contains(document.activeElement) && !$("dlg").open) d.querySelector("h3")?.focus();
+  } else {
+    d.removeAttribute("role");
+    d.removeAttribute("aria-modal");
+  }
+}
+matchMedia("(max-width: 760px)").addEventListener("change", syncDrawerModal);
+document.addEventListener("focusin", (e) => {
+  if (drawerModal() && !$("dlg").open && !$("drawer").contains(e.target)) $("drawer").querySelector("h3")?.focus();
+});
 const closeBtn = () => h("button", { class: "btn ghost push", onclick: closeDrawer, "data-act": "close", "aria-label": "Close" }, "✕");
 // What about the open drawer Issue would force a rebuild: version, claim text, write state.
 function drawerSig(i) {
@@ -661,6 +690,7 @@ function select(id) {
   d.replaceChildren(detailEl(i, closeBtn(), "d"));
   S.drawerSig = drawerSig(i);
   d.classList.add("open");
+  syncDrawerModal();
   loadBody(i);
   d.querySelector("h3")?.focus();
 }
@@ -668,11 +698,12 @@ function closeDrawer() {
   const d = $("drawer");
   const was = d.classList.contains("open");
   d.classList.remove("open");
+  syncDrawerModal();
   S.drawerSig = "";
   if (layout() !== "queue") S.selected = null;
   if (was && S.opener) {
     const back = document.querySelector(`#stage .card[data-id="${CSS.escape(S.opener)}"], #stage .qopen[data-open="${CSS.escape(S.opener)}"]`);
-    if (back) back.focus({ preventScroll: true });
+    (back || $("stage")).focus({ preventScroll: true });
     S.opener = null;
   }
 }

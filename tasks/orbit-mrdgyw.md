@@ -5,6 +5,11 @@ key: ORBIT-217
 type: bug
 priority: high
 parent: orbit-ms0vw2
+checkpoint:
+  by: ux-drawer
+  at: 2026-12-10T21:34:06.881279Z
+  progress: Implemented and committed mobile modal focus containment, breakpoint handling, and safe opener fallback; browser regression and 25 board-view HTTP tests pass.
+  next: Integrate commits 4208945 and 5a364ff, review together with remaining UX changes.
 repository: orbit
 assignee:
   name: ux-drawer
@@ -15,7 +20,7 @@ lease:
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:3
 created_at: 2026-12-10T21:24:24.963174Z
-updated_at: 2026-12-10T21:30:55.524384Z
+updated_at: 2026-12-10T21:34:06.881279Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

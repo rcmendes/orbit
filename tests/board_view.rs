@@ -21,7 +21,11 @@ impl Drop for Server {
 }
 
 fn start(repo: &TestRepo) -> Server {
-    let mut command = repo.orbit_command(&[
+    start_in(repo, repo.path(), &[])
+}
+
+fn start_in(repo: &TestRepo, cwd: &std::path::Path, extra: &[&str]) -> Server {
+    let mut args = vec![
         "board",
         "view",
         "--no-open",
@@ -29,8 +33,11 @@ fn start(repo: &TestRepo) -> Server {
         "0",
         "--by",
         "tester",
-    ]);
+    ];
+    args.extend_from_slice(extra);
+    let mut command = repo.orbit_command(&args);
     command
+        .current_dir(cwd)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
@@ -232,6 +239,73 @@ fn snapshot_requires_token() {
     let value: Value = serde_json::from_str(&body).unwrap();
     assert!(value["issues"][0].get("moves").is_some(), "{body}");
     assert_eq!(value["viewer"], "tester");
+}
+
+fn run_folder(server: &Server) -> Value {
+    let (status, _, body) = api(server, "/api/snapshot", &[]);
+    assert_eq!(status, 200, "{body}");
+    serde_json::from_str::<Value>(&body).unwrap()["run_folder"].clone()
+}
+
+fn canonical(path: &std::path::Path) -> String {
+    std::fs::canonicalize(path)
+        .unwrap()
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[test]
+fn run_folder_is_the_repository_root_from_a_subfolder() {
+    let repo = repo_with_issue();
+    let sub = repo.path().join("src").join("deep");
+    std::fs::create_dir_all(&sub).unwrap();
+    let server = start_in(&repo, &sub, &[]);
+    let folder = run_folder(&server);
+    let root = canonical(repo.path());
+    assert_eq!(folder["path"], root.as_str());
+    assert_eq!(
+        folder["name"],
+        std::path::Path::new(&root)
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+    );
+}
+
+#[test]
+fn run_folder_is_the_worktree_root_inside_a_worktree() {
+    let repo = repo_with_issue();
+    let worktree = repo.path().join(".worktrees").join("orbit-abc");
+    let out = repo.git(&[
+        "worktree",
+        "add",
+        "-q",
+        worktree.to_str().unwrap(),
+        "-b",
+        "wt",
+    ]);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let server = start_in(&repo, &worktree, &[]);
+    let folder = run_folder(&server);
+    assert_eq!(folder["path"], canonical(&worktree).as_str());
+    assert_eq!(folder["name"], "orbit-abc");
+}
+
+#[test]
+fn run_folder_is_the_dir_override_when_given() {
+    let repo = repo_with_issue();
+    let elsewhere = tempfile::tempdir().unwrap();
+    let server = start_in(
+        &repo,
+        elsewhere.path(),
+        &["--dir", repo.path().to_str().unwrap()],
+    );
+    assert_eq!(run_folder(&server)["path"], canonical(repo.path()).as_str());
 }
 
 #[test]

@@ -28,6 +28,7 @@ struct Ctx {
     viewer: String,
     workflow: Value,
     closed_window: String,
+    run_folder: Value,
 }
 
 pub fn serve(dir: Option<&Path>, args: &BoardViewArgs, json_mode: bool) -> Result<()> {
@@ -47,6 +48,10 @@ pub fn serve(dir: Option<&Path>, args: &BoardViewArgs, json_mode: bool) -> Resul
             .closed_window
             .as_deref(),
     );
+
+    let cwd = std::env::current_dir()
+        .map_err(|error| OrbitError::io("read the current folder", error))?;
+    let run_folder = run_folder_json(&run_folder(dir.as_deref(), &cwd));
 
     let listener = TcpListener::bind(("127.0.0.1", args.port))
         .map_err(|error| OrbitError::io("bind the Board view port", error))?;
@@ -73,6 +78,7 @@ pub fn serve(dir: Option<&Path>, args: &BoardViewArgs, json_mode: bool) -> Resul
         viewer,
         workflow,
         closed_window,
+        run_folder,
     };
     for stream in listener.incoming() {
         match stream {
@@ -176,7 +182,7 @@ fn snapshot(ctx: &Ctx, request: &Request) -> Response {
     }
     let mut response = Response::json(
         200,
-        &json!({"viewer": ctx.viewer, "workflow": ctx.workflow, "columns": plan::columns(&ctx.workflow), "closed_window": ctx.closed_window, "issues": issues}),
+        &json!({"viewer": ctx.viewer, "workflow": ctx.workflow, "columns": plan::columns(&ctx.workflow), "closed_window": ctx.closed_window, "run_folder": ctx.run_folder, "issues": issues}),
     );
     let etag = format!(
         "\"{}\"",
@@ -224,6 +230,24 @@ fn cli_data(exe: &Path, dir: Option<&Path>, args: &[&str]) -> std::result::Resul
     }
 }
 
+/// The folder the Board view names in its title and header: `--dir` when given,
+/// else the Repository or worktree root holding `cwd`, else `cwd` itself.
+fn run_folder(dir: Option<&Path>, cwd: &Path) -> PathBuf {
+    match dir {
+        // Display only: an unresolvable --dir still names something, and Board discovery reports the real error.
+        Some(dir) => std::fs::canonicalize(cwd.join(dir)).unwrap_or_else(|_| cwd.join(dir)),
+        None => crate::git::toplevel_containing(cwd).unwrap_or_else(|| cwd.to_path_buf()),
+    }
+}
+
+fn run_folder_json(path: &Path) -> Value {
+    let full = path.to_string_lossy();
+    let name = path
+        .file_name()
+        .map_or_else(|| full.to_string(), |n| n.to_string_lossy().into_owned());
+    json!({"name": name, "path": full})
+}
+
 fn open_browser(url: &str) {
     let mut command = if cfg!(target_os = "macos") {
         let mut c = std::process::Command::new("open");
@@ -240,5 +264,25 @@ fn open_browser(url: &str) {
     };
     if let Err(error) = command.spawn() {
         eprintln!("orbit board view: could not open a browser: {error}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_folder_outside_any_repository_is_the_current_folder() {
+        let cwd = tempfile::tempdir().unwrap();
+        assert_eq!(run_folder(None, cwd.path()), cwd.path());
+    }
+
+    #[test]
+    fn run_folder_json_names_the_last_segment_or_the_root() {
+        assert_eq!(
+            run_folder_json(Path::new("/work/lab/orbit")),
+            json!({"name": "orbit", "path": "/work/lab/orbit"})
+        );
+        assert_eq!(run_folder_json(Path::new("/"))["name"], "/");
     }
 }

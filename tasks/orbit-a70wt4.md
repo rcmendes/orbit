@@ -1,7 +1,8 @@
 ---
 title: 'Board view: Compact the board toolbar on narrow screens'
-status: in_progress
+status: done
 key: ORBIT-215
+resolution: completed
 type: story
 priority: high
 parent: orbit-ms0vw2
@@ -11,16 +12,11 @@ checkpoint:
   progress: Implemented and merged into integration/ORBIT-223; combined browser regression passes.
   next: Await final integrated review and repository checks.
 repository: orbit
-assignee:
-  name: ux-toolbar
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T21:30:47.721052Z
-  lease_until: 2026-12-10T22:00:47.721052Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:1
 created_at: 2026-12-10T21:24:24.710071Z
-updated_at: 2026-12-10T21:35:44.627483Z
+updated_at: 2026-12-10T21:51:40.031648Z
+resolved_at: 2026-12-10T21:51:40.031648Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

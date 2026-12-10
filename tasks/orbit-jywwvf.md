@@ -6,6 +6,11 @@ type: story
 priority: medium
 labels:
 - enhancement
+checkpoint:
+  by: claude
+  at: 2026-12-10T19:47:10.894631Z
+  progress: Implemented and committed on ticket/orbit-jywwvf; tests, clippy, and browser checks (subfolder, worktree) pass
+  next: Open PR, then done after merge
 component: board
 repository: orbit
 assignee:
@@ -17,7 +22,7 @@ lease:
 reporter: rodrigomendes
 source_key: grill:2026-12-10:run-folder
 created_at: 2026-12-10T19:31:58.296558Z
-updated_at: 2026-12-10T19:39:27.386242Z
+updated_at: 2026-12-10T19:47:10.894631Z
 ---
 
 Spec: ADR 0023 amendment (2026-12-10) "Decks, and the run folder in the title and header", Run folder part.

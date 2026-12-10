@@ -8,7 +8,7 @@ repository: orbit
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:epic
 created_at: 2026-12-10T21:26:25.164365Z
-updated_at: 2026-12-10T21:26:25.164365Z
+updated_at: 2026-12-10T21:27:44.063541Z
 ---
 
 Deliver the eight approved improvements from the 2026-12-10 ui-ux-pro-max review of orbit board view.
@@ -22,7 +22,7 @@ Acceptance criteria
 
 Preserve the existing palette, system fonts, and dependency-free UI.
 
-Existing issues awaiting parent assignment (CLI currently has no reparent operation):
+Child issues:
 - ORBIT-215
 - ORBIT-216
 - ORBIT-217

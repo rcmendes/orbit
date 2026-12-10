@@ -8,7 +8,8 @@ repository: orbit
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:2
 created_at: 2026-12-10T21:24:24.849847Z
-updated_at: 2026-12-10T21:24:24.849847Z
+updated_at: 2026-12-10T21:27:44.063541Z
+parent: orbit-ms0vw2
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

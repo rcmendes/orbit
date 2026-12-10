@@ -1,7 +1,8 @@
 ---
 title: 'Board view: Contain focus in the mobile issue detail drawer'
-status: in_progress
+status: done
 key: ORBIT-217
+resolution: completed
 type: bug
 priority: high
 parent: orbit-ms0vw2
@@ -11,16 +12,11 @@ checkpoint:
   progress: Implemented and merged into integration/ORBIT-223; combined browser regression passes.
   next: Await final integrated review and repository checks.
 repository: orbit
-assignee:
-  name: ux-drawer
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T21:30:55.524384Z
-  lease_until: 2026-12-10T22:00:55.524384Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:3
 created_at: 2026-12-10T21:24:24.963174Z
-updated_at: 2026-12-10T21:35:45.157626Z
+updated_at: 2026-12-10T21:51:40.245882Z
+resolved_at: 2026-12-10T21:51:40.245882Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

@@ -1,6 +1,6 @@
 ---
 title: 'Board view: group a Parent and its same-lane sub-issues into a Deck'
-status: ready
+status: in_progress
 key: ORBIT-212
 type: story
 priority: medium
@@ -8,10 +8,16 @@ labels:
 - enhancement
 component: board
 repository: orbit
+assignee:
+  name: claude
+  kind: agent
+lease:
+  claimed_at: 2026-12-10T19:34:40.305344Z
+  lease_until: 2026-12-10T20:04:40.305344Z
 reporter: rodrigomendes
 source_key: grill:2026-12-10:decks
 created_at: 2026-12-10T19:31:58.130214Z
-updated_at: 2026-12-10T19:31:58.130214Z
+updated_at: 2026-12-10T19:34:40.305344Z
 ---
 
 Spec: ADR 0023 amendment (2026-12-10) "Decks, and the run folder in the title and header", and **Deck** in GLOSSARY.md. Client-only change in src/board_view/assets/app.js and app.css.

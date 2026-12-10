@@ -1,7 +1,8 @@
 ---
 title: 'Board view: Prioritize actionable board counters'
-status: in_progress
+status: done
 key: ORBIT-218
+resolution: completed
 type: story
 priority: medium
 parent: orbit-ms0vw2
@@ -11,16 +12,11 @@ checkpoint:
   progress: Implemented three primary union counters and secondary individual filters; browser red-green and 25 board-view tests pass. Commits 6e2b7a4 and 512a4db.
   next: Integrate and review
 repository: orbit
-assignee:
-  name: ux-counters
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T21:35:01.974567Z
-  lease_until: 2026-12-10T22:05:01.974567Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:4
 created_at: 2026-12-10T21:24:25.076307Z
-updated_at: 2026-12-10T21:37:20.694484Z
+updated_at: 2026-12-10T21:51:40.330929Z
+resolved_at: 2026-12-10T21:51:40.330929Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

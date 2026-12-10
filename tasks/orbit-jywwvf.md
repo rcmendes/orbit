@@ -1,7 +1,8 @@
 ---
 title: 'Board view: show the run folder in the tab title and header'
-status: in_progress
+status: done
 key: ORBIT-213
+resolution: completed
 type: story
 priority: medium
 labels:
@@ -13,16 +14,11 @@ checkpoint:
   next: Open PR, then done after merge
 component: board
 repository: orbit
-assignee:
-  name: claude
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T19:39:27.386242Z
-  lease_until: 2026-12-10T20:09:27.386242Z
 reporter: rodrigomendes
 source_key: grill:2026-12-10:run-folder
 created_at: 2026-12-10T19:31:58.296558Z
-updated_at: 2026-12-10T19:47:10.894631Z
+updated_at: 2026-12-10T19:49:19.926391Z
+resolved_at: 2026-12-10T19:49:19.926391Z
 ---
 
 Spec: ADR 0023 amendment (2026-12-10) "Decks, and the run folder in the title and header", Run folder part.

@@ -1,4 +1,4 @@
-// Optional browser checks: NODE_PATH=<playwright node_modules> node tests/board-view-*.cjs
+// Single browser check example: NODE_PATH=<playwright node_modules> node tests/board-view-toolbar.cjs
 const { execFileSync, spawn } = require('node:child_process');
 const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');

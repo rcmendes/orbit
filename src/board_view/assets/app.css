@@ -249,3 +249,15 @@ dialog .keys dd { margin: 0; color: var(--ink-2); }
 .md a { color: inherit; text-decoration: underline; }
 dialog.wide { width: min(900px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 48px); overflow: auto; }
 dialog.wide .md { max-height: none; font-size: 14px; }
+
+/* Decks (ADR 0023 amendment) */
+.deckswitch { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.deckswitch:has(input:disabled) { opacity: .5; }
+.deck { display: flex; flex-direction: column; gap: 6px; }
+.deck:not(.open) { position: relative; margin-bottom: 8px; }
+.deck:not(.open) > .card { box-shadow: 0 3px 0 -1px var(--surface), 0 4px 0 -1px var(--line), 0 7px 0 -2px var(--surface), 0 8px 0 -2px var(--line); }
+.deck:not(.open) > .deckcount { position: absolute; bottom: 10px; right: 10px; }
+.deck > .humanbar, .deck > .claimbar { margin: 0; border-radius: 5px; }
+.deckcount { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2); }
+.deck.open > .card .head::after { content: "▾"; color: var(--ink-3); }
+.deckmember { margin-left: calc(var(--depth) * 14px); }

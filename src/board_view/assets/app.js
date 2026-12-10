@@ -64,6 +64,8 @@ const S = {
   q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
   selected: null, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
+  decks: (() => { try { return localStorage.getItem("orbit.decks") === "1"; } catch { return false; } })(),
+  spread: new Map(), // deck top id -> viewer's choice this session; absent = closed unless a search match opens it
 };
 function layout() {
   const q = new URLSearchParams(location.search).get("layout");
@@ -667,9 +669,10 @@ function closeDrawer() {
 }
 
 // ---------- filtering ----------
+const textMatch = (i, q) => `${i.key} ${i.title} ${(i.labels || []).join(" ")} ${i.assignee || ""}`.toLowerCase().includes(q);
 function passFilters(i) {
   const q = S.q.toLowerCase();
-  if (q && !`${i.key} ${i.title} ${(i.labels || []).join(" ")} ${i.assignee || ""}`.toLowerCase().includes(q)) return false;
+  if (q && !textMatch(i, q)) return false;
   if (S.type && i.type !== S.type) return false;
   if (S.repo && (i.repository || "(board-wide)") !== S.repo) return false;
   if (S.who === "~none" && i.assignee) return false;
@@ -788,7 +791,7 @@ function draggableProps(i) {
 const stateClass = (i) => ({ live: "is-live", stale: "is-stale" })[claimState(i)] || "";
 
 // ---------- Columns layout ----------
-function cardEl(i, col) {
+function cardEl(i, col, deck) {
   const cancelled = catOf(i.status) === "canceled";
   // In Pending, "Status: ready" so the chip is not read as the Ready condition.
   const chip = cancelled ? "Cancelled" : col.id === "pending" ? statusText(i) : i.status !== col.home ? label(i.status) : null;
@@ -797,10 +800,13 @@ function cardEl(i, col) {
   const why = col.id === "ready" ? notReadyReason(i) : null;
   const whyId = why ? `nr-${i.id}` : null;
   const open = () => { S.opener = i.id; select(i.id); };
+  // A Deck's top card: the title opens the drawer, the rest of the card spreads or closes the pile.
+  const deckNote = deck ? `, deck of ${deck.n} more ${deck.n === 1 ? "card" : "cards"}, ${deck.open ? "spread" : "closed"}` : "";
   return h("article", { class: `card ${stateClass(i)} ${humanClass(i)} ${cancelled ? "cancelled" : ""} ${S.writeId === i.id ? "busy" : ""}`, tabindex: 0,
-    "aria-label": `${i.key}: ${i.title}`, "aria-describedby": stateIds(i, whyId, badgeId),
+    "aria-label": `${i.key}: ${i.title}${deckNote}`, "aria-describedby": stateIds(i, whyId, badgeId),
     ...edgeProps(i), ...draggableProps(i),
-    onclick: open, onkeydown: (e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter") open(); if (e.key === "m") moveMenu(i, e.currentTarget); } },
+    onclick: deck ? (e) => (e.target.closest(".title") ? open() : deck.toggle()) : open,
+    onkeydown: (e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter") open(); if (deck && e.key === " ") { e.preventDefault(); deck.toggle(); } if (e.key === "m") moveMenu(i, e.currentTarget); } },
     claimBar(i), humanBar(i),
     h("div", { class: "head" }, typeGlyph(i.type), h("span", { class: "key" }, i.key), prioGlyph(i.priority), chip ? h("span", { class: "chip status" }, chip) : null, moreBtn(i)),
     h("div", { class: "title" }, i.title),
@@ -826,7 +832,7 @@ function notReadyReason(i) {
 function colsKeys(e) {
   const card = e.target.closest?.(".card");
   if (!card || e.target !== card) return;
-  const list = card.parentElement;
+  const list = card.closest(".list");
   const cards = [...list.querySelectorAll(".card")];
   const at = cards.indexOf(card);
   const step = { ArrowDown: 1, ArrowUp: -1, j: 1, k: -1 }[e.key];
@@ -841,6 +847,38 @@ function colsKeys(e) {
       if (next.length) { next[Math.min(at, next.length - 1)].focus(); return; }
     }
   }
+}
+// ---------- Decks (ADR 0023 amendment) ----------
+// Per lane: a card whose Parent is not in the lane is a top; descendants reached through lane Parents ride beneath it.
+// shortcut: a Parent cycle would hide its members; orbit rejects cycles, so no guard here.
+function deckSlots(items) {
+  const inLane = new Set(items.map((i) => i.id)), kids = new Map();
+  const inChain = (i) => i.parent && inLane.has(i.parent);
+  for (const i of items) if (inChain(i)) kids.set(i.parent, [...(kids.get(i.parent) || []), i]);
+  const walk = (p, depth) => (kids.get(p.id) || []).flatMap((c) => [{ i: c, depth }, ...walk(c, depth + 1)]);
+  return items.filter((i) => !inChain(i)).map((top) => ({ top, members: walk(top, 1) }));
+}
+function toggleDeck(id, open) {
+  S.spread.set(id, !open);
+  render();
+  document.querySelector(`.deckcount[data-deck="${CSS.escape(id)}"], .card[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+}
+function deckEl({ top, members }, col) {
+  if (!members.length) return cardEl(top, col);
+  const q = S.q.toLowerCase(), n = members.length;
+  const open = S.spread.get(top.id) ?? (q !== "" && members.some((m) => textMatch(m.i, q)));
+  const info = { n, open, toggle: () => toggleDeck(top.id, open) };
+  if (open) {
+    return h("div", { class: "deck open", role: "group", "aria-label": `${top.key} deck` }, cardEl(top, col, info),
+      members.map(({ i, depth }) => h("div", { class: "deckmember", style: { "--depth": depth } }, cardEl(i, col))));
+  }
+  const hidden = members.map((m) => m.i);
+  const human = hidden.filter(showsHumanBand), stale = hidden.filter((i) => claimState(i) === "stale");
+  return h("div", { class: `deck ${human.length ? "needs-human" : ""}` }, cardEl(top, col, info),
+    h("button", { class: "deckcount", "data-deck": top.id, "aria-expanded": "false", "aria-label": `${top.key}: ${n} more ${n === 1 ? "card" : "cards"}, spread`,
+      onclick: info.toggle }, `+${n}`),
+    human.length ? h("div", { class: "humanbar" }, `Needs a human: ${human.map((i) => i.key).join(", ")}`) : null,
+    stale.length ? h("div", { class: "claimbar stale" }, `Stale: ${stale.map((i) => i.key).join(", ")}`) : null);
 }
 function renderColumns(stage, list) {
   const cols = columns().map((col) => {
@@ -858,7 +896,7 @@ function renderColumns(stage, list) {
         h("span", { class: "n" }, col.id === "ready" ? `${items.length} · ${items.filter(readyForAgents).length} for agents` : items.length),
         h("button", { class: "btn ghost push", onclick: () => { setCollapsed(col.id, true); render(); } }, "Hide")),
       h("p", { class: "why" }, idle),
-      h("div", { class: "list" }, items.map((i) => cardEl(i, col)), col.id === "done" ? olderFooter() : null)), col.id);
+      h("div", { class: "list" }, (S.decks ? deckSlots(items).map((s) => deckEl(s, col)) : items.map((i) => cardEl(i, col))), col.id === "done" ? olderFooter() : null)), col.id);
     zone.dataset.idle = idle;
     return zone;
   });
@@ -999,6 +1037,9 @@ function render(flashId) {
   if (!S.wf) return;
   const v = layout();
   $("layout").replaceChildren(...Object.entries(LAYOUTS).map(([k, name]) => h("button", { role: "radio", "aria-checked": String(k === v), onclick: () => setLayout(k) }, name)));
+  $("decks").checked = S.decks;
+  $("decks").disabled = v === "queue";
+  $("deckswitch").title = v === "queue" ? "Decks apply to the Columns layout" : "";
   const list = visible();
   const view = saveView();
   const d = $("drawer");
@@ -1037,6 +1078,11 @@ function setLayout(name) {
 }
 
 // ---------- start ----------
+$("decks").addEventListener("change", (e) => {
+  S.decks = e.target.checked;
+  try { localStorage.setItem("orbit.decks", S.decks ? "1" : "0"); } catch {}
+  render();
+});
 $("shortcuts").addEventListener("click", shortcutsDlg);
 if (!TOKEN) setBanner(NO_TOKEN);
 else refresh();

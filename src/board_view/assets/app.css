@@ -307,3 +307,10 @@ dialog.wide .md { max-height: none; font-size: 14px; }
   }
   .deckswitch { padding: 0 4px; }
 }
+
+.summaries { align-self: flex-start; margin: 8px 20px 0; flex-wrap: wrap; flex-shrink: 0; }
+.counterdetails summary { cursor: pointer; padding: 4px; color: var(--ink-2); }
+.counterdetails .pulse { flex-wrap: wrap; margin-top: 4px; }
+@media (max-width: 900px) {
+  .summaries { margin-left: 16px; margin-right: 16px; }
+}

@@ -789,6 +789,8 @@ function renderClosedWin() {
 }
 // The header pills; one at a time filters the board.
 const PULSES = {
+  ready: { text: "Ready", test: (i) => readyForAgents(i) || readyForHuman(i) },
+  attention: { text: "Needs attention", test: (i) => !!needsHuman(i) || claimState(i) === "stale" || !!i.eligible_for_close, tone: "warn" },
   agents: { text: "ready for agents", test: readyForAgents },
   forhuman: { text: "ready for a human", test: readyForHuman },
   human: { test: (i) => !!needsHuman(i), tone: "human" },
@@ -1017,11 +1019,13 @@ function paintFilterSummary() {
 }
 function renderControls() {
   const all = S.issues;
-  $("pulse").replaceChildren(...Object.entries(PULSES).map(([k, p]) => {
-    const n = all.filter(p.test).length;
+  const counter = (k, title) => {
+    const p = PULSES[k], n = all.filter(p.test).length;
     const text = k === "human" ? `${n === 1 ? "needs" : "need"} a human` : p.text;
-    return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; renderControls(); render(); } }, h("b", {}, n), text);
-  }));
+    return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; renderControls(); render(); } }, h("b", {}, n), " ", title || text);
+  };
+  $("summaries").replaceChildren(...["ready", "active", "attention"].map((k) => counter(k, k === "active" ? "Active" : null)));
+  $("pulse").replaceChildren(...["agents", "forhuman", "human", "active", "claimed", "stale", "close"].map((k) => counter(k)));
   $("me").replaceChildren(ring({ assignee: S.viewer, assignee_kind: "human" }), `Acting as ${S.viewer}`);
   // Rebuilding the filters while the viewer types would drop focus and the caret.
   renderClosedWin();

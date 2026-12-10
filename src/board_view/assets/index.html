@@ -16,12 +16,13 @@
 
   </header>
   <div class="runinfo"><span class="runname" id="runName">Orbit board</span><span class="path"><span dir="ltr" id="runPath"></span></span></div>
+  <div class="pulse summaries" id="summaries" aria-label="Board summary"></div>
   <div class="filters" role="search" aria-label="Filters">
     <span id="query"></span>
     <button class="btn filtertoggle" id="filtertoggle" aria-expanded="false" aria-controls="secondary">Filters</button>
     <button class="btn" id="clearfilters" hidden>Clear filters</button>
     <div class="secondary" id="secondary">
-      <div class="pulse" id="pulse"></div>
+      <details class="counterdetails"><summary>Counter details</summary><div class="pulse" id="pulse"></div></details>
       <span id="filters" class="fctl"></span><span class="cw" id="closedwin"></span>
     <label class="deckswitch" id="deckswitch"><input type="checkbox" id="decks"> Group into decks</label>
     <button class="btn ghost" id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>

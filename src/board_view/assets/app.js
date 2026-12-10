@@ -262,7 +262,14 @@ function relatedOf(i) {
   return out;
 }
 const externalOf = (i) => (i.links || []).map(extRef).filter(Boolean);
-const EDGE_TEXT = { up: "blocks it", down: "waits on it", rel: "related", self: "selected Issue" };
+const EDGE_TEXT = { up: "blocks it", down: "waits on it", rel: "related", parent: "parent Issue", sub: "sub-issue", self: "selected Issue" };
+// Family edges: every ancestor and descendant of the hovered Issue, so an Epic shows its sub-issues and a sub-issue its Epic.
+const descendantsOf = (i) => {
+  const out = [], seen = new Set([i.id]);
+  const walk = (x) => { for (const c of subsOf(x)) if (!seen.has(c.id)) { seen.add(c.id); out.push(c); walk(c); } };
+  walk(i);
+  return out;
+};
 function showEdges(i) {
   clearEdges();
   const mark = (x, kind) => document.querySelectorAll(`[data-id="${CSS.escape(x.id)}"]`).forEach((el) => {
@@ -270,10 +277,13 @@ function showEdges(i) {
     (el.matches(".qrow") ? el.querySelector(".qopen") : el)?.setAttribute("aria-description", EDGE_TEXT[kind]);
   });
   const up = depsOf(i).map(findIssue).filter(Boolean), down = dependentsOf(i), rel = relatedOf(i);
+  const anc = ancestors(i).map(findIssue).filter(Boolean), desc = descendantsOf(i);
+  anc.forEach((x) => mark(x, "parent"));
+  desc.forEach((x) => mark(x, "sub"));
   up.forEach((x) => mark(x, "up"));
   down.forEach((x) => mark(x, "down"));
   rel.forEach((x) => mark(x, "rel"));
-  if (up.length || down.length || rel.length) mark(i, "self");
+  if (up.length || down.length || rel.length || anc.length || desc.length) mark(i, "self");
 }
 function clearEdges() {
   document.querySelectorAll("[data-edge]").forEach((el) => { delete el.dataset.edge; });

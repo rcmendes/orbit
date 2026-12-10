@@ -1,0 +1,32 @@
+const assert = require('node:assert/strict');
+const { withBoard } = require('./board-view-test.cjs');
+
+withBoard(async ({ page, orbit, url }) => {
+  const issue = orbit('add', 'Finished example');
+  orbit('done', issue.id, '--by', 'tester');
+  orbit('add', 'Open example');
+  await page.goto(url);
+  const window = page.getByRole('combobox', { name: 'Completed within:', exact: true });
+  await window.waitFor();
+  await window.selectOption('24h');
+  assert.equal(await window.locator('option:checked').innerText(), 'Last 24 hours');
+  await page.getByRole('button', { name: 'Use team default', exact: true }).click();
+  assert.equal(await window.inputValue(), '14d');
+  await window.selectOption('custom');
+  await page.getByLabel('Completed from', { exact: true }).fill('2000-01-01');
+  await page.getByLabel('Completed to', { exact: true }).fill('2000-01-02');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  assert.equal(await page.locator('#closedwin').evaluate(el => el.getBoundingClientRect().right <= innerWidth), true, 'custom window controls fit the narrow filter panel');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('radio', { name: 'Queue', exact: true }).click();
+  await page.getByRole('button', { name: 'Show 1 older completed Issue', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Show 1 older completed Issue', exact: true }).click();
+  await page.getByRole('button', { name: /Finished example/ }).first().waitFor();
+  assert.equal(await window.inputValue(), 'all');
+  await page.getByRole('button', { name: 'Use team default', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Filter', exact: true }).fill('unmatched');
+  await page.getByRole('heading', { name: 'No Issues match these filters.', exact: true }).waitFor();
+  assert.match(await page.locator('#stage').innerText(), /Completed within: Last 14 days/);
+  console.log('Completed-window browser checks passed');
+}).catch(error => { console.error(error); process.exitCode = 1; });

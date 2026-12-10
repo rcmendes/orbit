@@ -41,7 +41,7 @@ function forgetToken() {
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
 const POLL_MS = 3000;
 const LEASE_MS = 30 * 60e3;
-const CW_PRESETS = [["24h", "24 hours"], ["3d", "3 days"], ["1w", "1 week"], ["30d", "1 month"], ["all", "All"]];
+const CW_PRESETS = [["24h", "Last 24 hours"], ["3d", "Last 3 days"], ["1w", "Last week"], ["30d", "Last month"], ["all", "All time"]];
 const CW_UNIT_MS = { h: 36e5, d: 864e5, w: 6048e5 };
 const CW_KEY = "orbit.closedWindow";
 const CAT_VAR = { todo: "--cat-todo", active: "--cat-active", done: "--cat-done", canceled: "--cat-canceled" };
@@ -731,7 +731,7 @@ function cwLabel(v) {
   if (p) return p[1];
   const n = parseInt(v, 10);
   const unit = { h: "hour", d: "day", w: "week" }[v.slice(-1)];
-  return `${n} ${unit}${n === 1 ? "" : "s"}`;
+  return `Last ${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 // A closed Issue's moment: resolved_at, else updated_at for Issues closed before it was recorded (ADR 0024).
 const closedAt = (i) => new Date(i.resolved_at || i.updated_at);
@@ -751,7 +751,7 @@ function visible() {
 }
 const cwText = () => (S.closedWin && typeof S.closedWin === "object" ? `${S.closedWin.from} to ${S.closedWin.to}` : cwLabel(cwSpec()));
 // Reveals what the window hides, for this session only.
-const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; renderClosedWin(); render(); } }, `+${n} older · show`) : null; };
+const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; renderClosedWin(); render(); } }, `Show ${n} older completed ${n === 1 ? "Issue" : "Issues"}`) : null; };
 const olderCount = () => S.issues.filter((i) => passFilters(i) && hiddenOlder(i)).length;
 function setClosedWin(v) {
   if (v === "custom") {
@@ -775,16 +775,16 @@ function renderClosedWin() {
   const known = new Set(CW_PRESETS.map(([k]) => k));
   const extras = [...new Set([S.teamCw, saved, spec])].filter((v) => v && !known.has(v));
   const opt = (v, t) => h("option", { value: v, selected: !custom && v === spec }, t);
-  const range = (k) => h("input", { type: "date", "aria-label": k === "from" ? "Closed from" : "Closed to", value: S.closedWin[k],
+  const range = (k) => h("input", { type: "date", "aria-label": k === "from" ? "Completed from" : "Completed to", value: S.closedWin[k],
     onchange: (e) => { if (e.target.value) { S.closedWin[k] = e.target.value; render(); } } });
   $("closedwin").replaceChildren(...[
-    h("label", { for: "cwsel" }, "Closed:"),
+    h("label", { for: "cwsel" }, "Completed within:"),
     h("select", { id: "cwsel", onchange: (e) => setClosedWin(e.target.value) },
       CW_PRESETS.map(([k, t]) => opt(k, t)),
       extras.map((v) => opt(v, `${cwLabel(v)}${v === S.teamCw ? " (team default)" : ""}`)),
       h("option", { value: "custom", selected: !!custom }, "Custom…")),
     custom ? [range("from"), "–", range("to")] : null,
-    custom || saved || S.closedWin ? h("button", { class: "btn ghost", onclick: resetClosedWin, title: `Use the team default (${cwLabel(S.teamCw)})` }, "Reset") : null,
+    custom || saved || S.closedWin ? h("button", { class: "btn ghost", onclick: resetClosedWin, title: `Use the team default (${cwLabel(S.teamCw)})` }, "Use team default") : null,
   ].flat().filter(Boolean));
 }
 // The header pills; one at a time filters the board.
@@ -957,7 +957,7 @@ function renderQueue(stage, list) {
     ["Up next", "Agents take these in order; Issues marked For a human wait for a person.", inCol("ready").sort((a, b) => readyForHuman(a) - readyForHuman(b) || byPrio(a, b))],
     ["Pending", "Held by a blocker, an external wait, or a step for a person.", inCol("pending").sort(byPrio)],
     ["Backlog", "Parked on purpose. Promote to make them ready.", inCol("backlog").sort(byPrio)],
-    ["Closed recently", `Closed in the window: ${cwText()}.`, inCol("done").sort((a, b) => closedAt(b) - closedAt(a))],
+    ["Closed recently", `Completed within: ${cwText()}.`, inCol("done").sort((a, b) => closedAt(b) - closedAt(a))],
   ];
   const flat = sections.flatMap((s) => s[2]);
   if (!S.selected || !flat.some((i) => i.id === S.selected)) S.selected = flat[0]?.id || null;
@@ -1053,11 +1053,12 @@ function renderControls() {
 function boardEmpty(list) {
   if (activeFilters()) return list.length ? null : h("section", { class: "boardempty" },
     h("h2", {}, "No Issues match these filters."),
+    h("p", {}, `Completed within: ${cwText()}. Text search also includes older completed Issues.`),
     h("button", { class: "btn", onclick: clearFilters }, "Clear filters"));
   if (S.showCompleted || S.issues.some((i) => !closedCat(catOf(i.status)))) return null;
   const recent = S.issues.filter((i) => closedCat(catOf(i.status)) && inWindow(i)).length;
   return h("section", { class: "boardempty" }, h("h2", {}, "All caught up"),
-    h("p", {}, `${recent} completed recently · Window: ${cwText()}.`),
+    h("p", {}, `${recent} completed recently · Completed within: ${cwText()}.`),
     recent ? h("button", { class: "btn primary", onclick: () => {
       S.showCompleted = true;
       setCollapsed("done", false);

@@ -1,15 +1,21 @@
 ---
 title: 'Board view: Improve board typography and touch target sizing'
-status: ready
+status: in_progress
 key: ORBIT-220
 type: story
 priority: medium
+parent: orbit-ms0vw2
 repository: orbit
+assignee:
+  name: ux-type
+  kind: agent
+lease:
+  claimed_at: 2026-12-10T21:35:40.277624Z
+  lease_until: 2026-12-10T22:05:40.277624Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:6
 created_at: 2026-12-10T21:24:25.299470Z
-updated_at: 2026-12-10T21:27:44.063541Z
-parent: orbit-ms0vw2
+updated_at: 2026-12-10T21:35:40.277624Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

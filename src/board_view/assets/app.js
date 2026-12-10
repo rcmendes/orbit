@@ -141,11 +141,19 @@ function filterBanner() {
 }
 function setData(d) {
   S.teamCw = cwValid(d.closed_window) ? d.closed_window : "14d";
+  if (d.run_folder) paintRunFolder(d.run_folder);
   S.viewer = d.viewer; S.wf = d.workflow; S.columns = d.columns || []; S.issues = d.issues || [];
   for (const i of S.issues) i.key = i.key || i.id; // Boards without a project key
   S.byId = new Map(S.issues.map((i) => [i.id, i]));
   S.prios = [...PRIORITIES];
   for (const i of S.issues) if (!S.prios.includes(i.priority)) S.prios.push(i.priority);
+}
+// The folder `orbit board view` runs in: name in the tab and header, full path under it.
+function paintRunFolder(folder) {
+  document.title = `${folder.name} · Orbit`;
+  $("runName").textContent = folder.name;
+  const path = $("runPath");
+  path.textContent = folder.path; path.title = folder.path;
 }
 // Polling pauses while the viewer is mid-gesture so a re-render never pulls the card away.
 const busy = () => S.writing || document.hidden || !!menuEl || $("dlg").open || !!document.querySelector(".card.dragging");

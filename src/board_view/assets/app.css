@@ -289,3 +289,21 @@ dialog.wide .md { max-height: none; font-size: 14px; }
 .boardempty { padding: 40px 20px; text-align: center; }
 .boardempty h2 { margin: 0 0 8px; font-size: 20px; }
 .boardempty p { margin: 0 0 16px; color: var(--ink-2); }
+
+/* Issue text stays readable without increasing desktop chrome density. */
+.card .title, .qrow .title { font-size: 14px; }
+.card .head { flex-wrap: wrap; }
+.card .head .key { min-width: 0; white-space: normal; overflow-wrap: anywhere; flex-shrink: 1; }
+.chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .card .title, .qrow .title, .detail dl, .detail .md { font-size: 16px; line-height: 1.5; }
+  .qrow .title { white-space: normal; }
+  .qrow .qopen { grid-template-columns: minmax(0, 1fr); }
+  .qrow .badges { flex-wrap: wrap; }
+}
+@media (pointer: coarse) {
+  button, select, input:not([type="checkbox"]), .deckswitch {
+    min-width: 44px !important; min-height: 44px !important;
+  }
+  .deckswitch { padding: 0 4px; }
+}

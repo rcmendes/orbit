@@ -285,3 +285,7 @@ dialog.wide .md { max-height: none; font-size: 14px; }
   .brand .src { font-size: 11px; }
   .runinfo { padding: 3px 16px; }
 }
+/* Board-level empty states, shared by Columns and Queue. */
+.boardempty { padding: 40px 20px; text-align: center; }
+.boardempty h2 { margin: 0 0 8px; font-size: 20px; }
+.boardempty p { margin: 0 0 16px; color: var(--ink-2); }

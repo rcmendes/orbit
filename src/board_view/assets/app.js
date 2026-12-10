@@ -62,7 +62,7 @@ function setCollapsed(id, v) {
 const S = {
   viewer: "", wf: null, issues: [], byId: new Map(), prios: PRIORITIES, etag: null, error: "",
   q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
-  selected: null, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
+  selected: null, showCompleted: false, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
   decks: (() => { try { return localStorage.getItem("orbit.decks") === "1"; } catch { return false; } })(),
   spread: new Map(), // deck top id -> viewer's choice this session; absent = closed unless a search match opens it
@@ -1014,6 +1014,23 @@ function renderControls() {
       epics.map((x) => opt(x.id, `${x.key} ${x.title.length > 40 ? `${x.title.slice(0, 40)}…` : x.title}`, S.epic))));
 }
 
+// Empty states describe the whole Board before the viewer drills into completed work.
+function boardEmpty(list) {
+  if (activeFilters()) return list.length ? null : h("section", { class: "boardempty" },
+    h("h2", {}, "No Issues match these filters."),
+    h("button", { class: "btn", onclick: clearFilters }, "Clear filters"));
+  if (S.showCompleted || S.issues.some((i) => !closedCat(catOf(i.status)))) return null;
+  const recent = S.issues.filter((i) => closedCat(catOf(i.status)) && inWindow(i)).length;
+  return h("section", { class: "boardempty" }, h("h2", {}, "All caught up"),
+    h("p", {}, `${recent} completed recently · Window: ${cwText()}.`),
+    recent ? h("button", { class: "btn primary", onclick: () => {
+      S.showCompleted = true;
+      setCollapsed("done", false);
+      render();
+      document.querySelector('#stage .col[data-drop="done"] .card, #stage .qopen')?.focus();
+    } }, "View completed") : olderFooter());
+}
+
 // ---------- focus / scroll preservation ----------
 // A re-render replaces the stage; keep the viewer's scroll positions and focused card or row.
 const scrollKey = (el) => `${el.className}|${el.closest("[data-drop]")?.dataset.drop || el.querySelector("[data-body]")?.dataset.body || ""}`;
@@ -1064,7 +1081,9 @@ function render(flashId) {
   const qdetail = document.querySelector("#stage .qdetail");
   const qFocus = qdetail ? saveInner(qdetail) : null;
   const dFocus = dOpen ? saveInner(d) : null;
-  if (v === "queue") renderQueue($("stage"), list); else renderColumns($("stage"), list);
+  const empty = boardEmpty(list);
+  if (empty) $("stage").replaceChildren(empty);
+  else if (v === "queue") renderQueue($("stage"), list); else renderColumns($("stage"), list);
   if (qFocus && qFocus.key) {
     const pane = document.querySelector("#stage .qdetail");
     if (pane) restoreInner(pane, qFocus);

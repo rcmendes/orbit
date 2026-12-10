@@ -1,7 +1,8 @@
 ---
 title: 'Board view: Explain boards with no open work and surface recent completions'
-status: in_progress
+status: done
 key: ORBIT-216
+resolution: completed
 type: story
 priority: high
 parent: orbit-ms0vw2
@@ -11,16 +12,11 @@ checkpoint:
   progress: Implemented and merged into integration/ORBIT-223; combined browser regression passes.
   next: Await final integrated review and repository checks.
 repository: orbit
-assignee:
-  name: ux-empty
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T21:31:04.990219Z
-  lease_until: 2026-12-10T22:01:04.990219Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:2
 created_at: 2026-12-10T21:24:24.849847Z
-updated_at: 2026-12-10T21:35:44.891885Z
+updated_at: 2026-12-10T21:51:40.156903Z
+resolved_at: 2026-12-10T21:51:40.156903Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

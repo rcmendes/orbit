@@ -538,11 +538,65 @@ function detailEl(i, extra, pfx = "q") {
       h("div", { class: "moves" }, moveBtns)));
 }
 const subsOf = (i) => S.issues.filter((x) => x.parent === i.id);
+// Minimal markdown -> DOM (headings, fences, lists, quotes, rules, paragraphs; inline code/bold/italic/links).
+// Built with h() only, so Issue text stays text. shortcut: no tables or nested lists, upgrade if bodies need them.
+function mdInline(t) {
+  const out = [], re = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  let last = 0, m;
+  while ((m = re.exec(t))) {
+    out.push(t.slice(last, m.index));
+    out.push(m[1] != null ? h("code", {}, m[1]) : m[2] != null ? h("strong", {}, m[2]) : m[3] != null ? h("em", {}, m[3])
+      : h("a", { href: m[5], target: "_blank", rel: "noopener noreferrer" }, m[4]));
+    last = re.lastIndex;
+  }
+  out.push(t.slice(last));
+  return out;
+}
+function mdEl(src) {
+  const root = h("div", { class: "md" }), lines = src.replace(/\r\n?/g, "\n").split("\n");
+  const list = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/;
+  for (let n = 0; n < lines.length;) {
+    const l = lines[n];
+    let m;
+    if (!l.trim()) { n++; continue; }
+    if (/^\s*```/.test(l)) {
+      const code = []; n++;
+      while (n < lines.length && !/^\s*```/.test(lines[n])) code.push(lines[n++]);
+      n++; root.append(h("pre", {}, h("code", {}, code.join("\n"))));
+    } else if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) { root.append(h(`h${Math.min(m[1].length + 2, 6)}`, {}, mdInline(m[2]))); n++; }
+    else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { root.append(h("hr")); n++; }
+    else if (/^\s*>/.test(l)) {
+      const q = [];
+      while (n < lines.length && /^\s*>/.test(lines[n])) q.push(lines[n++].replace(/^\s*>\s?/, ""));
+      root.append(h("blockquote", {}, mdInline(q.join(" "))));
+    } else if (list.test(l)) {
+      const ordered = /^\s*\d/.test(l), items = [];
+      while (n < lines.length && list.test(lines[n])) items.push(h("li", {}, mdInline(list.exec(lines[n++])[1])));
+      root.append(h(ordered ? "ol" : "ul", {}, items));
+    } else {
+      const p = [];
+      while (n < lines.length && lines[n].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(lines[n])) p.push(lines[n++]);
+      if (!p.length) p.push(lines[n++]); // a line the block rules above don't consume; avoids an endless loop
+      root.append(h("p", {}, mdInline(p.join(" "))));
+    }
+  }
+  return root;
+}
+function bodyDlg(i, body) {
+  const d = $("dlg");
+  d.className = "wide";
+  d.replaceChildren(
+    h("h3", {}, `${i.key} ${i.title}`), mdEl(body),
+    h("div", { class: "acts" }, h("button", { class: "btn primary", autofocus: true, onclick: () => d.close() }, "Close")));
+  d.addEventListener("close", () => { d.className = ""; }, { once: true });
+  showDlg(d);
+}
 function bodyEls(i) {
   const b = S.bodies.get(i.id);
   if (!b || b.version !== i.updated_at) return h("h4", {}, "Loading description…");
   const comments = b.comments || [];
-  return [h("h4", {}, "Description"), h("pre", {}, b.body || "No description."),
+  return [h("h4", { class: "row" }, "Description", b.body ? h("button", { class: "btn ghost push", "data-act": "expand-body", title: "Open description in a modal", "aria-label": "Expand description", onclick: () => bodyDlg(i, b.body) }, "⤢") : null),
+    b.body ? mdEl(b.body) : h("p", { class: "note" }, "No description."),
     comments.length ? [h("h4", { class: "sub" }, `Comments (${comments.length})`), ...comments.slice(-3).map((c) => h("pre", {}, `${c.author}: ${c.body}`))] : null];
 }
 function linksEl(i) {

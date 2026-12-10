@@ -231,3 +231,18 @@ dialog .keys dd { margin: 0; color: var(--ink-2); }
 .filters .cw { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
 .filters .cw input[type="date"] { padding: 3px 6px; }
 .older { margin: 6px 12px; }
+
+/* rendered markdown (description) + wide modal */
+.md { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+.md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol, .md blockquote, .md pre { margin: 0 0 8px; }
+.md h3, .md h4, .md h5, .md h6 { margin: 12px 0 4px; line-height: 1.3; color: var(--ink); }
+.md h3 { font-size: 15px; } .md h4, .md h5, .md h6 { font-size: 13px; }
+.md ul, .md ol { padding-left: 20px; }
+.md code { font: 12px var(--mono); background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+.md pre { max-height: none; } .md pre code { padding: 0; background: none; }
+.md blockquote { border-left: 3px solid var(--line); padding-left: 10px; color: var(--ink-2); }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+.md a { color: inherit; text-decoration: underline; }
+dialog.wide { width: min(900px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 48px); overflow: auto; }
+dialog.wide .md { max-height: none; font-size: 14px; }

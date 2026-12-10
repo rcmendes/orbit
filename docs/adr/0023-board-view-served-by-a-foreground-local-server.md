@@ -47,7 +47,7 @@ not count: agents review too, and a `waiting-on` Link waits on a third party.
 **Ready for a human** (glossary) stays a plain card in Ready with a "For a
 human" tag: it is work to pick up, not an alarm.
 
-**Filters.** Exclusive header pills — **Ready for agents** (exactly the `orbit
+**Filters.** Exclusive individual counter filters — **Ready for agents** (exactly the `orbit
 ready` set), **Ready for a human**, **Needs a human**, **In progress**,
 **Claimed**, **Stale**, and **Ready to close** — combine with the Assignee,
 Type, Repository, and Epic filters.
@@ -295,3 +295,14 @@ controls retain their compact density; coarse-pointer controls have at least
 44px width and height, including icon buttons. Light and dark text, badge, and
 focus colors retain their existing semantic tokens. Reduced-motion behavior is
 unchanged.
+## Amendment (2026-12-10): actionable summaries
+
+The primary counters are **Ready** (ready for agents or ready for a human),
+**Active** (any active-category Status), and **Needs attention** (needs a human,
+a stale Lease, or ready to close). Each counter counts each Issue once, even
+when several reasons apply; different counters may overlap. **Counter details**
+reveals the original individual filters, including Claimed, Stale, and Ready to
+close. Selecting any counter filters the Board; a selected zero-count counter
+stays visibly pressed. Counts describe the full Board, independently of other
+filters. On narrow screens, Counter details is inside **Filters**.
+

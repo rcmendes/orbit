@@ -1461,6 +1461,15 @@ Esc closes, and `?` shows the shortcut sheet. Stop with Ctrl-C.
 
 On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
 
+The primary counters are **Ready** (ready for agents or ready for a human),
+**Active** (any active-category Status), and **Needs attention** (needs a human,
+a stale Lease, or ready to close). Each counter counts each Issue once, even
+when several reasons apply; different counters may overlap. **Counter details**
+reveals the original individual filters, including Claimed, Stale, and Ready to
+close. Selecting any counter filters the Board; a selected zero-count counter
+stays visibly pressed. Counts describe the full Board, independently of other
+filters. On narrow screens, Counter details is inside **Filters**.
+
 The Columns layout lanes are **Backlog** (`todo`-category Statuses that are
 neither the Ready Status nor a hold Status — the `todo` Status in the shipped
 Workflows; dropping here runs `defer`), **Pending** (open, not-started Issues

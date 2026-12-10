@@ -403,7 +403,7 @@ document.addEventListener("keydown", (e) => {
   const t = e.target;
   const typing = t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable);
   if (typing) return;
-  if (e.key === "/") { e.preventDefault(); $("filters").querySelector('input[type="search"]')?.focus(); }
+  if (e.key === "/") { e.preventDefault(); $("query").querySelector('input[type="search"]')?.focus(); }
   if (e.key === "?") { e.preventDefault(); shortcutsDlg(); }
 });
 let toastT;
@@ -979,6 +979,11 @@ function qKeys(e) {
 }
 
 // ---------- chrome: pulse counts and filters ----------
+function paintFilterSummary() {
+  const count = [S.q, S.type, S.repo, S.who, S.epic, S.pulse].filter(Boolean).length;
+  $("filtertoggle").textContent = count ? `Filters · ${count} active` : "Filters";
+  $("clearfilters").hidden = !count;
+}
 function renderControls() {
   const all = S.issues;
   $("pulse").replaceChildren(...Object.entries(PULSES).map(([k, p]) => {
@@ -994,8 +999,9 @@ function renderControls() {
   const types = [...new Set(all.map((i) => i.type))].sort();
   const repos = [...new Set(all.map((i) => i.repository || "(board-wide)"))].sort();
   const epics = all.filter((i) => i.type === "epic").sort(byPrio);
+  if (!$("query").contains(document.activeElement)) $("query").replaceChildren(
+    h("input", { type: "search", placeholder: "Filter by key, title, label", value: S.q, "aria-label": "Filter", oninput: (e) => { S.q = e.target.value; render(); } }));
   $("filters").replaceChildren(
-    h("input", { type: "search", placeholder: "Filter by key, title, label", value: S.q, "aria-label": "Filter", oninput: (e) => { S.q = e.target.value; render(); } }),
     h("select", { "aria-label": "Type", onchange: (e) => { S.type = e.target.value; render(); } }, opt("", "All types", S.type), types.map((t) => opt(t, t, S.type))),
     h("select", { "aria-label": "Assignee", onchange: (e) => { S.who = e.target.value; render(); } },
       opt("", "All assignees", S.who), opt("~me", `Me (${S.viewer})`, S.who), opt("~none", "Unassigned", S.who),
@@ -1044,6 +1050,7 @@ function restoreInner(root, saved) {
 
 function render(flashId) {
   if (!S.wf) return;
+  paintFilterSummary();
   const v = layout();
   $("layout").replaceChildren(...Object.entries(LAYOUTS).map(([k, name]) => h("button", { role: "radio", "aria-checked": String(k === v), onclick: () => setLayout(k) }, name)));
   $("decks").checked = S.decks;
@@ -1087,6 +1094,15 @@ function setLayout(name) {
 }
 
 // ---------- start ----------
+const compactFilters = matchMedia("(max-width: 900px)");
+function setFilterDisclosure(open) {
+  $("secondary").hidden = !open;
+  $("filtertoggle").setAttribute("aria-expanded", String(open));
+}
+compactFilters.addEventListener("change", () => setFilterDisclosure(!compactFilters.matches));
+setFilterDisclosure(!compactFilters.matches);
+$("filtertoggle").addEventListener("click", () => setFilterDisclosure($("secondary").hidden));
+$("clearfilters").addEventListener("click", clearFilters);
 $("decks").addEventListener("change", (e) => {
   S.decks = e.target.checked;
   try { localStorage.setItem("orbit.decks", S.decks ? "1" : "0"); } catch {}

@@ -5,10 +5,16 @@ key: ORBIT-214
 resolution: completed
 type: bug
 priority: high
+links:
+- type: relates-to
+  target:
+    system: github
+    id: rcmendes/orbit/pull/68
+    url: https://github.com/rcmendes/orbit/pull/68
 repository: orbit
 reporter: rodrigomendes
 created_at: 2026-12-10T20:16:57.009587Z
-updated_at: 2026-12-10T20:29:24.562176Z
+updated_at: 2026-12-10T20:31:21.818206Z
 resolved_at: 2026-12-10T20:29:24.562176Z
 ---
 

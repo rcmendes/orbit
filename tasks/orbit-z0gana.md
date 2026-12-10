@@ -1,21 +1,17 @@
 ---
 title: 'Board view: Clarify the completed issue window and older results controls'
-status: in_progress
+status: done
 key: ORBIT-219
+resolution: completed
 type: story
 priority: medium
 parent: orbit-ms0vw2
 repository: orbit
-assignee:
-  name: ux-window
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T21:35:05.137504Z
-  lease_until: 2026-12-10T22:05:05.137504Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:5
 created_at: 2026-12-10T21:24:25.184358Z
-updated_at: 2026-12-10T21:35:05.137504Z
+updated_at: 2026-12-10T21:51:40.415667Z
+resolved_at: 2026-12-10T21:51:40.415667Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

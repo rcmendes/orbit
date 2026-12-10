@@ -275,6 +275,14 @@ between columns runs a Transition; the Board view is a front door onto the
 Board, never a second copy of it.
 _Avoid_: Dashboard, web UI, kanban app, ticket board
 
+**Deck**:
+A Parent Issue's card in the Board view with the sub-issues that share its lane
+piled beneath it, drawn only while the viewer has Decks turned on. Sub-issues in
+other lanes stay loose cards there. A Deck is a display grouping only: every
+Issue in it keeps its own Status, claim, and moves, and a Deck never hides that
+one of its Issues needs a human or is Stale.
+_Avoid_: Stack, pile, group, epic group
+
 **Closed window**:
 How far back the Board view draws closed Issues, measured from each Issue's
 `resolved_at`. A duration (`24h`, `3d`, `1w`, `30d`) or `all`. The Board sets a

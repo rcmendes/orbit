@@ -209,3 +209,59 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
   collapsed lane still accepts drops under the same rules, and ←/→ skip it.
 - **Queue** follows the same grouping: Needs a human (active/stale only), In
   progress, Up next, Pending, Backlog, Closed recently.
+
+## Amendment (2026-12-10): Decks, and the run folder in the title and header
+
+**Decks** (glossary) pile a Parent Issue's same-lane sub-issues beneath its card.
+
+- **One global switch, off by default.** A "Group into decks" switch sits in
+  the header next to the layout switch. The choice persists per browser in
+  `localStorage` (`orbit.decks`). It has no Board config and no CLI flag. It
+  applies to Columns only and is disabled in Queue.
+- **Membership.** Any Parent Issue forms a Deck, whatever its Type. The Deck's
+  top card is the top-most Parent in the lane. It holds every descendant reached
+  through an unbroken chain of Parents in that same lane. A sub-issue whose
+  chain breaks (its Parent is in another lane) stays a loose card. So do
+  sub-issues whose Parent is in another lane: a Deck always has its Parent on
+  top.
+- **Built from visible cards.** Filters and the Closed window apply first. If
+  the Parent is hidden, its sub-issues are loose cards. A Deck that holds a
+  text-search match opens on its own.
+- **Drawing and order.** The Parent card is on top, with offset edges behind it
+  and a count of the cards it holds ("+3"). The Parent's own rollup still
+  counts every sub-issue on the Board. The Deck takes the Parent's slot in the
+  lane's priority order.
+- **Spreading.** A click on the pile or the count spreads the Deck in place: its
+  cards are listed in tree order, indented by depth, and a click on the Parent
+  closes the Deck again. A click on the top card's title still opens the
+  drawer. Spread state is not saved. A Deck is focusable, announces its count,
+  and carries `aria-expanded`. Enter or Space spreads it.
+- **Alarms surface.** A closed Deck shows the Needs a human band and the Stale
+  marker if any card it hides has that state, so it never buries a step for a
+  person.
+- **Moves.** Dragging a closed Deck, or using a keyboard move on it, moves only
+  the Parent, under the Parent's own drop rules. The drag image is the top card
+  alone. The sub-issues stay where they are, so the Deck breaks up after the
+  move. Cards in a spread Deck move one by one, as before. Nothing moves in bulk.
+
+**Run folder.** The **run folder** is the root of the Repository or worktree
+that `orbit board view` runs in, or `--dir` when given. Outside any Repository
+it is the current folder.
+
+- **Tab title.** `<run folder name> · Orbit`, for example `orbit · Orbit`.
+- **Header.** The `<h1>` shows the run folder name. Under it, a smaller
+  monospace line shows the absolute path, as `pwd` prints it, without `~`
+  shortening. A long path is cut from the left (`…/lab/orbit`), and the full
+  path appears on hover.
+- **Delivery.** The server sends the name and path in the snapshot response,
+  like `closed_window`. The page stays static, so the CSP is unchanged, and the
+  path is only served behind the run token.
+
+Considered and rejected:
+- **A Decks switch per lane.** Spreading a single Deck already covers it, at
+  the cost of one more control per lane header and saved state keyed by lane.
+- **Moving a whole Deck in one drop.** That would be a bulk Transition with
+  partial-failure handling. The Parent's open-sub-issue gate already refuses a
+  Parent drop on Done.
+- **Literal `pwd` as the run folder.** Running from `orbit/src` would title the
+  tab "src". The Repository or worktree root tells two open tabs apart.

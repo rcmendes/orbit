@@ -1108,6 +1108,20 @@ impl Board {
         {
             return Ok((board.root().to_path_buf(), board.is_legacy()));
         }
+        // A link can name the `.orbit/board` pointer file itself; resolve it
+        // through its `.orbit` folder.
+        if root.is_file()
+            && root
+                .file_name()
+                .is_some_and(|name| name == std::ffi::OsStr::new(BOARD_DIR))
+            && let Some(orbit) = root.parent()
+            && orbit
+                .file_name()
+                .is_some_and(|name| name == std::ffi::OsStr::new(ORBIT_DIR))
+            && let Some(board) = resolve_orbit_dir(orbit)
+        {
+            return Ok((board.root().to_path_buf(), board.is_legacy()));
+        }
         // An Orbit folder resolves its hidden `board/` or the `board` pointer.
         let orbit = root.join(".orbit");
         if let Some(board) = resolve_orbit_dir(&orbit) {

@@ -782,7 +782,9 @@ Repository's Git common directory, so every worktree of that Repository resolves
 the same Board. Adding a Repository that still has its own Board on disk
 shadows that Board — add reports every shadowed path — without deleting it. A
 linked target with no Board returns `LINK_NOT_FOUND`; the pointer is not
-repaired automatically. A linked legacy Board keeps returning a
+repaired automatically. A link that names the `.orbit/board` pointer file
+itself resolves through its `.orbit` folder, so a link may name either the
+Board folder or the pointer file that anchors it. A linked legacy Board keeps returning a
 `LEGACY_LAYOUT` warning until it is migrated. Generated configs record the
 Orbit binary but no Board path, so moving the Board does not stale them;
 `doctor` reports an older absolute path as `ABSOLUTE_BOARD_PATH`.

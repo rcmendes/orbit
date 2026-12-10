@@ -315,6 +315,40 @@ fn repo_add_links_another_repository_to_the_board() {
 }
 
 #[test]
+fn a_link_naming_an_orbit_pointer_file_resolves_the_board() {
+    let host = TestRepo::new();
+    host.init();
+    let id = host.add("Shared through a pointer link", &[]);
+    let host_board = host.path().join(".orbit/board");
+
+    // A workspace whose `.orbit/board` is a pointer file naming the visible
+    // Board folder.
+    let parent = tempfile::tempdir().unwrap();
+    let workspace = parent.path().join("acme");
+    std::fs::create_dir_all(workspace.join(".orbit")).unwrap();
+    std::fs::write(
+        workspace.join(".orbit/board"),
+        format!("{}\n", host_board.display()),
+    )
+    .unwrap();
+
+    // The member Repository's link names the pointer file itself, the shape
+    // older `repo add` runs left behind.
+    let member = TestRepo::new();
+    let link = member.path().join(".git/orbit/link");
+    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+    std::fs::write(
+        &link,
+        format!("{}\n", workspace.join(".orbit/board").display()),
+    )
+    .unwrap();
+
+    let listed = member.ok_json(&["list", "--all", "--json"]);
+
+    assert_eq!(listed["data"]["issues"][0]["id"], id);
+}
+
+#[test]
 fn a_linked_legacy_workspace_board_is_gated_until_migrate() {
     let parent = tempfile::tempdir().unwrap();
     let workspace = parent.path().join("acme");

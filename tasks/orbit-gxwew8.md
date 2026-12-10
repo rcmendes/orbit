@@ -1,15 +1,21 @@
 ---
 title: 'Board view: Make card interaction states and move actions discoverable'
-status: ready
+status: in_progress
 key: ORBIT-221
 type: story
 priority: medium
+parent: orbit-ms0vw2
 repository: orbit
+assignee:
+  name: ux-cards
+  kind: agent
+lease:
+  claimed_at: 2026-12-10T21:44:09.571794Z
+  lease_until: 2026-12-10T22:14:09.571794Z
 reporter: rodrigomendes
 source_key: board-view-ux-review:2026-12-10:7
 created_at: 2026-12-10T21:24:25.408087Z
-updated_at: 2026-12-10T21:27:44.063541Z
-parent: orbit-ms0vw2
+updated_at: 2026-12-10T21:44:09.571794Z
 ---
 
 Approved in the 2026-12-10 ui-ux-pro-max review of orbit board view. Deferred implementation; preserve the existing teal/slate palette, system fonts, and dependency-free UI.

@@ -1484,9 +1484,11 @@ Needs a human, In progress, Up next, Pending, Backlog, and Closed recently.
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 
 The Closed columns show only Issues closed within the **Closed window**. The
-page's "Closed:" dropdown offers 24 hours, 3 days, 1 week, 1 month, All, and
-Custom (a from/to date range); the choice is remembered in the browser, "Reset"
-returns to the team default, and a "+N older" footer widens to All. Search
+page's "Completed within:" dropdown offers Last 24 hours, Last 3 days, Last week,
+Last month, All time, and Custom (a from/to date range). The choice is remembered
+in the browser; "Use team default" returns to the configured window, and a
+"Show N older completed Issues" footer widens to All time. The wording includes
+both done and canceled Issues. Empty states name the active window. Search
 ignores the window. The team default comes from `config.toml`, read once when
 `orbit board view` starts (restart to pick up a change):
 

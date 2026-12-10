@@ -163,19 +163,19 @@ The fixed 14-day window and the "Show all closed" checkbox are replaced by a
 
 - **One window, both layouts, both categories.** It governs the Done column in
   Columns and Closed recently in Queue, and `done` and `canceled` share it.
-- **Header dropdown "Closed:"** with `24 hours`, `3 days`, `1 week`, `1 month`,
-  `All`, and `Custom…`. Custom is an absolute from–to date range, kept for the
+- **Header dropdown "Completed within:"** with `Last 24 hours`, `Last 3 days`,
+  `Last week`, `Last month`, `All time`, and `Custom…`. Custom is an absolute from–to date range, kept for the
   current session only and never saved.
 - **Three layers.** Built-in default `14d`; a team default in the Board config,
   `[board_view] closed_window = "14d"` (`<N>h|d|w` or `"all"`; a value outside
   the presets appears as an extra dropdown entry); and a per-viewer choice kept
-  in `localStorage` (`orbit.closedWindow`) with a reset to the team default.
+  in `localStorage` (`orbit.closedWindow`) with "Use team default" to return to the team default.
   There is no CLI flag.
 - **Delivery.** The server reads the config value and sends it in the snapshot
   response; the page falls back to `14d` if it is absent.
 - **Invalid value.** A malformed `closed_window` falls back to `14d`;
   `orbit doctor` reports it. The Board view still starts.
-- **Hidden is not gone.** The Done column ends with "+N older · show" for cards
+- **Hidden is not gone.** The Done column ends with "Show N older completed Issues" for cards
   outside the window. A text search that matches an Issue shows it regardless of
   the window; the Type, Epic, and Assignee filters still respect it.
 - **Display filter only.** Hidden closed Issues still count in Epic rollups,

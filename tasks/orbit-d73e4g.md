@@ -1,19 +1,15 @@
 ---
 title: Repo link pointing at a .orbit/board pointer file fails with LINK_NOT_FOUND
-status: in_progress
+status: done
 key: ORBIT-214
+resolution: completed
 type: bug
 priority: high
 repository: orbit
-assignee:
-  name: rodrigomendes
-  kind: agent
-lease:
-  claimed_at: 2026-12-10T20:25:24.431844Z
-  lease_until: 2026-12-10T20:55:24.431844Z
 reporter: rodrigomendes
 created_at: 2026-12-10T20:16:57.009587Z
-updated_at: 2026-12-10T20:25:24.431844Z
+updated_at: 2026-12-10T20:29:24.562176Z
+resolved_at: 2026-12-10T20:29:24.562176Z
 ---
 
 ## Symptom

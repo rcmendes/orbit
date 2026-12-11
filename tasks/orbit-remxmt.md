@@ -1,7 +1,8 @@
 ---
 title: Remove overlays, the built-in mattpocock profile and the ORBIT MATTPOCOCK block
-status: in_review
+status: done
 key: ORBIT-229
+resolution: completed
 type: task
 priority: high
 labels:
@@ -38,7 +39,8 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-11T18:27:14.291001Z
-updated_at: 2026-12-11T18:38:09.761369Z
+updated_at: 2026-12-11T18:38:21.597298Z
+resolved_at: 2026-12-11T18:38:21.597298Z
 ---
 
 ## What to build

@@ -15,9 +15,9 @@ links:
 parent: orbit-dvxyqv
 checkpoint:
   by: codex
-  at: 2026-12-11T21:37:06.228449Z
-  progress: Release metadata merged in PR76 (620a1cc); full suite 998 passed, local release/onboarding smoke and Clippy pass. Windows CI found inherited path-comparison test failures; test-only fix in PR77 (d3ed04c), reviewed clean, awaiting platform CI. No v0.19.0 tag pushed yet.
-  next: Merge test correction after platform checks; tag v0.19.0, verify Release/npm and Install smoke.
+  at: 2026-12-11T21:47:43.445104Z
+  progress: PR76 metadata and PR77 Windows test fix merged. Full platform CI and installer smoke passed for d3ed04c (push run 48880863993). v0.19.0 pushed at merged main b8690f9; release workflow starting.
+  next: Verify release artifacts and npm publication, trigger Install smoke, then close task and epic.
 component: release
 repository: orbit
 assignee:
@@ -25,11 +25,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-11T21:29:26.372573Z
-  lease_until: 2026-12-11T21:59:26.372573Z
+  lease_until: 2026-12-11T22:12:38.585956Z
 reporter: claude
 source_key: orbit:tracker-only:release
 created_at: 2026-12-11T18:27:14.291056Z
-updated_at: 2026-12-11T21:37:06.228449Z
+updated_at: 2026-12-11T21:47:43.445104Z
 ---
 
 ## What to build

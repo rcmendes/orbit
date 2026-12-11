@@ -1,6 +1,6 @@
 ---
 title: 'Release 0.19.0: Orbit as tracker only'
-status: in_progress
+status: in_review
 key: ORBIT-231
 type: task
 priority: medium
@@ -20,16 +20,34 @@ checkpoint:
   next: Verify npm0.19.0 becomes public; staged approval may require maintainer2FA. Then finish task/epic and remove worktree.
 component: release
 repository: orbit
-assignee:
-  name: codex
-  kind: agent
-lease:
-  claimed_at: 2026-12-11T21:29:26.372573Z
-  lease_until: 2026-12-11T22:21:11.507406Z
 reporter: claude
 source_key: orbit:tracker-only:release
+properties:
+  evidence:
+    items:
+    - at: 2026-12-11T22:03:58.035717+00:00
+      by: codex
+      commands:
+      - cargo test
+      - cargo clippy --all-targets -- -D warnings
+      - cargo fmt --check
+      - python3 scripts/test-version-bump.py
+      - dist generate --check
+      - dist plan
+      - cargo build --release
+      - bash scripts/onboarding-smoke.sh
+      commit: b8690f97215a4d74fad84a39296e2d0087f08491
+      exit_code: 0
+      kind: agent
+      note: Published https://github.com/rcmendes/orbit/releases/tag/v0.19.0 with 17 verified workflow assets. Full local suite 998 passed, 1 ignored; board-view Windows assertion fix PR77, platform CI/tag CI and all artifact smoke jobs passed. Host step hit HTTP500; recovered release from original artifacts without moving tag. Publish npm recovery run48884610752 succeeded; public npm latest verified0.19.0. Final Install smoke run48884614842 attempt2 passed all platforms/npm after registry propagation. Standards and Spec reviews clean. PR76 metadata and PR77 test-only correction merged; no product behavior changed by correction.
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-11T22:03:58.035717+00:00
+      submitted_by: codex
+      submitted_kind: agent
 created_at: 2026-12-11T18:27:14.291056Z
-updated_at: 2026-12-11T22:01:05.999177Z
+updated_at: 2026-12-11T22:03:58.035717Z
 ---
 
 ## What to build

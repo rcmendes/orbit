@@ -498,7 +498,8 @@ function badges(i, compact, noClaim) {
   if (readyForHuman(i)) out.push(h("span", { class: "chip forhuman" }, "For a human"));
   // Stale and Pending cards always show the step a person has to take; elsewhere the humanbar says it.
   if (needsHuman(i) && (compact || claimState(i) === "stale" || i.column === "pending")) out.push(h("span", { class: "chip human", title: needsHuman(i) }, "Needs a human"));
-  if (i.sub_issue_count) out.push(h("span", { class: "chip", title: "Sub-issues resolved" }, `${i.resolved_sub_issue_count}/${i.sub_issue_count} done`));
+  // Epic Columns cards carry the progress summary in the head chip; compact rows and other parents keep it here.
+  if (i.sub_issue_count && (compact || i.type !== "epic")) out.push(h("span", { class: "chip", title: "Sub-issues resolved" }, `${i.resolved_sub_issue_count}/${i.sub_issue_count} done`));
   if (i.parent && !compact) out.push(h("span", { class: "chip", title: "Parent" }, `in ${keyOf(i.parent)}`));
   if (i.eligible_for_close) out.push(h("span", { class: "chip live" }, "Ready to close"));
   if (readyForAgents(i) && !compact) out.push(h("span", { class: "chip live" }, "Ready"));
@@ -846,22 +847,26 @@ const stateClass = (i) => ({ live: "is-live", stale: "is-stale" })[claimState(i)
 // ---------- Columns layout ----------
 function cardEl(i, col, deck) {
   const cancelled = catOf(i.status) === "canceled";
+  const epic = i.type === "epic";
   // In Pending, "Status: ready" so the chip is not read as the Ready condition.
-  const chip = cancelled ? "Cancelled" : col.id === "pending" ? statusText(i) : i.status !== col.home ? label(i.status) : null;
+  // An epic's chip reports its descendants' progress; the epic has no status of its own to flag.
+  const chip = cancelled ? "Cancelled" : epic || col.id !== "pending" && i.status === col.home ? null : col.id === "pending" ? statusText(i) : label(i.status);
   const foot = badges(i, false, true);
   const badgeId = foot.length ? `bd-${i.id}` : null;
-  const why = col.id === "ready" ? notReadyReason(i) : null;
+  const why = !epic && col.id === "ready" ? notReadyReason(i) : null;
   const whyId = why ? `nr-${i.id}` : null;
   const open = () => { S.opener = i.id; select(i.id); };
   // A Deck's top card: the title opens the drawer, the rest of the card spreads or closes the pile.
   const deckNote = deck ? `, deck of ${deck.n} more ${deck.n === 1 ? "card" : "cards"}, ${deck.open ? "spread" : "closed"}` : "";
-  return h("article", { class: `card ${stateClass(i)} ${humanClass(i)} ${cancelled ? "cancelled" : ""} ${S.writeId === i.id ? "busy" : ""}`, tabindex: 0,
+  return h("article", { class: `card ${epic ? "epic" : ""} ${stateClass(i)} ${humanClass(i)} ${cancelled ? "cancelled" : ""} ${S.writeId === i.id ? "busy" : ""}`, tabindex: 0,
     "aria-label": `${i.key}: ${i.title}${deckNote}`, "aria-describedby": stateIds(i, whyId, badgeId),
     ...edgeProps(i), ...draggableProps(i),
     onclick: deck ? (e) => (e.target.closest(".title") ? open() : deck.toggle()) : open,
     onkeydown: (e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter") open(); if (deck && e.key === " ") { e.preventDefault(); deck.toggle(); } if (e.key === "m") moveMenu(i, e.currentTarget); } },
     claimBar(i), humanBar(i),
-    h("div", { class: "head" }, typeGlyph(i.type), h("span", { class: "key" }, i.key), prioGlyph(i.priority), chip ? h("span", { class: "chip status" }, chip) : null, moreBtn(i)),
+    h("div", { class: "head" }, typeGlyph(i.type), h("span", { class: "key" }, i.key), prioGlyph(i.priority),
+      epic && i.sub_issue_count ? h("span", { class: "chip epicprog", title: "Sub-issues resolved" }, `${i.resolved_sub_issue_count || 0}/${i.sub_issue_count}`) : chip ? h("span", { class: "chip status" }, chip) : null,
+      moreBtn(i)),
     h("div", { class: "title" }, i.title),
     why ? h("div", { class: "notready", id: whyId }, `Not ready: ${why}`) : null,
     h("div", { class: "foot" }, whoEl(i)),
@@ -933,6 +938,14 @@ function deckEl({ top, members }, col) {
     human.length ? h("div", { class: "humanbar" }, `Needs a human: ${human.map((i) => i.key).join(", ")}`) : null,
     stale.length ? h("div", { class: "claimbar stale" }, `Stale: ${stale.map((i) => i.key).join(", ")}`) : null);
 }
+// One lane's cells: epic cards lead their lane; the Decks switch alone decides grouping.
+function columnCells(items, col) {
+  if (S.decks) return deckSlots(items)
+    .sort((a, b) => (b.top.type === "epic") - (a.top.type === "epic"))
+    .map((s) => deckEl(s, col));
+  return [...items.filter((i) => i.type === "epic"), ...items.filter((i) => i.type !== "epic")]
+    .map((i) => cardEl(i, col));
+}
 function renderColumns(stage, list) {
   const cols = columns().map((col) => {
     const items = list.filter((i) => i.column === col.id).sort(byPrio);
@@ -949,7 +962,9 @@ function renderColumns(stage, list) {
         h("span", { class: "n" }, col.id === "ready" ? `${items.length} · ${items.filter(readyForAgents).length} for agents` : items.length),
         h("button", { class: "btn ghost push", onclick: () => { setCollapsed(col.id, true); render(); } }, "Hide")),
       h("p", { class: "why" }, idle),
-      h("div", { class: "list" }, (S.decks ? deckSlots(items).map((s) => deckEl(s, col)) : items.map((i) => cardEl(i, col))), col.id === "done" ? olderFooter() : null)), col.id);
+      // Epic deck tops lead the lane: they read as section anchors, not queue items. (Stable sort keeps byPrio inside each group.)
+      // Epics render as decks even when the Decks toggle is off; other cards keep their flat order.
+      h("div", { class: "list" }, columnCells(items, col), col.id === "done" ? olderFooter() : null)), col.id);
     zone.dataset.idle = idle;
     return zone;
   });

@@ -4,10 +4,6 @@ Orbit is a Git-native issue tracker and local work queue for coding agents. Its 
 
 ## Language
 
-**Overlay**:
-A skill Orbit ships beside a stock upstream skill (`overlays/<stock-skill>/SKILL.md`, installed as `orbit-<stock-skill>`) that says "follow the stock skill, except these steps" and swaps in Orbit features. Orbit never edits the upstream skill.
-_Avoid_: fork, patch, plugin
-
 **Upstream tested range**:
 The half-open version range `[tested_from, tested_below)` of an upstream plugin (mattpocock-skills) that a profile's `[upstream]` table was tested against. `orbit doctor` and `orbit capabilities` warn when the installed version falls outside it.
 _Avoid_: supported versions, compatibility matrix
@@ -373,9 +369,10 @@ _Avoid_: Old mode, compatibility board
 A declarative TOML document that translates a plugin's vocabulary onto a Board:
 its `requires`/`optional` Capabilities, a minimum contract version, a Workflow
 template or custom `[workflow]`, hold and role names, vocabulary mappings, and
-optional `board.*` overrides. `orbit setup <plugin>` resolves a Profile from the
-shipped built-ins, `profiles/<name>.toml` in the Board, the Orbit folder, the
-repository, `~/.config/orbit/profiles/`, or an explicit path, negotiates its
+optional `board.*` overrides. `orbit setup <plugin>` resolves a Profile from
+`profiles/<name>.toml` in the Board, the Orbit folder, the
+repository, `~/.config/orbit/profiles/`, or an explicit path (Orbit ships no
+built-in plugin Profiles), negotiates its
 requirements, and applies it to `config.toml` idempotently. A Profile never adds
 code.
 _Avoid_: Preset, theme, plugin binary

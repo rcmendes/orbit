@@ -15,9 +15,9 @@ links:
 parent: orbit-dvxyqv
 checkpoint:
   by: codex
-  at: 2026-12-11T21:47:43.445104Z
-  progress: PR76 metadata and PR77 Windows test fix merged. Full platform CI and installer smoke passed for d3ed04c (push run 48880863993). v0.19.0 pushed at merged main b8690f9; release workflow starting.
-  next: Verify release artifacts and npm publication, trigger Install smoke, then close task and epic.
+  at: 2026-12-11T22:01:05.999177Z
+  progress: v0.19.0 public GitHub Release recovered from workflow HTTP500 using original verified assets (17 assets). All archived-binary smoke checks pass; post-release Install smoke run48884614842 passes all platforms and npm public route. Publish npm recovery run48884610752 succeeded, but npm public registry has no0.19.0 yet (latest0.14.0); checking processing/staged approval.
+  next: Verify npm0.19.0 becomes public; staged approval may require maintainer2FA. Then finish task/epic and remove worktree.
 component: release
 repository: orbit
 assignee:
@@ -25,11 +25,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-11T21:29:26.372573Z
-  lease_until: 2026-12-11T22:12:38.585956Z
+  lease_until: 2026-12-11T22:21:11.507406Z
 reporter: claude
 source_key: orbit:tracker-only:release
 created_at: 2026-12-11T18:27:14.291056Z
-updated_at: 2026-12-11T21:47:43.445104Z
+updated_at: 2026-12-11T22:01:05.999177Z
 ---
 
 ## What to build

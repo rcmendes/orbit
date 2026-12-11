@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 - 2026-12-11
 
 - `orbit show` and `orbit comment list` render Markdown in Issue bodies and comments (headings, emphasis, lists, task lists, tables, links, code fences); `--json` still returns the raw Markdown.
 

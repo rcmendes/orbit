@@ -159,8 +159,6 @@ fn diagnose(
         }
     }
 
-    warnings.extend(crate::setup::mattpocock_upstream_warnings());
-
     let task_count = match &board {
         Some(board) => {
             diagnose_tasks(board, &mut issues, &mut warnings, args.fix)?;

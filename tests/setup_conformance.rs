@@ -125,6 +125,13 @@ impl Run<'_> {
 fn every_documented_upstream_operation_executes_against_a_board() {
     let repo = TestRepo::new();
     repo.init();
+    // The guide contract uses triage transitions supplied by the consumer.
+    std::fs::write(
+        repo.path().join("triage.toml"),
+        include_str!("fixtures/triage-profile.toml"),
+    )
+    .unwrap();
+    repo.ok_json(&["setup", "./triage.toml", "--json"]);
     repo.ok_json(&["setup", "mattpocock", "--json"]);
     let doc = repo.read("docs/agents/issue-tracker.md");
     let ops = documented_operations(&doc);

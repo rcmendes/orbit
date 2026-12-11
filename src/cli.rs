@@ -1409,7 +1409,7 @@ pub struct SetupArgs {
     ///
     /// Agent integrations: claude, cursor, codex, opencode, devin,
     /// mattpocock, all. Any other name is resolved as a profile: a
-    /// `profiles/<name>.toml` shipped with Orbit, in the Board's Orbit
+    /// `profiles/<name>.toml` in the Board's Orbit
     /// folder, in the repository, or in `~/.config/orbit/profiles/`.
     #[arg(value_name = "TARGET")]
     pub client: String,

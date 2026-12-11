@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `orbit setup mattpocock` now writes only the tracker guides and generic project instructions. It no longer installs skills, applies a built-in profile, or writes a separate ticket-creation block. File-based profiles remain available through `orbit setup <path-or-name>`. Existing Board configuration is preserved.
+- `orbit doctor` and `orbit capabilities` no longer warn about the installed mattpocock-skills version.
+
 ## 0.18.0 - 2026-12-11
 
 - Board view groups identity, summary counters, and layout in a compact header with aligned desktop filters and a responsive Filters disclosure. Counter details retains the individual filters without shifting the desktop Board.

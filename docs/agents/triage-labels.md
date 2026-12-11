@@ -1,8 +1,7 @@
 # Triage Labels
 
 The skills speak in terms of five canonical triage roles. On a Board with
-the `mattpocock` profile applied (`orbit setup mattpocock`), each role maps
-onto the Issue workflow — a status reached through `orbit transition`, an
+a configured triage workflow, each role maps onto the Issue workflow — a status reached through `orbit transition`, an
 assignee kind, a resolution, or an Issue type — instead of a label.
 
 | Label in mattpocock/skills | Label in our tracker | Meaning                                  |

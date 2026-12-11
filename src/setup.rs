@@ -11,9 +11,6 @@ use crate::output::CommandOutput;
 
 pub const BEGIN_MARKER: &str = "<!-- BEGIN ORBIT INTEGRATION (managed by orbit setup) -->";
 pub const END_MARKER: &str = "<!-- END ORBIT INTEGRATION -->";
-pub const MATTPOCOCK_BEGIN_MARKER: &str =
-    "<!-- BEGIN ORBIT MATTPOCOCK (managed by orbit setup mattpocock) -->";
-pub const MATTPOCOCK_END_MARKER: &str = "<!-- END ORBIT MATTPOCOCK -->";
 
 /// The marker pair delimiting one managed section. Each managed block gets
 /// its own pair so blocks coexist in one file and are replaced or removed
@@ -27,11 +24,6 @@ struct Markers {
 const ORBIT_MARKERS: Markers = Markers {
     begin: BEGIN_MARKER,
     end: END_MARKER,
-};
-
-const MATTPOCOCK_MARKERS: Markers = Markers {
-    begin: MATTPOCOCK_BEGIN_MARKER,
-    end: MATTPOCOCK_END_MARKER,
 };
 
 /// Completion guidance shared by `orbit prime` and every generated agent file.
@@ -242,9 +234,6 @@ struct FilePlan {
     action: Action,
     content: Option<String>,
     warning: Option<String>,
-    /// Set for a skill exposure: the relative symlink target. `content` is the
-    /// copy fallback body written when symlinks fail.
-    link: Option<PathBuf>,
 }
 
 /// The typed result for one file setup touched. Callers consume this instead
@@ -306,8 +295,8 @@ pub struct InstallOptions {
 pub fn run(args: crate::cli::SetupArgs, dir: Option<&Path>) -> Result<CommandOutput> {
     let target = args.client.trim();
     let client = SetupClient::from_name(&target.to_ascii_lowercase());
-    // `all` installs every harness; it is not a profile name.
-    let profile = if client == Some(SetupClient::All) {
+    // `all` installs every harness; the tracker-guide target never applies a profile.
+    let profile = if matches!(client, Some(SetupClient::All | SetupClient::Mattpocock)) {
         None
     } else {
         crate::profile::find(target, dir)?
@@ -524,7 +513,7 @@ fn merge_profile(
     let outcome = match profile_outcome(args, dir, resolved) {
         Ok(outcome) => outcome,
         Err(error) if error.code == code::BOARD_NOT_FOUND => {
-            // Harness setup (for example `setup mattpocock`) must still
+            // Harness setup (for example `setup codex`) must still
             // write its agent files on a repository that has no Board yet;
             // the profile simply has nothing to apply to.
             output.warnings.push(format!(
@@ -1109,43 +1098,6 @@ pub fn detects_mattpocock_skills(root: &Path) -> bool {
         || crate::git::home_dir().is_some_and(|home| home.join(skill).is_dir())
 }
 
-/// Installed mattpocock-skills plugin version, read from Claude Code's
-/// `installed_plugins.json` under `home`.
-fn mattpocock_skills_version(home: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(home.join(".claude/plugins/installed_plugins.json")).ok()?;
-    let json: serde_json::Value = serde_json::from_str(&text).ok()?;
-    json["plugins"]
-        .as_object()?
-        .iter()
-        .find(|(key, _)| key.starts_with("mattpocock-skills@"))?
-        .1
-        .get(0)?["version"]
-        .as_str()
-        .map(str::to_string)
-}
-
-/// A warning when the installed mattpocock-skills version falls outside the
-/// range the `mattpocock` profile was tested against. `None` when the skills
-/// are not installed, the version is unreadable, or it is in range.
-pub fn mattpocock_upstream_warning(home: Option<&Path>) -> Option<String> {
-    let version = mattpocock_skills_version(home?)?;
-    let range = mattpocock_profile().upstream?;
-    let installed = crate::contract::Semver::parse(&version).ok()?;
-    (!range.contains(installed)).then(|| {
-        format!(
-            "mattpocock-skills {version} is outside the tested range >={}, <{}; Orbit's overlay and tracker docs may not match",
-            range.tested_from, range.tested_below
-        )
-    })
-}
-
-/// The drift warning for this machine's home directory, as a 0-or-1 list.
-pub fn mattpocock_upstream_warnings() -> Vec<String> {
-    mattpocock_upstream_warning(crate::git::home_dir().as_deref())
-        .into_iter()
-        .collect()
-}
-
 pub fn parse_agents(selector: &str, root: &Path) -> Result<Vec<SetupClient>> {
     let stdin = std::io::stdin();
     let mut input = stdin.lock();
@@ -1480,14 +1432,6 @@ struct ClientPaths {
     mcp_toml: Option<&'static str>,
     tracker: Option<&'static str>,
     triage_labels: Option<&'static str>,
-    /// Files that hold the client's own guidance block (mattpocock only),
-    /// managed under `MATTPOCOCK_MARKERS` so it coexists with a harness's
-    /// `ORBIT INTEGRATION` block in the same file.
-    guidance: &'static [&'static str],
-    overlays: bool,
-    /// Also expose each overlay under `.claude/skills/` (Claude Code does not
-    /// read `.agents/skills/`).
-    claude_skills: bool,
 }
 
 fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
@@ -1582,13 +1526,7 @@ fn client_paths(client: SetupClient, scope: SetupScope) -> ClientPaths {
             } else {
                 "docs/agents/triage-labels.md"
             }),
-            guidance: if user {
-                &[]
-            } else {
-                &["AGENTS.md", "CLAUDE.md"]
-            },
-            overlays: true,
-            claude_skills: true,
+            instructions: (!user).then_some("AGENTS.md"),
             ..ClientPaths::default()
         },
         SetupClient::All => unreachable!("All is expanded before planning"),
@@ -1696,23 +1634,6 @@ fn plan_install(
             plan,
         )?;
     }
-    for guidance in paths.guidance {
-        plan_section(
-            root,
-            guidance,
-            &mattpocock_guidance_section(),
-            MATTPOCOCK_MARKERS,
-            plan,
-        )?;
-    }
-    if paths.overlays {
-        for overlay in crate::overlay::ALL {
-            plan_full_file(root, &overlay.path(), overlay.body, plan)?;
-            if paths.claude_skills {
-                plan_skill_link(root, &overlay.name(), overlay.body, plan)?;
-            }
-        }
-    }
     if options.hooks
         && let Some(hooks) = paths.hooks
     {
@@ -1759,17 +1680,6 @@ fn plan_remove(
     if let Some(triage_labels) = paths.triage_labels {
         plan_section_remove(root, triage_labels, ORBIT_MARKERS, plan)?;
     }
-    for guidance in paths.guidance {
-        plan_section_remove(root, guidance, MATTPOCOCK_MARKERS, plan)?;
-    }
-    if paths.overlays {
-        for overlay in crate::overlay::ALL {
-            plan_full_file_remove(root, &overlay.path(), plan)?;
-            if paths.claude_skills {
-                plan_skill_link_remove(root, &overlay.name(), plan)?;
-            }
-        }
-    }
     if let Some(hooks) = paths.hooks {
         plan_hooks(root, hooks, None, client.name(), true, plan)?;
     }
@@ -1788,7 +1698,7 @@ fn plan_remove(
 
 /// The text a section plan builds on: the content an earlier client already
 /// planned for `relative`, or the file on disk. Section planning composes so
-/// a harness block and the mattpocock block can land in one file during a
+/// managed blocks can land in one file during a
 /// combined install without tripping `insert_plan`'s conflict check.
 fn section_base<'a>(
     plan: &'a BTreeMap<PathBuf, FilePlan>,
@@ -1825,7 +1735,6 @@ fn plan_section(
             action,
             content: Some(content),
             warning: None,
-            link: None,
         },
     );
     Ok(())
@@ -1884,7 +1793,6 @@ fn skipped_plan(
         action: Action::Skipped,
         content: None,
         warning: Some(warning),
-        link: None,
     }
 }
 
@@ -1923,7 +1831,6 @@ fn plan_section_remove(
             action,
             content,
             warning: None,
-            link: None,
         },
     );
     Ok(())
@@ -1955,111 +1862,8 @@ fn plan_full_file(
             action,
             content: Some(content.to_string()),
             warning: None,
-            link: None,
         },
     )
-}
-
-/// Exposes `.agents/skills/<name>` to Claude Code as a relative symlink at
-/// `.claude/skills/<name>`. A managed copy (the fallback where symlinks fail)
-/// is kept current; anything else at that path is the user's and left alone.
-fn plan_skill_link(
-    root: &Path,
-    name: &str,
-    body: &str,
-    plan: &mut BTreeMap<PathBuf, FilePlan>,
-) -> Result<()> {
-    let relative = format!(".claude/skills/{name}");
-    let absolute = root.join(&relative);
-    let target = skill_link_target(name);
-    let (action, warning) = match std::fs::symlink_metadata(&absolute) {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => (Action::Created, None),
-        Err(error) => return Err(OrbitError::io(format!("inspect {relative}"), error)),
-        Ok(meta) if meta.file_type().is_symlink() => {
-            if std::fs::read_link(&absolute).is_ok_and(|current| current == target) {
-                (Action::Unchanged, None)
-            } else {
-                (
-                    Action::Skipped,
-                    Some(format!(
-                        "{relative} is a symlink Orbit does not manage; left alone"
-                    )),
-                )
-            }
-        }
-        Ok(_) => {
-            let copy = format!("{relative}/SKILL.md");
-            if read_optional(&root.join(&copy))?.is_some_and(|text| text.contains(BEGIN_MARKER)) {
-                return plan_full_file(root, &copy, body, plan);
-            }
-            (
-                Action::Skipped,
-                Some(format!("{relative} is not managed by Orbit; left alone")),
-            )
-        }
-    };
-    insert_plan(
-        plan,
-        FilePlan {
-            absolute,
-            relative: PathBuf::from(relative),
-            action,
-            content: Some(body.to_string()),
-            warning,
-            link: Some(target),
-        },
-    )
-}
-
-fn plan_skill_link_remove(
-    root: &Path,
-    name: &str,
-    plan: &mut BTreeMap<PathBuf, FilePlan>,
-) -> Result<()> {
-    let relative = format!(".claude/skills/{name}");
-    let absolute = root.join(&relative);
-    let target = skill_link_target(name);
-    if std::fs::read_link(&absolute).is_ok_and(|current| current == target) {
-        insert_plan(
-            plan,
-            FilePlan {
-                absolute,
-                relative: PathBuf::from(relative),
-                action: Action::Removed,
-                content: None,
-                warning: None,
-                link: Some(target),
-            },
-        )?;
-    } else {
-        plan_full_file_remove(root, &format!("{relative}/SKILL.md"), plan)?;
-    }
-    Ok(())
-}
-
-fn skill_link_target(name: &str) -> PathBuf {
-    Path::new("../../.agents/skills").join(name)
-}
-
-/// Symlink `link` to `target`; on failure (Windows without privilege, odd
-/// filesystems) write `body` as a real skill directory instead.
-fn create_skill_link(link: &Path, target: &Path, body: &str) -> Result<()> {
-    if symlink_skill(target, link).is_ok() {
-        return Ok(());
-    }
-    std::fs::create_dir_all(link)
-        .map_err(|error| OrbitError::io(format!("create {}", link.display()), error))?;
-    crate::atomic::write_atomic(&link.join("SKILL.md"), body.as_bytes(), true)
-}
-
-#[cfg(unix)]
-fn symlink_skill(target: &Path, link: &Path) -> std::io::Result<()> {
-    std::os::unix::fs::symlink(target, link)
-}
-
-#[cfg(not(unix))]
-fn symlink_skill(_target: &Path, _link: &Path) -> std::io::Result<()> {
-    Err(std::io::ErrorKind::Unsupported.into())
 }
 
 fn plan_full_file_remove(
@@ -2080,7 +1884,6 @@ fn plan_full_file_remove(
                 action: Action::Removed,
                 content: None,
                 warning: None,
-                link: None,
             },
         )?;
     } else {
@@ -2145,7 +1948,6 @@ fn plan_hooks(
             action,
             content,
             warning: None,
-            link: None,
         },
     )
 }
@@ -2279,7 +2081,6 @@ fn plan_mcp_json(
                     action: Action::Unchanged,
                     content: None,
                     warning: None,
-                    link: None,
                 },
             );
         }
@@ -2315,7 +2116,6 @@ fn plan_mcp_json(
             action,
             content,
             warning: None,
-            link: None,
         },
     )
 }
@@ -2418,7 +2218,6 @@ fn plan_mcp_toml(
                     action: Action::Unchanged,
                     content: None,
                     warning: None,
-                    link: None,
                 },
             );
         }
@@ -2450,7 +2249,6 @@ fn plan_mcp_toml(
             action,
             content,
             warning: None,
-            link: None,
         },
     )
 }
@@ -2716,19 +2514,6 @@ fn apply_plan(plan: BTreeMap<PathBuf, FilePlan>) -> Result<Vec<FileOutcome>> {
     let mut results = Vec::new();
     for file in plan.into_values() {
         match file.action {
-            Action::Created if file.link.is_some() => {
-                if let Some(parent) = file.absolute.parent() {
-                    std::fs::create_dir_all(parent).map_err(|error| {
-                        OrbitError::io(format!("create {}", parent.display()), error)
-                    })?;
-                }
-                let target = file.link.as_deref().unwrap_or(Path::new(""));
-                create_skill_link(
-                    &file.absolute,
-                    target,
-                    file.content.as_deref().unwrap_or(""),
-                )?;
-            }
             Action::Created | Action::Updated => {
                 if let Some(content) = &file.content {
                     if let Some(parent) = file.absolute.parent() {
@@ -3076,33 +2861,6 @@ description: \"Use the Orbit CLI to claim, track, and complete tasks in this rep
     )
 }
 
-/// The built-in profile `orbit setup mattpocock` applies; the `docs/agents/`
-/// guides are generated from its vocabulary, so editing the profile TOML in
-/// `src/profile.rs` changes what setup writes.
-fn mattpocock_profile() -> crate::profile::Profile {
-    crate::profile::builtin("mattpocock").expect("the mattpocock profile ships with orbit")
-}
-
-/// The profile's `[workflow]` section resolved against this binary, when it
-/// defines one.
-fn mattpocock_workflow(profile: &crate::profile::Profile) -> Option<crate::workflow::Workflow> {
-    crate::workflow::Workflow::from_config(&crate::board::Config {
-        workflow: profile.workflow.clone().unwrap_or_default(),
-        ..crate::board::Config::default()
-    })
-    .ok()
-}
-
-/// The Orbit status a triage role maps to under the profile, when the
-/// profile's `vocabulary.status` table names one.
-fn profile_role_status<'a>(profile: &'a crate::profile::Profile, role: &str) -> Option<&'a str> {
-    profile
-        .vocabulary
-        .get("status")
-        .and_then(|map| map.get(role))
-        .map(String::as_str)
-}
-
 /// The headings the upstream mattpocock skills look up in
 /// `docs/agents/issue-tracker.md`. A rename upstream must break a test, not
 /// silently break the skills — `mattpocock_section_generates_every_upstream_heading`
@@ -3121,22 +2879,11 @@ const UPSTREAM_TRIAGE_LABEL_COLUMNS: &[&str] =
 
 fn mattpocock_section(remote_details: bool) -> String {
     let list = list_guidance(remote_details);
-    let profile = mattpocock_profile();
-    let workflow = mattpocock_workflow(&profile);
-    let ready = workflow
-        .as_ref()
-        .and_then(|workflow| workflow.ready_status().map(str::to_string))
-        .unwrap_or_else(|| "Ready".to_string());
-    let initial = profile
-        .workflow
-        .as_ref()
-        .and_then(|section| section.initial.clone())
-        .unwrap_or_else(|| "Triage".to_string());
     format!(
         "{BEGIN_MARKER}
 ## Orbit
 
-We use Orbit, a Git-native issue tracker for coding agents. Issues live as Markdown on the board and are served by the `orbit` CLI; the board is shared by every Git worktree. This repository applies the `mattpocock` profile: the five triage roles are workflow statuses and transitions, not labels — see `docs/agents/triage-labels.md` for the mapping.
+We use Orbit, a Git-native issue tracker for coding agents. Issues live as Markdown on the board and are served by the `orbit` CLI; the board is shared by every Git worktree.
 
 - To find actionable work, run `orbit ready --json` and parse `data.issues`. Only Issues in the `{ready}` status appear there.
 - To take work, run `orbit ready --claim --by <agent>` or `orbit claim <ID> --by <agent>`.
@@ -3144,7 +2891,7 @@ We use Orbit, a Git-native issue tracker for coding agents. Issues live as Markd
 - To hand off work, run `orbit checkpoint <ID> --by <agent> --progress \"...\" --next \"...\"`; the record survives release and takeover, and never affects readiness.
 - Triage state moves with `orbit transition <ID> <role>`: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. `ready-for-human` work is assigned to a person with `orbit assign <ID> --to <name>` (assignee kind `human`), which takes it out of the agent queue.
 - Closing an Issue as `wontfix` instead runs `orbit transition <ID> wontfix`, which records resolution `Won't Do`; `orbit reopen <ID>` returns it to the initial status.
-- `type` is a Board-configured Issue type. This profile maps the `bug` category to type `bug` and `enhancement` to type `story`; pass `--type` on `orbit add` or `orbit update` rather than adding category labels.
+- `type` is a Board-configured Issue type. The `bug` category maps to type `bug` and `enhancement` to type `story`; pass `--type` on `orbit add` or `orbit update` rather than adding category labels.
 - To label work, use `orbit label add <ID> <label>...` and `orbit label remove <ID> <label>...`; filter with `orbit list --label <label>` or `orbit list --unlabeled`. Labels are free-form metadata — triage state is a status, not a label.
 - Never edit task frontmatter directly; that bypasses dependency validation, leases, and the write lock.
 - Use `orbit show <ID>` to read acceptance criteria.
@@ -3167,7 +2914,7 @@ We use Orbit, a Git-native issue tracker for coding agents. Issues live as Markd
 
 ## When a skill says \"publish to the issue tracker\"
 
-Use this layout whenever pending work becomes Orbit tickets: when a skill publishes a breakdown, and when a prompt asks to turn a plan, review findings, or follow-ups into tasks. It is the layout the `orbit-to-tickets` overlay publishes and the one `orbit-implement-spec` reads.
+Use this layout whenever pending work becomes Orbit tickets: when a skill publishes a breakdown, and when a prompt asks to turn a plan, review findings, or follow-ups into tasks.
 
 - Spec parent: every ticket is a sub-issue of one spec Issue with `type: epic` — the existing source Issue, or a new one in the same plan.
 - Ticket: one `add` per ticket with a stable Source Key (`<spec-key>:<slug>`), the member `repository` it lands in, the spec as `parent`, and a Markdown body with testable acceptance criteria.
@@ -3224,70 +2971,18 @@ A map is a parent Issue labelled `wayfinder:map`; map membership is the parent e
 - **Claim:** `orbit claim <id> --by <agent>` or `orbit ready --parent <map-id> --claim --by <agent>`. Tracker assignees are not Orbit claims.
 - **Resolve:** `orbit done <id> --by <agent>` or `orbit cancel <id> --by <agent>` each sub-issue as its work lands; the map becomes Ready when every sub-issue is closed, and `orbit done` closes it. Work closes through `orbit done`, not through PRs.
 {END_MARKER}",
-        ready = ready,
-        initial = initial,
-    )
-}
-
-/// The block `orbit setup mattpocock` manages in `AGENTS.md`/`CLAUDE.md`:
-/// it points every agent — skill running or not — at the tracker doc's
-/// publish layout. Its own markers keep it independent of a harness's
-/// `ORBIT INTEGRATION` block in the same file.
-fn mattpocock_guidance_section() -> String {
-    format!(
-        "{MATTPOCOCK_BEGIN_MARKER}
-## Creating Orbit tickets
-
-When pending work becomes Orbit tickets — a skill's breakdown, or a prompt asking to turn a plan, findings, or follow-ups into tasks — follow \"When a skill says \\\"publish to the issue tracker\\\"\" in `docs/agents/issue-tracker.md`, whether or not a skill is running. In short: every ticket is a sub-issue of a `type: epic` spec, carries a Source Key and its `repository`, gets a `depend` per real blocker and a `ready-for-agent` transition, and the set is published as one `orbit batch` plan shown to the user as a `--dry-run` first.
-{MATTPOCOCK_END_MARKER}"
+        ready = "Ready",
+        initial = "Triage",
     )
 }
 
 fn mattpocock_triage_labels_section() -> String {
-    let profile = mattpocock_profile();
-    let status = |role: &str| {
-        profile_role_status(&profile, role)
-            .unwrap_or(role)
-            .to_string()
-    };
-    // `wontfix` maps to a resolution, so its target status comes from the
-    // workflow transition named after the role rather than the status
-    // vocabulary.
-    let wontfix_status = mattpocock_workflow(&profile)
-        .and_then(|workflow| {
-            workflow
-                .transition_named("wontfix")
-                .map(|transition| transition.to.clone())
-        })
-        .unwrap_or_else(|| status("wontfix"));
-    let wontfix_resolution = profile
-        .vocabulary
-        .get("resolution")
-        .and_then(|map| map.get("wontfix"))
-        .map(String::as_str)
-        .unwrap_or("Won't Do");
-    let human_kind = profile
-        .roles
-        .get("ready-for-human")
-        .map(String::as_str)
-        .unwrap_or("human");
-    let issue_type = |role: &str| {
-        profile
-            .vocabulary
-            .get("type")
-            .and_then(|map| map.get(role))
-            .map(String::as_str)
-            .unwrap_or(role)
-            .to_string()
-    };
     format!(
         "{BEGIN_MARKER}
 # Orbit triage labels
 
-The skills speak in terms of five canonical triage roles. This repository's
-Orbit Board applies the `mattpocock` profile, which maps each role onto the
-Issue workflow — a status reached through `orbit transition`, an assignee
-kind, a resolution, or an Issue type — instead of a label.
+The skills speak in terms of five canonical triage roles. Roles map onto the Issue workflow — a status reached through
+`orbit transition`, an assignee kind, a resolution, or an Issue type.
 
 | Label in mattpocock/skills | Label in our tracker | Meaning |
 | --- | --- | --- |
@@ -3318,15 +3013,15 @@ When a skill mentions a role (e.g. \"apply the AFK-ready triage label\"), run
 the matching `orbit transition`. Each transition replaces the previous
 triage state, so there is no label to remove first.
 {END_MARKER}",
-        needs_triage = status("needs-triage"),
-        needs_info = status("needs-info"),
-        ready_for_agent = status("ready-for-agent"),
-        ready_for_human = status("ready-for-human"),
-        wontfix_status = wontfix_status,
-        wontfix_resolution = wontfix_resolution,
-        human_kind = human_kind,
-        bug_type = issue_type("bug"),
-        enhancement_type = issue_type("enhancement"),
+        needs_triage = "Triage",
+        needs_info = "Needs Info",
+        ready_for_agent = "Ready",
+        ready_for_human = "Ready",
+        wontfix_status = "Cancelled",
+        wontfix_resolution = "Won't Do",
+        human_kind = "human",
+        bug_type = "bug",
+        enhancement_type = "story",
     )
 }
 
@@ -3466,112 +3161,6 @@ mod tests {
     }
 
     #[test]
-    fn upsert_and_remove_sections_with_different_markers() {
-        let orbit = workflow_section(true);
-        let mattpocock = mattpocock_guidance_section();
-        let file = upsert_section("# Project\n", &orbit, "AGENTS.md", ORBIT_MARKERS).unwrap();
-        let file = upsert_section(&file, &mattpocock, "AGENTS.md", MATTPOCOCK_MARKERS).unwrap();
-        assert_eq!(file.matches(BEGIN_MARKER).count(), 1);
-        assert_eq!(file.matches(MATTPOCOCK_BEGIN_MARKER).count(), 1);
-        assert!(file.contains("# Project"));
-
-        // Replacing one block leaves the other untouched.
-        let file = upsert_section(&file, &mattpocock, "AGENTS.md", MATTPOCOCK_MARKERS).unwrap();
-        assert_eq!(file.matches(BEGIN_MARKER).count(), 1);
-        assert_eq!(file.matches(MATTPOCOCK_BEGIN_MARKER).count(), 1);
-
-        let (file, changed) = remove_section(&file, "AGENTS.md", MATTPOCOCK_MARKERS).unwrap();
-        assert!(changed);
-        assert!(!file.contains(MATTPOCOCK_BEGIN_MARKER));
-        assert!(file.contains(BEGIN_MARKER));
-
-        let (file, changed) = remove_section(&file, "AGENTS.md", ORBIT_MARKERS).unwrap();
-        assert!(changed);
-        assert!(!file.contains(BEGIN_MARKER));
-        assert!(file.contains("# Project"));
-    }
-
-    /// A harness and mattpocock can plan the same file in one install: the
-    /// mattpocock block composes onto the harness's planned `ORBIT
-    /// INTEGRATION` block instead of conflicting.
-    #[test]
-    fn combined_harness_and_mattpocock_install_shares_agents_md() {
-        let root = tempfile::tempdir().unwrap();
-        let outcome = install(
-            root.path(),
-            InstallOptions {
-                scope: SetupScope::Project,
-                clients: vec![SetupClient::Opencode, SetupClient::Mattpocock],
-                hooks: false,
-                hook_bin: None,
-                mcp_bin: None,
-                print: false,
-                remove: false,
-                remote_details: false,
-            },
-        )
-        .unwrap();
-        let agents = std::fs::read_to_string(root.path().join("AGENTS.md")).unwrap();
-        assert_eq!(agents.matches(BEGIN_MARKER).count(), 1, "{agents}");
-        assert_eq!(
-            agents.matches(MATTPOCOCK_BEGIN_MARKER).count(),
-            1,
-            "{agents}"
-        );
-        let claude = std::fs::read_to_string(root.path().join("CLAUDE.md")).unwrap();
-        assert!(!claude.contains(BEGIN_MARKER), "{claude}");
-        assert_eq!(
-            claude.matches(MATTPOCOCK_BEGIN_MARKER).count(),
-            1,
-            "{claude}"
-        );
-        assert!(
-            outcome
-                .files
-                .iter()
-                .any(|file| file.relative == Path::new("AGENTS.md")
-                    && file.action == Action::Created)
-        );
-
-        // Re-running the pair reports both blocks unchanged.
-        let outcome = install(
-            root.path(),
-            InstallOptions {
-                scope: SetupScope::Project,
-                clients: vec![SetupClient::Opencode, SetupClient::Mattpocock],
-                hooks: false,
-                hook_bin: None,
-                mcp_bin: None,
-                print: false,
-                remove: false,
-                remote_details: false,
-            },
-        )
-        .unwrap();
-        assert!(outcome.files.iter().all(|file| {
-            file.relative != Path::new("AGENTS.md") || file.action == Action::Unchanged
-        }));
-
-        // A combined removal strips both blocks, deleting the file.
-        install(
-            root.path(),
-            InstallOptions {
-                scope: SetupScope::Project,
-                clients: vec![SetupClient::Opencode, SetupClient::Mattpocock],
-                hooks: false,
-                hook_bin: None,
-                mcp_bin: None,
-                print: false,
-                remove: true,
-                remote_details: false,
-            },
-        )
-        .unwrap();
-        assert!(!root.path().join("AGENTS.md").exists());
-        assert!(!root.path().join("CLAUDE.md").exists());
-    }
-
-    #[test]
     fn checked_in_agents_md_matches_the_generated_section() {
         // Windows checkouts may use CRLF; compare normalized text.
         let agents = include_str!("../AGENTS.md").replace("\r\n", "\n");
@@ -3630,33 +3219,6 @@ mod tests {
             visible: None,
             host: None,
             print,
-        }
-    }
-
-    fn home_with_skills(version: Option<&str>) -> tempfile::TempDir {
-        let home = tempfile::tempdir().unwrap();
-        if let Some(version) = version {
-            let dir = home.path().join(".claude/plugins");
-            std::fs::create_dir_all(&dir).unwrap();
-            let json = format!(
-                r#"{{"plugins":{{"mattpocock-skills@mattpocock":[{{"version":"{version}"}}]}}}}"#
-            );
-            std::fs::write(dir.join("installed_plugins.json"), json).unwrap();
-        }
-        home
-    }
-
-    #[test]
-    fn upstream_warning_covers_in_range_out_of_range_and_not_installed() {
-        let warn = |v| mattpocock_upstream_warning(Some(home_with_skills(v).path()));
-        assert_eq!(warn(Some("1.3.1")), None);
-        assert_eq!(warn(None), None);
-        for v in ["1.2.9", "2.0.0"] {
-            let message = warn(Some(v)).unwrap();
-            assert!(
-                message.contains(v) && message.contains(">=1.3.0, <2.0.0"),
-                "{message}"
-            );
         }
     }
 

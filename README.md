@@ -119,16 +119,16 @@ The full loop, the readiness gate, checkpoints, and the review flow are in [How 
 
 ## Use with Matt Pocock's skills
 
-Orbit can be the issue tracker behind [mattpocock/skills](https://github.com/mattpocock/skills) and ships overlay skills for multi-repository specs. Needs an Orbit build newer than v0.12.4 (v0.12.4 only writes the two tracker docs, no overlays), and the mattpocock-skills plugin installed.
+Orbit can be the issue tracker behind [mattpocock/skills](https://github.com/mattpocock/skills). Install the skills plugin separately.
 
 ```bash
 orbit init                          # create the Board (or `orbit init <folder>` for several repos)
 orbit setup mattpocock --print      # preview every file, write nothing
-orbit setup mattpocock              # profile + docs/agents/*.md + AGENTS.md/CLAUDE.md guidance + the five overlays
+orbit setup mattpocock              # docs/agents/*.md + generic AGENTS.md instructions
 orbit setup mattpocock --check      # missing / stale / installed
 ```
 
-Then run the skills as usual (`grill`, `to-spec`, `to-tickets`, `implement-spec`, `code-review`). A spec that touches more than one repository, or has more than 5 tickets, uses the `orbit-*` overlays instead. Step by step, with a worked example and what to expect: [Overlay skills](./docs/guides/overlays.md).
+Then run the skills as usual (`grill`, `to-spec`, `to-tickets`, `implement-spec`, `code-review`). See [Agent setup](./docs/guides/agents.md).
 
 ## Contents
 
@@ -139,7 +139,6 @@ Then run the skills as usual (`grill`, `to-spec`, `to-tickets`, `implement-spec`
 - [Daily use](./docs/guides/usage.md) — sub-issues, epics, triage, labels, comments, export, change feed
 - [Boards and repositories](./docs/guides/boards.md) — anchors, member discovery, remote hosts, GitHub sync
 - [Agent setup](./docs/guides/agents.md) — harness wiring, MCP servers, SessionStart hooks
-- [Overlay skills](./docs/guides/overlays.md) — which mattpocock skill or Orbit overlay to use, install and uninstall, kinetic boundary
 - [Command reference and recovery](./docs/guides/reference.md) — command map and what to do when things go wrong
 - [Why Orbit, and what it is not](./docs/guides/comparison.md) — the argument, Beads/Beans comparison, compatibility vocabulary
 

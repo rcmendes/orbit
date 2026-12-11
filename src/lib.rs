@@ -24,6 +24,7 @@ pub mod hooks;
 pub mod index;
 pub mod key;
 pub mod lock;
+pub mod markdown;
 pub mod mcp;
 pub mod migrate;
 pub mod model_migrate;

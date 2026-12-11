@@ -163,7 +163,7 @@ fn format_comment(comment: &Comment) -> String {
         "{}  {}\n{}",
         comment.created_at.to_rfc3339(),
         comment.author,
-        comment.body
+        crate::markdown::render(&comment.body, crate::markdown::color_enabled())
     )
 }
 

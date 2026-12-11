@@ -124,6 +124,8 @@ orbit show orb-a7b2c9 --json
 orbit list --include-closed --json
 ```
 
+Issue bodies and comments are Markdown, stored and exported exactly as written. `orbit show` and `orbit comment list` render headings, bold, italic, inline code, links, lists, task lists (`☐`/`☑`), tables and code fences readably, styling with ANSI only on a terminal without `NO_COLOR`. `--json` always returns the raw Markdown.
+
 ```json
 {
   "ok": true,

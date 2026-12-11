@@ -1,6 +1,6 @@
 ---
 title: Rewrite the mattpocock tracker guide as a neutral Orbit reference
-status: in_progress
+status: in_review
 key: ORBIT-230
 type: task
 priority: medium
@@ -19,16 +19,30 @@ checkpoint:
 component: setup
 verification: cargo test && cargo clippy --all-targets -- -D warnings
 repository: orbit
-assignee:
-  name: codex
-  kind: agent
-lease:
-  claimed_at: 2026-12-11T18:41:30.554007Z
-  lease_until: 2026-12-11T19:16:33.298860Z
 reporter: claude
 source_key: orbit:tracker-only:guide
+properties:
+  evidence:
+    items:
+    - at: 2026-12-11T18:48:37.290212+00:00
+      by: codex
+      commands:
+      - cargo test
+      - cargo test --test setup_conformance --test setup
+      - cargo fmt --check
+      - cargo clippy --all-targets -- -D warnings
+      commit: 486fb14
+      exit_code: 0
+      kind: agent
+      note: 'PR https://github.com/rcmendes/orbit/pull/74. Full suite: 998 passed, 1 ignored. Final focused CLI checks pass after documentation correction. Standards: 0 findings; Spec: discovery wording fixed and re-reviewed, 0 remaining findings. Worktree retained for review.'
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-11T18:48:37.290212+00:00
+      submitted_by: codex
+      submitted_kind: agent
 created_at: 2026-12-11T18:27:14.291031Z
-updated_at: 2026-12-11T18:47:31.644273Z
+updated_at: 2026-12-11T18:48:37.290212Z
 ---
 
 ## What to build

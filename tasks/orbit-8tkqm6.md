@@ -1,6 +1,6 @@
 ---
 title: Rewrite the mattpocock tracker guide as a neutral Orbit reference
-status: ready
+status: in_progress
 key: ORBIT-230
 type: task
 priority: medium
@@ -14,10 +14,16 @@ parent: orbit-dvxyqv
 component: setup
 verification: cargo test && cargo clippy --all-targets -- -D warnings
 repository: orbit
+assignee:
+  name: codex
+  kind: agent
+lease:
+  claimed_at: 2026-12-11T18:41:30.554007Z
+  lease_until: 2026-12-11T19:11:30.554007Z
 reporter: claude
 source_key: orbit:tracker-only:guide
 created_at: 2026-12-11T18:27:14.291031Z
-updated_at: 2026-12-11T18:27:14.291080Z
+updated_at: 2026-12-11T18:41:30.554007Z
 ---
 
 ## What to build

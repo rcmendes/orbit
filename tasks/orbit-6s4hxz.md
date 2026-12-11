@@ -1,6 +1,6 @@
 ---
 title: 'Release 0.19.0: Orbit as tracker only'
-status: ready
+status: in_progress
 key: ORBIT-231
 type: task
 priority: medium
@@ -15,10 +15,16 @@ links:
 parent: orbit-dvxyqv
 component: release
 repository: orbit
+assignee:
+  name: codex
+  kind: agent
+lease:
+  claimed_at: 2026-12-11T21:29:26.372573Z
+  lease_until: 2026-12-11T21:59:26.372573Z
 reporter: claude
 source_key: orbit:tracker-only:release
 created_at: 2026-12-11T18:27:14.291056Z
-updated_at: 2026-12-11T18:27:14.291091Z
+updated_at: 2026-12-11T21:29:26.372573Z
 ---
 
 ## What to build

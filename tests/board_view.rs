@@ -262,7 +262,10 @@ fn run_folder_is_the_repository_root_from_a_subfolder() {
     let server = start_in(&repo, &sub, &[]);
     let folder = run_folder(&server);
     let root = canonical(repo.path());
-    assert_eq!(folder["path"], root.as_str());
+    assert_eq!(
+        canonical(std::path::Path::new(folder["path"].as_str().unwrap())),
+        root
+    );
     assert_eq!(
         folder["name"],
         std::path::Path::new(&root)
@@ -292,7 +295,10 @@ fn run_folder_is_the_worktree_root_inside_a_worktree() {
     );
     let server = start_in(&repo, &worktree, &[]);
     let folder = run_folder(&server);
-    assert_eq!(folder["path"], canonical(&worktree).as_str());
+    assert_eq!(
+        canonical(std::path::Path::new(folder["path"].as_str().unwrap())),
+        canonical(&worktree)
+    );
     assert_eq!(folder["name"], "orbit-abc");
 }
 
@@ -305,7 +311,11 @@ fn run_folder_is_the_dir_override_when_given() {
         elsewhere.path(),
         &["--dir", repo.path().to_str().unwrap()],
     );
-    assert_eq!(run_folder(&server)["path"], canonical(repo.path()).as_str());
+    let folder = run_folder(&server);
+    assert_eq!(
+        canonical(std::path::Path::new(folder["path"].as_str().unwrap())),
+        canonical(repo.path())
+    );
 }
 
 #[test]

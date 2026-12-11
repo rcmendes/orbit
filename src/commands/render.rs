@@ -395,6 +395,7 @@ pub(super) fn format_detail(
     comments: &[Comment],
     remote: bool,
 ) -> String {
+    let color = crate::markdown::color_enabled();
     let mut lines = Vec::new();
     lines.push(format!("{}  {}", task.display_id(), task.front.title));
     if let Some(key) = &task.front.key {
@@ -559,12 +560,12 @@ pub(super) fn format_detail(
                 comment.created_at.to_rfc3339(),
                 comment.author
             ));
-            for line in comment.body.lines() {
+            for line in crate::markdown::render(&comment.body, color).lines() {
                 lines.push(format!("    {line}"));
             }
         }
     }
     lines.push(String::new());
-    lines.push(task.body.clone());
+    lines.push(crate::markdown::render(&task.body, color));
     lines.join("\n")
 }

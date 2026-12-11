@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 - 2026-12-11
+
+- `orbit show` and `orbit comment list` render Markdown in Issue bodies and comments (headings, emphasis, lists, task lists, tables, links, code fences); `--json` still returns the raw Markdown.
+
 ## 0.16.1 - 2026-12-10
 
 - Board view shows the run folder: the tab title leads with Orbit (`Orbit · <name>`), the header keeps the Orbit brand, and a full-width line under the header shows the folder name and absolute path.

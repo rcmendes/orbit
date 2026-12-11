@@ -1,6 +1,6 @@
 ## Orbit
 
-We use Orbit, a Git-native issue tracker. Issues and Board configuration live in a standalone Git repository at `<anchor>/.orbit/board`, shared by member Repositories and their worktrees. Commands discover the Board from the current directory, member links, and ancestor folders, with a personal Board in the home folder as a fallback; `--dir <path>` or `ORBIT_DIR` selects one explicitly. `orbit doctor` explains discovery problems.
+We use Orbit, a Git-native issue tracker. Issues and Board configuration live in a standalone Git repository at `<anchor>/.orbit/board`, shared by member Repositories and their worktrees. Commands discover the Board through member links and ancestor folders, including the main checkout of a worktree. A Board in the home folder is found when that folder is an ancestor; `--dir <path>` or `ORBIT_DIR` selects one explicitly. `orbit doctor` explains discovery problems.
 
 Orbit records Issues and their relationships. The calling tool or skill decides the work breakdown, implementation, review process, and publication timing. `orbit capabilities --json` reports the available features and Board workflow; `orbit show <ID> --json` reports an Issue's `allowed_transitions`.
 

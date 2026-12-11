@@ -1,7 +1,8 @@
 ---
 title: Rewrite the mattpocock tracker guide as a neutral Orbit reference
-status: in_review
+status: done
 key: ORBIT-230
+resolution: completed
 type: task
 priority: medium
 labels:
@@ -42,7 +43,8 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-11T18:27:14.291031Z
-updated_at: 2026-12-11T18:48:37.290212Z
+updated_at: 2026-12-11T18:49:07.735365Z
+resolved_at: 2026-12-11T18:49:07.735365Z
 ---
 
 ## What to build

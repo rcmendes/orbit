@@ -1,6 +1,6 @@
 ---
 title: Remove overlays, the built-in mattpocock profile and the ORBIT MATTPOCOCK block
-status: in_progress
+status: in_review
 key: ORBIT-229
 type: task
 priority: high
@@ -16,16 +16,29 @@ checkpoint:
 component: setup
 verification: cargo test && cargo clippy --all-targets -- -D warnings
 repository: orbit
-assignee:
-  name: codex
-  kind: agent
-lease:
-  claimed_at: 2026-12-11T18:30:05.465244Z
-  lease_until: 2026-12-11T19:04:16.686848Z
 reporter: claude
 source_key: orbit:tracker-only:remove
+properties:
+  evidence:
+    items:
+    - at: 2026-12-11T18:38:09.761369+00:00
+      by: codex
+      commands:
+      - cargo test
+      - cargo fmt --check
+      - cargo clippy --all-targets -- -D warnings
+      commit: 897aa26
+      exit_code: 0
+      kind: agent
+      note: 'PR https://github.com/rcmendes/orbit/pull/73; focused CLI tests and cargo check pass. Standards review: 0 findings; Spec review: 0 functional findings. Broad grep criterion conflicts with retained target/upstream headings and also matches unrelated UI terminology/history. Guide rewrite deferred to ORBIT-230.'
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-11T18:38:09.761369+00:00
+      submitted_by: codex
+      submitted_kind: agent
 created_at: 2026-12-11T18:27:14.291001Z
-updated_at: 2026-12-11T18:36:29.016315Z
+updated_at: 2026-12-11T18:38:09.761369Z
 ---
 
 ## What to build

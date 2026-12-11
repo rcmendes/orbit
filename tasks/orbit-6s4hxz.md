@@ -1,7 +1,8 @@
 ---
 title: 'Release 0.19.0: Orbit as tracker only'
-status: in_review
+status: done
 key: ORBIT-231
+resolution: completed
 type: task
 priority: medium
 labels:
@@ -47,7 +48,8 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-11T18:27:14.291056Z
-updated_at: 2026-12-11T22:03:58.035717Z
+updated_at: 2026-12-11T22:04:08.852838Z
+resolved_at: 2026-12-11T22:04:08.852838Z
 ---
 
 ## What to build

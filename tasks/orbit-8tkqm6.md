@@ -11,6 +11,11 @@ links:
 - type: blocks
   target: orbit-remxmt
 parent: orbit-dvxyqv
+checkpoint:
+  by: codex
+  at: 2026-12-11T18:47:31.644273Z
+  progress: Neutral tracker guides and label mapping committed (dfcca83, 486fb14); focused CLI setup/conformance checks pass. Both review axes clean after fixing discovery wording. Full cargo test running; all-target Clippy and fmt passed.
+  next: Finish full suite, open PR, submit evidence for review.
 component: setup
 verification: cargo test && cargo clippy --all-targets -- -D warnings
 repository: orbit
@@ -19,11 +24,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-11T18:41:30.554007Z
-  lease_until: 2026-12-11T19:11:30.554007Z
+  lease_until: 2026-12-11T19:16:33.298860Z
 reporter: claude
 source_key: orbit:tracker-only:guide
 created_at: 2026-12-11T18:27:14.291031Z
-updated_at: 2026-12-11T18:41:30.554007Z
+updated_at: 2026-12-11T18:47:31.644273Z
 ---
 
 ## What to build

@@ -1,7 +1,8 @@
 ---
 title: 'ADR 0025: Orbit is an issue tracker; agent workflow lives in the tools that use it'
-status: ready
+status: done
 key: ORBIT-228
+resolution: completed
 type: task
 priority: medium
 labels:
@@ -13,7 +14,8 @@ repository: orbit
 reporter: claude
 source_key: orbit:tracker-only:adr
 created_at: 2026-12-11T18:27:14.290962Z
-updated_at: 2026-12-11T18:27:14.290962Z
+updated_at: 2026-12-11T18:33:07.688469Z
+resolved_at: 2026-12-11T18:33:07.688469Z
 ---
 
 ## What to build

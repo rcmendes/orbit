@@ -41,7 +41,7 @@ function forgetToken() {
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
 const POLL_MS = 3000;
 const LEASE_MS = 30 * 60e3;
-const CW_PRESETS = [["24h", "24 hours"], ["3d", "3 days"], ["1w", "1 week"], ["30d", "1 month"], ["all", "All"]];
+const CW_PRESETS = [["24h", "Last 24 hours"], ["3d", "Last 3 days"], ["1w", "Last week"], ["30d", "Last month"], ["all", "All time"]];
 const CW_UNIT_MS = { h: 36e5, d: 864e5, w: 6048e5 };
 const CW_KEY = "orbit.closedWindow";
 const CAT_VAR = { todo: "--cat-todo", active: "--cat-active", done: "--cat-done", canceled: "--cat-canceled" };
@@ -61,16 +61,17 @@ function setCollapsed(id, v) {
 // ---------- state ----------
 const S = {
   viewer: "", wf: null, issues: [], byId: new Map(), prios: PRIORITIES, etag: null, error: "",
-  q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
-  selected: null, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
+  layout: null, q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
+  selected: null, showCompleted: false, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
   decks: (() => { try { return localStorage.getItem("orbit.decks") === "1"; } catch { return false; } })(),
   spread: new Map(), // deck top id -> viewer's choice this session; absent = closed unless a search match opens it
 };
 function layout() {
+  if (S.layout) return S.layout;
   const q = new URLSearchParams(location.search).get("layout");
-  if (LAYOUTS[q]) return q;
-  try { const saved = localStorage.getItem("orbit.layout"); if (LAYOUTS[saved]) return saved; } catch {}
+  if (Object.hasOwn(LAYOUTS, q)) return q;
+  try { const saved = localStorage.getItem("orbit.layout"); if (Object.hasOwn(LAYOUTS, saved)) return saved; } catch {}
   return "columns";
 }
 
@@ -100,8 +101,8 @@ async function refresh(flashId) {
     setData(d);
     S.syncedAt = new Date(); S.offlineSince = null;
     setBanner("");
-    renderControls();
-    render(flashId);
+    if (!urlInitialized) { urlInitialized = true; restoreUrl(); }
+    else { renderControls(); render(flashId); }
     paintSync();
   } catch {
     S.offlineSince ??= Date.now();
@@ -131,7 +132,7 @@ function activeFilters() {
 }
 function clearFilters() {
   S.q = ""; S.type = ""; S.repo = ""; S.who = ""; S.epic = ""; S.pulse = "";
-  renderControls(); render();
+  viewChanged();
 }
 function filterBanner() {
   if (S.error || !activeFilters()) return null;
@@ -400,10 +401,21 @@ document.addEventListener("keydown", (e) => {
     if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
   }
   if (menuEl) return;
+  if (drawerModal()) {
+    if (e.key === "Tab") {
+      const stops = [...$("drawer").querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter((el) => el.getClientRects().length);
+      const at = stops.indexOf(document.activeElement);
+      if (at < 0 || (e.shiftKey ? at === 0 : at === stops.length - 1)) {
+        e.preventDefault();
+        (e.shiftKey ? stops.at(-1) : stops[0])?.focus();
+      }
+    }
+    if (e.key === "/") return; // Search is behind the modal drawer.
+  }
   const t = e.target;
   const typing = t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable);
   if (typing) return;
-  if (e.key === "/") { e.preventDefault(); $("filters").querySelector('input[type="search"]')?.focus(); }
+  if (e.key === "/") { e.preventDefault(); $("query").querySelector('input[type="search"]')?.focus(); }
   if (e.key === "?") { e.preventDefault(); shortcutsDlg(); }
 });
 let toastT;
@@ -505,7 +517,7 @@ function whoEl(i) {
 }
 function moreBtn(i) {
   return h("button", { class: "btn ghost more", "data-menu": "1", "aria-label": `Move ${i.key} to another column`, title: "Move to…", ...writingProps(),
-    onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, "⋯");
+    onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, "Move");
 }
 function staleButtons(i) {
   if (claimState(i) !== "stale") return null;
@@ -645,6 +657,24 @@ async function loadBody(i) {
   } catch {}
 }
 const narrow = () => matchMedia("(max-width: 760px)").matches;
+const drawerModal = () => narrow() && $("drawer").classList.contains("open");
+function syncDrawerModal() {
+  const modal = drawerModal();
+  const d = $("drawer");
+  document.querySelector(".app").inert = modal;
+  if (modal) {
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    if (!d.contains(document.activeElement) && !$("dlg").open) d.querySelector("h3")?.focus();
+  } else {
+    d.removeAttribute("role");
+    d.removeAttribute("aria-modal");
+  }
+}
+matchMedia("(max-width: 760px)").addEventListener("change", syncDrawerModal);
+document.addEventListener("focusin", (e) => {
+  if (drawerModal() && !$("dlg").open && !$("drawer").contains(e.target)) $("drawer").querySelector("h3")?.focus();
+});
 const closeBtn = () => h("button", { class: "btn ghost push", onclick: closeDrawer, "data-act": "close", "aria-label": "Close" }, "✕");
 // What about the open drawer Issue would force a rebuild: version, claim text, write state.
 function drawerSig(i) {
@@ -652,29 +682,41 @@ function drawerSig(i) {
   const lease = cs === "live" ? ago(new Date(i.lease_until) - now()) : cs === "stale" ? ago(now() - new Date(i.lease_until)) : "";
   return [i.id, i.updated_at, i.status, i.assignee, cs, lease, i.needs_human || "", i.title, S.writing].join("|");
 }
-function select(id) {
+function paintCardSelection() {
+  document.querySelectorAll("#stage .card").forEach((card) => {
+    if (card.dataset.id === S.selected) card.setAttribute("aria-current", "true");
+    else card.removeAttribute("aria-current");
+  });
+}
+function select(id, record = true) {
   S.selected = id;
   const i = S.byId.get(id);
   if (!i) return;
-  if (layout() === "queue" && !narrow()) { render(); return; }
+  paintCardSelection();
+  if (layout() === "queue" && !narrow()) { if (record) syncUrl(); render(); return; }
   const d = $("drawer");
   d.replaceChildren(detailEl(i, closeBtn(), "d"));
   S.drawerSig = drawerSig(i);
   d.classList.add("open");
+  syncDrawerModal();
   loadBody(i);
   d.querySelector("h3")?.focus();
+  if (record) syncUrl();
 }
-function closeDrawer() {
+function closeDrawer(record = true) {
   const d = $("drawer");
   const was = d.classList.contains("open");
   d.classList.remove("open");
+  syncDrawerModal();
   S.drawerSig = "";
   if (layout() !== "queue") S.selected = null;
+  paintCardSelection();
   if (was && S.opener) {
     const back = document.querySelector(`#stage .card[data-id="${CSS.escape(S.opener)}"], #stage .qopen[data-open="${CSS.escape(S.opener)}"]`);
-    if (back) back.focus({ preventScroll: true });
+    (back || $("stage")).focus({ preventScroll: true });
     S.opener = null;
   }
+  if (record && was) syncUrl();
 }
 
 // ---------- filtering ----------
@@ -700,7 +742,7 @@ function cwLabel(v) {
   if (p) return p[1];
   const n = parseInt(v, 10);
   const unit = { h: "hour", d: "day", w: "week" }[v.slice(-1)];
-  return `${n} ${unit}${n === 1 ? "" : "s"}`;
+  return `Last ${n} ${unit}${n === 1 ? "" : "s"}`;
 }
 // A closed Issue's moment: resolved_at, else updated_at for Issues closed before it was recorded (ADR 0024).
 const closedAt = (i) => new Date(i.resolved_at || i.updated_at);
@@ -719,8 +761,8 @@ function visible() {
   return S.issues.filter((i) => passFilters(i) && !hiddenOlder(i));
 }
 const cwText = () => (S.closedWin && typeof S.closedWin === "object" ? `${S.closedWin.from} to ${S.closedWin.to}` : cwLabel(cwSpec()));
-// Reveals what the window hides, for this session only.
-const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; renderClosedWin(); render(); } }, `+${n} older · show`) : null; };
+// Reveals what the window hides; the URL keeps the choice for reload and history.
+const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; viewChanged(); } }, `Show ${n} older completed ${n === 1 ? "Issue" : "Issues"}`) : null; };
 const olderCount = () => S.issues.filter((i) => passFilters(i) && hiddenOlder(i)).length;
 function setClosedWin(v) {
   if (v === "custom") {
@@ -730,12 +772,12 @@ function setClosedWin(v) {
     S.closedWin = null;
     try { localStorage.setItem(CW_KEY, v); } catch {}
   }
-  renderClosedWin(); render();
+  viewChanged();
 }
 function resetClosedWin() {
   S.closedWin = null;
   try { localStorage.removeItem(CW_KEY); } catch {}
-  renderClosedWin(); render();
+  viewChanged();
 }
 function renderClosedWin() {
   const custom = S.closedWin && typeof S.closedWin === "object";
@@ -744,20 +786,22 @@ function renderClosedWin() {
   const known = new Set(CW_PRESETS.map(([k]) => k));
   const extras = [...new Set([S.teamCw, saved, spec])].filter((v) => v && !known.has(v));
   const opt = (v, t) => h("option", { value: v, selected: !custom && v === spec }, t);
-  const range = (k) => h("input", { type: "date", "aria-label": k === "from" ? "Closed from" : "Closed to", value: S.closedWin[k],
-    onchange: (e) => { if (e.target.value) { S.closedWin[k] = e.target.value; render(); } } });
+  const range = (k) => h("input", { type: "date", "aria-label": k === "from" ? "Completed from" : "Completed to", value: S.closedWin[k],
+    onchange: (e) => { if (e.target.value) { S.closedWin[k] = e.target.value; viewChanged(); } } });
   $("closedwin").replaceChildren(...[
-    h("label", { for: "cwsel" }, "Closed:"),
+    h("label", { for: "cwsel" }, "Completed within:"),
     h("select", { id: "cwsel", onchange: (e) => setClosedWin(e.target.value) },
       CW_PRESETS.map(([k, t]) => opt(k, t)),
       extras.map((v) => opt(v, `${cwLabel(v)}${v === S.teamCw ? " (team default)" : ""}`)),
       h("option", { value: "custom", selected: !!custom }, "Custom…")),
     custom ? [range("from"), "–", range("to")] : null,
-    custom || saved || S.closedWin ? h("button", { class: "btn ghost", onclick: resetClosedWin, title: `Use the team default (${cwLabel(S.teamCw)})` }, "Reset") : null,
+    custom || saved || S.closedWin ? h("button", { class: "btn ghost", onclick: resetClosedWin, title: `Use the team default (${cwLabel(S.teamCw)})` }, "Use team default") : null,
   ].flat().filter(Boolean));
 }
 // The header pills; one at a time filters the board.
 const PULSES = {
+  ready: { text: "Ready", test: (i) => readyForAgents(i) || readyForHuman(i) },
+  attention: { text: "Needs attention", test: (i) => !!needsHuman(i) || claimState(i) === "stale" || !!i.eligible_for_close, tone: "warn" },
   agents: { text: "ready for agents", test: readyForAgents },
   forhuman: { text: "ready for a human", test: readyForHuman },
   human: { test: (i) => !!needsHuman(i), tone: "human" },
@@ -924,7 +968,7 @@ function renderQueue(stage, list) {
     ["Up next", "Agents take these in order; Issues marked For a human wait for a person.", inCol("ready").sort((a, b) => readyForHuman(a) - readyForHuman(b) || byPrio(a, b))],
     ["Pending", "Held by a blocker, an external wait, or a step for a person.", inCol("pending").sort(byPrio)],
     ["Backlog", "Parked on purpose. Promote to make them ready.", inCol("backlog").sort(byPrio)],
-    ["Closed recently", `Closed in the window: ${cwText()}.`, inCol("done").sort((a, b) => closedAt(b) - closedAt(a))],
+    ["Closed recently", `Completed within: ${cwText()}.`, inCol("done").sort((a, b) => closedAt(b) - closedAt(a))],
   ];
   const flat = sections.flatMap((s) => s[2]);
   if (!S.selected || !flat.some((i) => i.id === S.selected)) S.selected = flat[0]?.id || null;
@@ -965,7 +1009,7 @@ function qKeys(e) {
   const go = (n) => {
     e.preventDefault();
     S.selected = ids[Math.max(0, Math.min(ids.length - 1, at + n))];
-    render();
+    syncUrl(); render();
     document.querySelector('.qopen[aria-current="true"]')?.focus();
   };
   if (e.key === "j" || e.key === "ArrowDown") go(1);
@@ -979,13 +1023,20 @@ function qKeys(e) {
 }
 
 // ---------- chrome: pulse counts and filters ----------
+function paintFilterSummary() {
+  const count = [S.q, S.type, S.repo, S.who, S.epic, S.pulse].filter(Boolean).length;
+  $("filtertoggle").textContent = count ? `Filters · ${count} active` : "Filters";
+  $("clearfilters").hidden = !count;
+}
 function renderControls() {
   const all = S.issues;
-  $("pulse").replaceChildren(...Object.entries(PULSES).map(([k, p]) => {
-    const n = all.filter(p.test).length;
+  const counter = (k, title) => {
+    const p = PULSES[k], n = all.filter(p.test).length;
     const text = k === "human" ? `${n === 1 ? "needs" : "need"} a human` : p.text;
-    return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; renderControls(); render(); } }, h("b", {}, n), text);
-  }));
+    return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; viewChanged(); } }, h("b", {}, n), " ", title || text);
+  };
+  $("summaries").replaceChildren(...["ready", "active", "attention"].map((k) => counter(k, k === "active" ? "Active" : null)));
+  $("pulse").replaceChildren(...["agents", "forhuman", "human", "active", "claimed", "stale", "close"].map((k) => counter(k)));
   $("me").replaceChildren(ring({ assignee: S.viewer, assignee_kind: "human" }), `Acting as ${S.viewer}`);
   // Rebuilding the filters while the viewer types would drop focus and the caret.
   renderClosedWin();
@@ -994,18 +1045,37 @@ function renderControls() {
   const types = [...new Set(all.map((i) => i.type))].sort();
   const repos = [...new Set(all.map((i) => i.repository || "(board-wide)"))].sort();
   const epics = all.filter((i) => i.type === "epic").sort(byPrio);
+  if (!$("query").contains(document.activeElement)) $("query").replaceChildren(
+    h("input", { type: "search", placeholder: "Filter by key, title, label", value: S.q, "aria-label": "Filter", oninput: (e) => { S.q = e.target.value; viewChanged("replace"); } }));
   $("filters").replaceChildren(
-    h("input", { type: "search", placeholder: "Filter by key, title, label", value: S.q, "aria-label": "Filter", oninput: (e) => { S.q = e.target.value; render(); } }),
-    h("select", { "aria-label": "Type", onchange: (e) => { S.type = e.target.value; render(); } }, opt("", "All types", S.type), types.map((t) => opt(t, t, S.type))),
-    h("select", { "aria-label": "Assignee", onchange: (e) => { S.who = e.target.value; render(); } },
+    h("select", { "aria-label": "Type", onchange: (e) => { S.type = e.target.value; viewChanged(); } }, opt("", "All types", S.type), types.map((t) => opt(t, t, S.type))),
+    h("select", { "aria-label": "Assignee", onchange: (e) => { S.who = e.target.value; viewChanged(); } },
       opt("", "All assignees", S.who), opt("~me", `Me (${S.viewer})`, S.who), opt("~none", "Unassigned", S.who),
       ["agent", "human"].map((kind) => {
         const names = [...new Set(all.filter((i) => i.assignee && i.assignee !== S.viewer && (i.assignee_kind || "human") === kind).map((i) => i.assignee))].sort();
         return names.length ? h("optgroup", { label: kind === "agent" ? "Agents" : "People" }, names.map((n) => opt(n, n, S.who))) : null;
       })),
-    h("select", { "aria-label": "Repository", onchange: (e) => { S.repo = e.target.value; render(); } }, opt("", "All repositories", S.repo), repos.map((r) => opt(r, r, S.repo))),
-    h("select", { "aria-label": "Epic", onchange: (e) => { S.epic = e.target.value; render(); } }, opt("", "All epics", S.epic),
+    h("select", { "aria-label": "Repository", onchange: (e) => { S.repo = e.target.value; viewChanged(); } }, opt("", "All repositories", S.repo), repos.map((r) => opt(r, r, S.repo))),
+    h("select", { "aria-label": "Epic", onchange: (e) => { S.epic = e.target.value; viewChanged(); } }, opt("", "All epics", S.epic),
       epics.map((x) => opt(x.id, `${x.key} ${x.title.length > 40 ? `${x.title.slice(0, 40)}…` : x.title}`, S.epic))));
+}
+
+// Empty states describe the whole Board before the viewer drills into completed work.
+function boardEmpty(list) {
+  if (activeFilters()) return list.length ? null : h("section", { class: "boardempty" },
+    h("h2", {}, "No Issues match these filters."),
+    h("p", {}, `Completed within: ${cwText()}. Text search also includes older completed Issues.`),
+    h("button", { class: "btn", onclick: clearFilters }, "Clear filters"));
+  if (S.showCompleted || S.issues.some((i) => !closedCat(catOf(i.status)))) return null;
+  const recent = S.issues.filter((i) => closedCat(catOf(i.status)) && inWindow(i)).length;
+  return h("section", { class: "boardempty" }, h("h2", {}, "All caught up"),
+    h("p", {}, `${recent} completed recently · Completed within: ${cwText()}.`),
+    recent ? h("button", { class: "btn primary", onclick: () => {
+      S.showCompleted = true;
+      setCollapsed("done", false);
+      viewChanged();
+      document.querySelector('#stage .col[data-drop="done"] .card, #stage .qopen')?.focus();
+    } }, "View completed") : olderFooter());
 }
 
 // ---------- focus / scroll preservation ----------
@@ -1044,6 +1114,7 @@ function restoreInner(root, saved) {
 
 function render(flashId) {
   if (!S.wf) return;
+  paintFilterSummary();
   const v = layout();
   $("layout").replaceChildren(...Object.entries(LAYOUTS).map(([k, name]) => h("button", { role: "radio", "aria-checked": String(k === v), onclick: () => setLayout(k) }, name)));
   $("decks").checked = S.decks;
@@ -1057,7 +1128,9 @@ function render(flashId) {
   const qdetail = document.querySelector("#stage .qdetail");
   const qFocus = qdetail ? saveInner(qdetail) : null;
   const dFocus = dOpen ? saveInner(d) : null;
-  if (v === "queue") renderQueue($("stage"), list); else renderColumns($("stage"), list);
+  const empty = boardEmpty(list);
+  if (empty) $("stage").replaceChildren(empty);
+  else if (v === "queue") renderQueue($("stage"), list); else renderColumns($("stage"), list);
   if (qFocus && qFocus.key) {
     const pane = document.querySelector("#stage .qdetail");
     if (pane) restoreInner(pane, qFocus);
@@ -1072,21 +1145,83 @@ function render(flashId) {
         restoreInner(d, dFocus);
       }
       loadBody(i);
-    } else closeDrawer();
+    } else closeDrawer(false);
   }
+  paintCardSelection();
   restoreView(view);
   if (flashId) document.querySelector(`[data-id="${CSS.escape(flashId)}"]`)?.classList.add("flash");
   setBanner(S.error);
+  if (!restoringUrl) syncUrl("replace");
 }
 
 // ---------- layout switch ----------
 function setLayout(name) {
   try { localStorage.setItem("orbit.layout", name); } catch {}
-  const u = new URL(location.href); u.searchParams.set("layout", name); history.replaceState(null, "", u);
-  closeDrawer(); closeMenu(false); render();
+  S.layout = name;
+  closeDrawer(false); closeMenu(false); viewChanged();
 }
 
+// ---------- URL view state: explicit actions push; typing and snapshot normalization replace ----------
+let urlInitialized = false, restoringUrl = false;
+const URL_FILTERS = { q: "q", type: "type", who: "assignee", repo: "repository", epic: "epic", pulse: "pulse" };
+function syncUrl(mode = "push") {
+  if (restoringUrl || !S.wf) return;
+  const u = new URL(location.href);
+  for (const key of [...Object.values(URL_FILTERS), "layout", "window", "from", "to", "issue", "detail", "completed", "token"]) u.searchParams.delete(key);
+  u.searchParams.set("layout", layout());
+  for (const [key, param] of Object.entries(URL_FILTERS)) if (S[key]) u.searchParams.set(param, S[key]);
+  const custom = S.closedWin && typeof S.closedWin === "object";
+  u.searchParams.set("window", custom ? "custom" : cwSpec());
+  if (custom) { u.searchParams.set("from", S.closedWin.from); u.searchParams.set("to", S.closedWin.to); }
+  if (S.selected && S.byId.has(S.selected)) u.searchParams.set("issue", S.selected);
+  if ($("drawer").classList.contains("open")) u.searchParams.set("detail", "1");
+  if (S.showCompleted) u.searchParams.set("completed", "1");
+  if (u.href !== location.href) history[mode === "replace" ? "replaceState" : "pushState"](null, "", u);
+}
+function viewChanged(mode = "push") {
+  syncUrl(mode);
+  renderControls(); render();
+}
+function restoreUrl() {
+  restoringUrl = true;
+  try {
+    const p = new URLSearchParams(location.search);
+    closeMenu(false); closeDrawer(false);
+    S.layout = null;
+    S.layout = Object.hasOwn(LAYOUTS, p.get("layout")) ? p.get("layout") : layout();
+    for (const [key, param] of Object.entries(URL_FILTERS)) S[key] = p.get(param) || "";
+    if (S.type && !S.issues.some(i => i.type === S.type)) S.type = "";
+    if (S.repo && !S.issues.some(i => (i.repository || "(board-wide)") === S.repo)) S.repo = "";
+    if (S.epic && S.byId.get(S.epic)?.type !== "epic") S.epic = "";
+    if (S.who && !["~me", "~none"].includes(S.who) && !S.issues.some(i => i.assignee === S.who)) S.who = "";
+    if (!Object.hasOwn(PULSES, S.pulse)) S.pulse = "";
+    const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "") && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+    const from = p.get("from"), to = p.get("to"), window = p.get("window");
+    S.closedWin = window === "custom" && day(from) && day(to) && from <= to ? { from, to } : cwValid(window) ? window : null;
+    S.selected = S.byId.has(p.get("issue")) ? p.get("issue") : null;
+    S.showCompleted = p.get("completed") === "1";
+    const issue = S.byId.get(S.selected);
+    if (issue) { setCollapsed(issue.column, false); if (closedCat(catOf(issue.status))) S.showCompleted = true; }
+    const open = issue && (layout() === "columns" || p.get("detail") === "1");
+    // Popstate may leave focus in a filter; restore the URL's value rather than preserving that edit.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    renderControls(); render();
+    if (open) { S.opener = issue.id; select(issue.id, false); }
+  } finally { restoringUrl = false; }
+  syncUrl("replace");
+}
+window.addEventListener("popstate", () => { if (S.wf) restoreUrl(); });
+
 // ---------- start ----------
+const compactFilters = matchMedia("(max-width: 900px)");
+function setFilterDisclosure(open) {
+  $("secondary").hidden = !open;
+  $("filtertoggle").setAttribute("aria-expanded", String(open));
+}
+compactFilters.addEventListener("change", () => setFilterDisclosure(!compactFilters.matches));
+setFilterDisclosure(!compactFilters.matches);
+$("filtertoggle").addEventListener("click", () => setFilterDisclosure($("secondary").hidden));
+$("clearfilters").addEventListener("click", clearFilters);
 $("decks").addEventListener("change", (e) => {
   S.decks = e.target.checked;
   try { localStorage.setItem("orbit.decks", S.decks ? "1" : "0"); } catch {}

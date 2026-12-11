@@ -1,0 +1,22 @@
+const assert = require('node:assert/strict');
+const { withBoard } = require('../scripts/board-view-test.cjs');
+withBoard(async ({ page, orbit, url }) => {
+  orbit('add', 'Ready fixture');
+  const active = orbit('add', 'Active fixture');
+  orbit('claim', active.id, '--by', 'agent');
+  const question = orbit('add', 'Attention fixture');
+  orbit('claim', question.id, '--by', 'agent');
+  orbit('ask', question.id, '--by', 'agent', 'Need a decision');
+  await page.goto(url);
+  const ready = page.getByRole('button', { name: '1 Ready', exact: true });
+  await ready.waitFor();
+  assert(await page.getByRole('button', { name: '1 Active', exact: true }).isVisible());
+  await page.getByRole('button', { name: '1 Needs attention', exact: true }).click();
+  assert(await page.getByText('Attention fixture', { exact: true }).isVisible());
+  assert.equal(await page.getByText('Ready fixture', { exact: true }).count(), 0);
+  await page.getByText('Counter details', { exact: true }).click();
+  await page.getByRole('button', { name: '0 stale', exact: true }).click();
+  assert.equal(await page.getByRole('button', { name: '0 stale', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert(await ready.isVisible());
+}).catch(error => { console.error(error); process.exitCode = 1; });

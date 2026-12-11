@@ -6,6 +6,7 @@ Orbit uses [cargo-dist](https://axodotdev.github.io/cargo-dist/) for release bui
 
 Entries record what each release delivered. Some name commands that were later retired or renamed; [CHANGELOG.md](../CHANGELOG.md) maps each retired command to its replacement.
 
+- `v0.18.0` — Board view toolbar and responsive filtering, actionable summaries, completed-work states, accessible Issue details, touch sizing, and URL/history restoration
 - `v0.16.1` — Board view run folder in the tab title and a full-width header line, markdown Issue descriptions, hover outlines for Parent/sub-issues, and Decks
 - `v0.14.0` — `orbit setup mattpocock` makes the `orbit-to-tickets` layout the default for creating tickets; Board view lanes rework (Backlog and Pending lanes with reason chips, collapsible lanes); `[policy.close]` policy-driven closing of Parent Issues
 - `v0.13.1` — `orbit setup mattpocock` links overlays into `.claude/skills/` for Claude Code and omits the commit hint outside a git work tree

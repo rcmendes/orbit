@@ -182,12 +182,38 @@ orb-a7b2c9.hxdmqt  ready  P1  issue  api: OIDC callback  ... login flow ...
 
 ### Board view
 
+Filters, selected Issue, completed window, and layout are kept in the URL. Reload or use browser Back/Forward to restore the view. Typing a search replaces the current history entry; other view changes add entries. A copied view URL still needs the server token in the receiving tab.
+
+Issue titles grow on narrow screens and wrap in Queue. Touch controls provide at least 44px targets while desktop controls stay compact.
+Use **Completed within:** to choose a recent window, **All time**, or a custom date range. **Use team default** restores the configured window. **Show N older completed Issues** reveals work outside the window; done and canceled Issues share it.
+
+When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
+
+On narrow screens, opening an Issue shows a modal detail drawer: Tab stays inside it, and Esc or Close returns focus to the Issue (or the Board if the Issue was removed). The desktop detail drawer remains nonmodal.
+
 `orbit board view` serves a kanban of the Board in your browser while the command runs, with two layouts: Columns (drag a card to move it, or walk the grid with the arrow keys) and Queue (a prioritized list with a detail pane). Hovering or focusing an Issue outlines its relations: dependency neighbors in red/green/grey (blocks it, waits on it, related) and its parent and sub-issues in violet. The keyboard covers everything: `/` focuses the filter, `j`/`k` or ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens its move menu, Esc closes, and `?` shows the full shortcut sheet. Every move runs the same `orbit` command you would type, with `--if-version`, so an agent that changed the Issue first wins. Stop it with Ctrl-C.
 
 ```bash
 orbit board view            # opens http://127.0.0.1:<port>/#token=...
 orbit board view --no-open --port 8080 --by maria
 ```
+
+The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
+
+The primary counters are **Ready** (ready for agents or ready for a human),
+**Active** (any active-category Status), and **Needs attention** (needs a human,
+a stale Lease, or ready to close). Each counter counts each Issue once, even
+when several reasons apply; different counters may overlap. **Counter details**
+reveals the original individual filters, including Claimed, Stale, and Ready to
+close. Selecting any counter filters the Board; a selected zero-count counter
+stays visibly pressed. Counts describe the full Board, independently of other
+filters. On narrow screens, Counter details is inside **Filters**.
+
+Cards and Queue rows use a subtle hover tint in both themes without shifting
+layout. The selected Issue has an inset accent border; dependency outlines
+remain separate. Each Columns card has a visible **Move** button (also available
+with `m`); it opens the move menu without opening the Issue details. Dragging
+still uses the card, and Move remains unavailable while a write is pending.
 
 Security: the server listens on `127.0.0.1` only, and every API call needs the per-run token from the printed URL, so other web pages and sites cannot read or move your Board. The token in the printed URL is the only credential; `--no-open` keeps it out of the browser-launch command line. See [ADR 0023](../../docs/adr/0023-board-view-served-by-a-foreground-local-server.md).
 

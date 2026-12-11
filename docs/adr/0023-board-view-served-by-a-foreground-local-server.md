@@ -47,7 +47,7 @@ not count: agents review too, and a `waiting-on` Link waits on a third party.
 **Ready for a human** (glossary) stays a plain card in Ready with a "For a
 human" tag: it is work to pick up, not an alarm.
 
-**Filters.** Exclusive header pills — **Ready for agents** (exactly the `orbit
+**Filters.** Exclusive individual counter filters — **Ready for agents** (exactly the `orbit
 ready` set), **Ready for a human**, **Needs a human**, **In progress**,
 **Claimed**, **Stale**, and **Ready to close** — combine with the Assignee,
 Type, Repository, and Epic filters.
@@ -163,19 +163,19 @@ The fixed 14-day window and the "Show all closed" checkbox are replaced by a
 
 - **One window, both layouts, both categories.** It governs the Done column in
   Columns and Closed recently in Queue, and `done` and `canceled` share it.
-- **Header dropdown "Closed:"** with `24 hours`, `3 days`, `1 week`, `1 month`,
-  `All`, and `Custom…`. Custom is an absolute from–to date range, kept for the
-  current session only and never saved.
+- **Header dropdown "Completed within:"** with `Last 24 hours`, `Last 3 days`,
+  `Last week`, `Last month`, `All time`, and `Custom…`. Custom is an absolute from–to date range, kept in the URL for reload and
+  history restoration, never in localStorage.
 - **Three layers.** Built-in default `14d`; a team default in the Board config,
   `[board_view] closed_window = "14d"` (`<N>h|d|w` or `"all"`; a value outside
   the presets appears as an extra dropdown entry); and a per-viewer choice kept
-  in `localStorage` (`orbit.closedWindow`) with a reset to the team default.
+  in `localStorage` (`orbit.closedWindow`) with "Use team default" to return to the team default.
   There is no CLI flag.
 - **Delivery.** The server reads the config value and sends it in the snapshot
   response; the page falls back to `14d` if it is absent.
 - **Invalid value.** A malformed `closed_window` falls back to `14d`;
   `orbit doctor` reports it. The Board view still starts.
-- **Hidden is not gone.** The Done column ends with "+N older · show" for cards
+- **Hidden is not gone.** The Done column ends with "Show N older completed Issues" for cards
   outside the window. A text search that matches an Issue shows it regardless of
   the window; the Type, Epic, and Assignee filters still respect it.
 - **Display filter only.** Hidden closed Issues still count in Epic rollups,
@@ -266,3 +266,69 @@ Considered and rejected:
   Parent drop on Done.
 - **Literal `pwd` as the run folder.** Running from `orbit/src` would title the
   tab "src". The Repository or worktree root tells two open tabs apart.
+
+## Amendment (2026-12-10): compact toolbar
+
+The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
+
+The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. Crossing the responsive breakpoint opens the panel on desktop and closes it on narrow screens.
+## Amendment (2026-12-10): completed-only and empty Boards
+
+When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
+The message uses the entire Board to decide whether open work exists; filters never imply that the Board is caught up. The completed count respects the current Closed window, and older completed work remains reachable through the existing older-results action. The reveal choice is kept in the URL for reload and history restoration.
+
+## Amendment (2026-12-10): narrow-screen detail focus
+
+At widths up to 760px, the Issue detail drawer is a named modal dialog. The
+Board behind it is inert, Tab and Shift+Tab stay within the drawer, and the
+search shortcut does not focus the hidden Board. Nested dialogs keep their
+own focus handling. Closing the drawer returns focus to its opener, or to the
+Board when polling has removed that Issue. Crossing the breakpoint updates
+modal semantics immediately; the desktop drawer stays nonmodal.
+
+
+## Amendment (2026-12-10): readable issue text and touch controls
+
+Issue titles use 14px type on desktop and 16px at widths up to 760px. Narrow
+Queue titles wrap, as do long card keys and badges. Fine-pointer desktop
+controls retain their compact density; coarse-pointer controls have at least
+44px width and height, including icon buttons and disclosure summaries. Light and dark text, badge, and
+focus colors retain their existing semantic tokens. Reduced-motion behavior is
+unchanged.
+## Amendment (2026-12-10): actionable summaries
+
+The primary counters are **Ready** (ready for agents or ready for a human),
+**Active** (any active-category Status), and **Needs attention** (needs a human,
+a stale Lease, or ready to close). Each counter counts each Issue once, even
+when several reasons apply; different counters may overlap. **Counter details**
+reveals the original individual filters, including Claimed, Stale, and Ready to
+close. Selecting any counter filters the Board; a selected zero-count counter
+stays visibly pressed. Counts describe the full Board, independently of other
+filters. On narrow screens, Counter details is inside **Filters**.
+
+
+## Amendment (2026-12-10): URL view state
+
+The URL preserves layout, search, Type, Assignee, Repository, Epic, counter filter,
+completed window (including custom dates), completed-work reveal, and selected Issue.
+Reload and browser Back/Forward restore that view. Explicit view changes add history
+entries; search typing replaces the current entry. Invalid or stale filter/Issue
+values are cleared, and malformed date ranges fall back to the saved/team window.
+Custom dates are stored in the URL, not in localStorage. Opening a copied view URL
+still requires the current server token in the tab: authentication remains in the
+fragment/sessionStorage and API header, never query parameters.
+
+The URL uses `layout`, `q`, `type`, `assignee`, `repository`, `epic`, `pulse`,
+`window` (a duration, `all`, or `custom` with `from`/`to`), `issue`,
+`detail=1` for an open drawer, and `completed=1` for revealed completed work.
+Queue may select its first visible Issue without opening a drawer. Restoration
+normalizes the current history entry and never adds another entry. Snapshot
+refreshes normalize selection without adding history.
+## Amendment (2026-12-10): card interaction states
+
+Cards and Queue rows use a subtle hover tint in both themes without shifting
+layout. The selected Issue has an inset accent border; dependency outlines
+remain separate. Each Columns card has a visible **Move** button (also available
+with `m`); it opens the move menu without opening the Issue details. Dragging
+still uses the card, and Move remains unavailable while a write is pending.
+

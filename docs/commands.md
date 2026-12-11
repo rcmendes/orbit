@@ -1459,6 +1459,23 @@ active drop over a lease-free Assignee, always after that server-side check,
 ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens the move menu,
 Esc closes, and `?` shows the shortcut sheet. Stop with Ctrl-C.
 
+The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
+
+The primary counters are **Ready** (ready for agents or ready for a human),
+**Active** (any active-category Status), and **Needs attention** (needs a human,
+a stale Lease, or ready to close). Each counter counts each Issue once, even
+when several reasons apply; different counters may overlap. **Counter details**
+reveals the original individual filters, including Claimed, Stale, and Ready to
+close. Selecting any counter filters the Board; a selected zero-count counter
+stays visibly pressed. Counts describe the full Board, independently of other
+filters. On narrow screens, Counter details is inside **Filters**.
+
+Cards and Queue rows use a subtle hover tint in both themes without shifting
+layout. The selected Issue has an inset accent border; dependency outlines
+remain separate. Each Columns card has a visible **Move** button (also available
+with `m`); it opens the move menu without opening the Issue details. Dragging
+still uses the card, and Move remains unavailable while a write is pending.
+
 The Columns layout lanes are **Backlog** (`todo`-category Statuses that are
 neither the Ready Status nor a hold Status — the `todo` Status in the shipped
 Workflows; dropping here runs `defer`), **Pending** (open, not-started Issues
@@ -1470,10 +1487,23 @@ collapsed, the browser remembers each lane's state, collapsed lanes still
 accept drops, and ←/→ skips them. The Queue layout groups the same Issues into
 Needs a human, In progress, Up next, Pending, Backlog, and Closed recently.
 
+When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
+
+The URL preserves layout, search, Type, Assignee, Repository, Epic, counter filter,
+completed window (including custom dates), completed-work reveal, and selected Issue.
+Reload and browser Back/Forward restore that view. Explicit view changes add history
+entries; search typing replaces the current entry. Invalid or stale filter/Issue
+values are cleared, and malformed date ranges fall back to the saved/team window.
+Custom dates are stored in the URL, not in localStorage. Opening a copied view URL
+still requires the current server token in the tab: authentication remains in the
+fragment/sessionStorage and API header, never query parameters.
+
 The Closed columns show only Issues closed within the **Closed window**. The
-page's "Closed:" dropdown offers 24 hours, 3 days, 1 week, 1 month, All, and
-Custom (a from/to date range); the choice is remembered in the browser, "Reset"
-returns to the team default, and a "+N older" footer widens to All. Search
+page's "Completed within:" dropdown offers Last 24 hours, Last 3 days, Last week,
+Last month, All time, and Custom (a from/to date range). The choice is remembered
+in the browser; "Use team default" returns to the configured window, and a
+"Show N older completed Issues" footer widens to All time. The wording includes
+both done and canceled Issues. Empty states name the active window. Search
 ignores the window. The team default comes from `config.toml`, read once when
 `orbit board view` starts (restart to pick up a change):
 

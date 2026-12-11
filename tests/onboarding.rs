@@ -326,6 +326,9 @@ fn init_auto_ignores_mattpocock_skills() {
     let value = repo.ok_json(&["init", "--agents", "auto", "--json"]);
 
     assert_eq!(value["data"]["agents"], serde_json::json!([]));
+    assert!(!repo.exists(".claude/skills"));
+    assert!(!repo.exists("CLAUDE.md"));
+    assert!(!repo.exists("AGENTS.md"));
     assert!(!repo.exists("docs/agents/issue-tracker.md"));
     assert!(!repo.exists("docs/agents/triage-labels.md"));
 }

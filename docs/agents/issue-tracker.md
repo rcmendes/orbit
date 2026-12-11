@@ -78,8 +78,7 @@ The `epic` label is legacy: Orbit does not infer `type: epic` from it, and
 `--exclude-label epic` still works on older boards. New work should use
 `--type epic` and `--exclude-type epic`.
 
-On a Board with the `mattpocock` profile applied (`orbit setup mattpocock`),
-the skills' `bug` and `enhancement` categories are Issue types — `bug` and
+The skills' `bug` and `enhancement` categories are Issue types — `bug` and
 `story` — not labels; see [triage-labels.md](./triage-labels.md).
 
 ## Conventions
@@ -135,7 +134,7 @@ The canonical triage vocabulary is the five roles `needs-triage`, `needs-info`,
 `bug` and `enhancement`. How a role is recorded depends on the Board's
 profile — see [triage-labels.md](./triage-labels.md) for the mapping:
 
-- With the `mattpocock` profile applied, the state roles are workflow
+- With a configured triage workflow, the state roles are workflow
   statuses reached through `orbit transition <ID> <role>` (`Triage`,
   `Needs Info`, `Ready`, and `Cancelled` with resolution `Won't Do`),
   `ready-for-human` is a `human` assignee kind, and `bug`/`enhancement` are
@@ -208,8 +207,7 @@ status.
 
 Use this layout whenever pending work becomes Orbit tickets: when a skill
 publishes a breakdown, and when a prompt asks to turn a plan, review findings,
-or follow-ups into tasks. It is the layout the `orbit-to-tickets` overlay
-publishes and the one `orbit-implement-spec` reads.
+or follow-ups into tasks.
 
 - Spec parent: every ticket is a sub-issue of one spec Issue with `type: epic` —
   the existing source Issue, or a new one in the same plan.
@@ -285,7 +283,7 @@ Linked. It sets `component`, issue-level `verification`, and the canonical label
 [`triage-labels.md`](./triage-labels.md). It does not verify a claim, grill,
 write a brief, or update `.out-of-scope/`. The commands are in
 [`triage-workflow.md`](./triage-workflow.md). Triage *state* (which role a
-Issue carries) is a workflow transition under the `mattpocock` profile;
+Issue carries) is a workflow transition under a configured triage workflow;
 `orbit triage` still owns the metadata fields and publishes them to Linked
 Issues.
 
@@ -298,7 +296,7 @@ commands are in [Wayfinding operations](#wayfinding-operations).
 
 ## Triage operations
 
-On a Board with the `mattpocock` profile, triage state is a workflow status:
+On a Board with a configured triage workflow, triage state is a workflow status:
 
 - **Unlabeled:** `orbit list --unlabeled --json`
 - **Needs triage:** `orbit list --status Triage --json` (or

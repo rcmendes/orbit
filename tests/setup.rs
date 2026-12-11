@@ -261,93 +261,6 @@ fn setup_mattpocock_writes_the_issue_tracker_bridge() {
     assert!(!repo.exists("CLAUDE.md"));
 }
 
-/// `orbit setup mattpocock` manages its own block in AGENTS.md and
-/// CLAUDE.md — under its own markers, so it coexists with a harness's
-/// ORBIT INTEGRATION block and any user text.
-#[test]
-fn setup_mattpocock_manages_a_guidance_block_in_agents_and_claude() {
-    let repo = TestRepo::new();
-    let user_text = "# Project\n\nKeep this.\n";
-    std::fs::write(repo.path().join("AGENTS.md"), user_text).unwrap();
-    repo.ok_json(&["setup", "opencode", "--no-mcp", "--json"]);
-
-    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
-    assert_eq!(status, 1, "{value}");
-    // AGENTS.md already holds the harness block, so the run reports stale
-    // rather than missing; both mean the guidance block is absent.
-    assert!(
-        matches!(value["data"]["status"].as_str(), Some("missing" | "stale")),
-        "{value}"
-    );
-
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
-    for path in ["AGENTS.md", "CLAUDE.md"] {
-        let content = repo.read(path);
-        assert_eq!(
-            content.matches("BEGIN ORBIT MATTPOCOCK").count(),
-            1,
-            "{path}:\n{content}"
-        );
-        assert_eq!(
-            content.matches("END ORBIT MATTPOCOCK").count(),
-            1,
-            "{path}:\n{content}"
-        );
-        assert!(
-            content.contains("## Creating Orbit tickets"),
-            "{path}:\n{content}"
-        );
-    }
-    // User text and the harness block survive.
-    let agents = repo.read("AGENTS.md");
-    assert!(agents.contains("Keep this."), "{agents}");
-    assert_eq!(
-        agents.matches("BEGIN ORBIT INTEGRATION").count(),
-        1,
-        "{agents}"
-    );
-
-    // A re-run is unchanged and still has exactly one block.
-    let value = repo.ok_json(&["setup", "mattpocock", "--json"]);
-    let files = value["data"]["files"].as_array().unwrap();
-    for path in ["AGENTS.md", "CLAUDE.md"] {
-        assert!(
-            files
-                .iter()
-                .any(|file| file["path"] == path && file["action"] == "unchanged"),
-            "{path} not reported unchanged: {files:?}"
-        );
-        assert_eq!(repo.read(path).matches("BEGIN ORBIT MATTPOCOCK").count(), 1);
-    }
-    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
-    assert_eq!(status, 0, "{value}");
-    assert_eq!(value["data"]["status"], "installed");
-
-    // Editing the block makes --check stale; setup repairs it.
-    let edited = repo.read("CLAUDE.md").replace(
-        "## Creating Orbit tickets",
-        "## Creating Orbit tickets, maybe",
-    );
-    std::fs::write(repo.path().join("CLAUDE.md"), edited).unwrap();
-    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
-    assert_eq!(status, 1, "{value}");
-    assert_eq!(value["data"]["status"], "stale");
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
-
-    // --remove drops only the mattpocock block: the ORBIT INTEGRATION block
-    // and user text stay; a file that held only the block is deleted.
-    repo.ok_json(&["setup", "mattpocock", "--remove", "--json"]);
-    assert!(!repo.exists("CLAUDE.md"));
-    let agents = repo.read("AGENTS.md");
-    assert!(agents.contains("Keep this."), "{agents}");
-    assert_eq!(
-        agents.matches("BEGIN ORBIT INTEGRATION").count(),
-        1,
-        "{agents}"
-    );
-    assert!(!agents.contains("BEGIN ORBIT MATTPOCOCK"), "{agents}");
-}
-
 /// User scope keeps the guidance block out of the repository — and writes
 /// no new guidance file in the home either.
 #[test]
@@ -360,51 +273,6 @@ fn setup_mattpocock_user_scope_writes_no_guidance_block() {
     assert!(!repo.exists("CLAUDE.md"));
     assert!(!home.join("AGENTS.md").exists());
     assert!(!home.join("CLAUDE.md").exists());
-}
-
-/// The upstream skills look up tracker sections by heading, so every heading
-/// they rely on must be generated: a rename upstream should break this test,
-/// not silently break the skills.
-#[test]
-fn setup_mattpocock_exposes_overlays_to_claude_and_skips_commit_hint_outside_git() {
-    let repo = TestRepo::new();
-    let outside = tempfile::tempdir().unwrap();
-    let anchor = outside.path().join("anchor");
-    std::fs::create_dir_all(&anchor).unwrap();
-    repo.init_at(&anchor);
-    let run = |args: &[&str]| {
-        let out = repo.orbit_in(&anchor, args);
-        assert!(out.status.success(), "{out:?}");
-        String::from_utf8_lossy(&out.stdout).to_string()
-    };
-
-    let first = run(&["setup", "mattpocock"]);
-    assert!(first.contains("created .claude/skills/orbit-triage"));
-    assert!(!first.contains("commit the generated files"));
-    let skill = anchor.join(".claude/skills/orbit-triage/SKILL.md");
-    assert!(
-        std::fs::read_to_string(skill)
-            .unwrap()
-            .contains("orbit-triage")
-    );
-
-    // A hand-made directory is left alone; the rest report unchanged.
-    let generated = anchor.join(".claude/skills/orbit-triage");
-    if std::fs::symlink_metadata(&generated)
-        .unwrap()
-        .file_type()
-        .is_symlink()
-    {
-        std::fs::remove_file(generated).unwrap();
-    } else {
-        std::fs::remove_dir_all(generated).unwrap();
-    }
-    std::fs::create_dir(anchor.join(".claude/skills/orbit-triage")).unwrap();
-    let second = run(&["setup", "mattpocock"]);
-    assert!(second.contains("unchanged .claude/skills/orbit-to-tickets"));
-    assert!(second.contains("skipped .claude/skills/orbit-triage"));
-    assert!(anchor.join(".claude/skills/orbit-triage").is_dir());
-    assert!(!anchor.join(".claude/skills/orbit-triage/SKILL.md").exists());
 }
 
 #[test]
@@ -462,10 +330,10 @@ fn setup_mattpocock_writes_every_upstream_tracker_heading() {
 }
 
 /// On a Board whose workflow belongs to a different profile,
-/// `orbit setup mattpocock` fails naming that profile — it must not write
+/// A harness with a file profile fails naming that profile — it must not write
 /// docs that describe a workflow the Board does not run.
 #[test]
-fn setup_mattpocock_refuses_a_foreign_workflow_profile() {
+fn setup_harness_refuses_a_foreign_workflow_profile() {
     let repo = TestRepo::new();
     repo.init();
     let profiles = repo.home().join(".config").join("orbit").join("profiles");
@@ -477,13 +345,23 @@ fn setup_mattpocock_refuses_a_foreign_workflow_profile() {
     .unwrap();
     repo.ok_json(&["setup", "kinetic", "--json"]);
 
-    let (status, value) = repo.json(&["setup", "mattpocock", "--json"]);
+    std::fs::write(
+        profiles.join("codex.toml"),
+        r#"name = "codex"
+[workflow]
+template = "agentic"
+"#,
+    )
+    .unwrap();
+    let (status, value) = repo.json(&["setup", "codex", "--json"]);
     assert_ne!(status, 0, "{value}");
     assert_eq!(value["error"]["code"], "PROFILE_CONFLICT", "{value}");
     let message = value["error"]["message"].as_str().unwrap();
     assert!(message.contains("kinetic"), "{message}");
     assert!(message.contains("Next:"), "{message}");
     // Nothing was written.
+    assert!(!repo.exists("AGENTS.md"));
+    assert!(!repo.exists(".agents/skills/orbit/SKILL.md"));
     assert!(!repo.exists("docs/agents/issue-tracker.md"));
     assert!(!repo.exists("docs/agents/triage-labels.md"));
 
@@ -498,7 +376,12 @@ fn setup_mattpocock_refuses_a_foreign_workflow_profile() {
 fn setup_profile_refuses_a_foreign_workflow_profile() {
     let repo = TestRepo::new();
     repo.init();
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    std::fs::write(
+        repo.path().join("triage.toml"),
+        include_str!("fixtures/triage-profile.toml"),
+    )
+    .unwrap();
+    repo.ok_json(&["setup", "./triage.toml", "--json"]);
 
     let profiles = repo.home().join(".config").join("orbit").join("profiles");
     std::fs::create_dir_all(&profiles).unwrap();
@@ -512,7 +395,7 @@ fn setup_profile_refuses_a_foreign_workflow_profile() {
     assert_ne!(status, 0, "{value}");
     assert_eq!(value["error"]["code"], "PROFILE_CONFLICT", "{value}");
     let message = value["error"]["message"].as_str().unwrap();
-    assert!(message.contains("mattpocock"), "{message}");
+    assert!(message.contains("triage"), "{message}");
 
     // The Board's workflow is untouched.
     let config = std::fs::read_to_string(repo.board_path().join("config.toml")).unwrap();
@@ -526,7 +409,12 @@ fn setup_profile_refuses_a_foreign_workflow_profile() {
 fn setup_profile_without_workflow_composes_with_an_applied_profile() {
     let repo = TestRepo::new();
     repo.init();
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    std::fs::write(
+        repo.path().join("triage.toml"),
+        include_str!("fixtures/triage-profile.toml"),
+    )
+    .unwrap();
+    repo.ok_json(&["setup", "./triage.toml", "--json"]);
 
     let profiles = repo.home().join(".config").join("orbit").join("profiles");
     std::fs::create_dir_all(&profiles).unwrap();
@@ -1319,40 +1207,74 @@ fn setup_reminds_to_commit_generated_files() {
 }
 
 #[test]
-fn setup_mattpocock_installs_overlays_idempotently() {
+fn tracker_setup_writes_only_guides_and_generic_instructions() {
     let repo = TestRepo::new();
-    let path = ".agents/skills/orbit-implement-spec/SKILL.md";
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
-    let body = repo.read(path);
-    assert!(body.contains("orbit-implement-spec"));
-    for needle in [
-        "orbit submit",
-        "orbit review",
-        "--verdict request-changes",
-        "max_attempts",
-    ] {
-        assert!(body.contains(needle), "overlay missing {needle}");
-    }
-
+    repo.init();
+    let config = std::fs::read(repo.board_path().join("config.toml")).unwrap();
     let value = repo.ok_json(&["setup", "mattpocock", "--json"]);
-    let files = value["data"]["files"].as_array().unwrap();
-    assert!(
-        files
-            .iter()
-            .any(|f| f["path"] == path && f["action"] == "unchanged")
+    let mut paths: Vec<_> = value["data"]["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|file| file["path"].as_str().unwrap())
+        .collect();
+    paths.sort();
+    assert_eq!(
+        paths,
+        [
+            "AGENTS.md",
+            "docs/agents/issue-tracker.md",
+            "docs/agents/triage-labels.md"
+        ]
     );
-    let (status, _) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
-    assert_eq!(status, 0);
+    assert_eq!(
+        std::fs::read(repo.board_path().join("config.toml")).unwrap(),
+        config
+    );
+    assert!(!repo.exists(".agents/skills"));
+    assert!(!repo.exists(".claude/skills"));
+    assert!(!repo.exists("CLAUDE.md"));
+    assert!(repo.read("AGENTS.md").contains("BEGIN ORBIT INTEGRATION"));
+    assert!(value["data"]["profile"].is_null());
+}
 
+#[test]
+fn tracker_setup_preview_and_check_expose_only_tracker_files() {
+    let repo = TestRepo::new();
+    repo.init();
+    let profiles = repo.home().join(".config/orbit/profiles");
+    std::fs::create_dir_all(&profiles).unwrap();
     std::fs::write(
-        repo.path().join(path),
-        "<!-- BEGIN ORBIT INTEGRATION (managed by orbit setup) -->\nold\n",
+        profiles.join("mattpocock.toml"),
+        "name = \"consumer\"\n[workflow]\ntemplate = \"minimal\"\n",
     )
     .unwrap();
-    let (status, value) = repo.json(&["setup", "mattpocock", "--check", "--json"]);
-    assert_eq!(status, 1);
-    assert_eq!(value["data"]["status"], "stale");
+    let preview = repo.ok_json(&["setup", "mattpocock", "--print", "--json"]);
+    let text = preview.to_string().to_lowercase();
+    assert!(!text.contains("profile"), "{preview}");
+    assert!(!text.contains("overlay"), "{preview}");
+    assert!(!repo.exists("docs/agents/issue-tracker.md"));
+    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    let checked = repo.ok_json(&["setup", "mattpocock", "--check", "--json"]);
+    assert_eq!(checked["data"]["status"], "installed");
+    assert!(!checked.to_string().contains("profile"), "{checked}");
+    assert!(!checked.to_string().contains("overlay"), "{checked}");
+}
 
-    repo.ok_json(&["setup", "mattpocock", "--remove", "--json"]);
-    assert!(!repo.exists(path));
+#[test]
+fn diagnostics_do_not_warn_about_consumer_skill_versions() {
+    let repo = TestRepo::new();
+    repo.init();
+    let plugins = repo.home().join(".claude/plugins");
+    std::fs::create_dir_all(&plugins).unwrap();
+    std::fs::write(
+        plugins.join("installed_plugins.json"),
+        r#"{"plugins":{"mattpocock-skills@mattpocock":[{"version":"99.0.0"}]}}"#,
+    )
+    .unwrap();
+    for command in ["doctor", "capabilities"] {
+        let value = repo.ok_json(&[command, "--json"]);
+        assert!(!value.to_string().contains("mattpocock-skills"), "{value}");
+        assert!(!value.to_string().contains("tested range"), "{value}");
+    }
 }

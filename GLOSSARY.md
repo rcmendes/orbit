@@ -5,7 +5,7 @@ Orbit is a Git-native issue tracker and local work queue for coding agents. Its 
 ## Language
 
 **Upstream tested range**:
-The half-open version range `[tested_from, tested_below)` of an upstream plugin (mattpocock-skills) that a profile's `[upstream]` table was tested against. `orbit doctor` and `orbit capabilities` warn when the installed version falls outside it.
+The half-open version range `[tested_from, tested_below)` of an upstream plugin that a profile's `[upstream]` table was tested against.
 _Avoid_: supported versions, compatibility matrix
 
 **Issue**:

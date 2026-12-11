@@ -1243,8 +1243,8 @@ skills look up there (Conventions, the publish/fetch sections, and Wayfinding
 operations), so a missing one is visible instead of silent.
 
 Any target that is not an agent integration (claude, cursor, codex, opencode,
-devin, mattpocock, all) resolves as a profile: `profiles/<name>.toml` shipped
-with Orbit, `<board>/profiles/`, `<orbit>/profiles/`, `<repo>/profiles/`,
+devin, mattpocock, all) resolves as a profile: `<board>/profiles/`,
+`<orbit>/profiles/`, `<repo>/profiles/`,
 `~/.config/orbit/profiles/`, `./profiles/`, or an explicit path
 (`orbit setup ./acme.toml`). A profile declares the capabilities it requires,
 a workflow template or custom workflow, hold and role names, and vocabulary
@@ -1252,7 +1252,7 @@ mappings; `orbit setup <plugin>` negotiates the requirements — failing with
 PROFILE_UNMET when this binary lacks them — then applies the profile to the
 Board's config.toml idempotently and records it under `[[profiles]]` so
 `orbit doctor` and `orbit capabilities` keep reporting it. A profile found
-for a known integration name (for example `mattpocock`) applies alongside the
+for a harness integration name (for example `codex`) applies alongside the
 harness files. Profiles cannot be removed with --remove; edit config.toml or
 apply a different profile.
 
@@ -1264,9 +1264,8 @@ workflow the Board does not run. The mattpocock guides carry the sections the
 upstream skills read by heading: Conventions, the 'publish to the issue
 tracker' and 'fetch the relevant ticket' sections, and Wayfinding operations,
 plus the closing rule that work closes through `orbit done`, not through PRs.
-At project scope, setup mattpocock also manages a 'Creating Orbit tickets'
-block in AGENTS.md and CLAUDE.md under its own ORBIT MATTPOCOCK markers, so
-the publish layout reaches agents even when no skill is running.
+At project scope, setup mattpocock also writes the generic ORBIT INTEGRATION
+instructions in AGENTS.md. This target leaves Board configuration unchanged.
 
 --scope project (the default) writes repository-level files. --scope user writes
 the same managed content under the user's home: Claude memory, settings, and

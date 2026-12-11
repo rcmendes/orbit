@@ -314,8 +314,7 @@ operate on the selected scope. Generated configs record the Orbit binary but not
 the Board path, so moving the Orbit folder does not stale them.
 
 A target that is not an agent integration resolves as a **profile** — a
-declarative TOML document (`profiles/<name>.toml` shipped with Orbit,
-`<board>/profiles/`, `<orbit>/profiles/`, `<repo>/profiles/`,
+declarative TOML document (`<board>/profiles/`, `<orbit>/profiles/`, `<repo>/profiles/`,
 `~/.config/orbit/profiles/`, `./profiles/`, or an explicit `./name.toml` path)
 that maps a plugin's vocabulary onto the Board: `requires`/`optional`
 capabilities, a minimum `contract`, a `[workflow]` template or custom
@@ -324,9 +323,8 @@ maps, and optional `[board]` overrides. `orbit setup <plugin>` negotiates the
 requirements first — an unmet profile fails with `PROFILE_UNMET` naming the
 missing capabilities — then applies the profile to `config.toml` idempotently
 and records it under `[[profiles]]` for `doctor` and `capabilities`. A profile
-sharing an integration's name (for example `mattpocock`, which ships as a
-built-in profile mapping the five triage roles onto the Issue workflow)
-applies alongside the harness files. `--check` reports `installed`/`stale`/`unmet`; `--print` previews
+sharing a harness integration's name (for example `codex`) applies alongside
+the harness files. `--check` reports `installed`/`stale`/`unmet`; `--print` previews
 the resulting `config.toml`; `--remove` refuses a profile-only target — profiles
 are declarative, so remove the `[[profiles]]` record and its settings by hand
 or apply a different profile.
@@ -343,11 +341,9 @@ run. Profiles without a `[workflow]` section compose freely.
 sections the upstream skills look up by heading: `Conventions`, `When a skill
 says "publish to the issue tracker"`, `When a skill says "fetch the relevant
 ticket"`, and `Wayfinding operations` — including the rule that work closes
-through `orbit done`, not through PRs. It also manages a `Creating Orbit
-tickets` block in `AGENTS.md` and `CLAUDE.md` under its own `ORBIT MATTPOCOCK`
-markers, so the publish layout reaches agents even when no skill is running;
-the block coexists with a harness's `ORBIT INTEGRATION` block and `--remove`
-drops only it. A hand-written file without the marker
+through `orbit done`, not through PRs. At project scope it also writes the
+generic `ORBIT INTEGRATION` instructions in `AGENTS.md`. This target leaves
+Board configuration unchanged. A hand-written file without the marker
 is skipped, and the warning names the headings the skills will not find.
 
 User scope writes Claude memory to `~/.claude/CLAUDE.md`, its hook to

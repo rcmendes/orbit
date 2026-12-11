@@ -1,5 +1,5 @@
 //! Profiles (ADR 0022): `orbit setup <plugin>` resolves a profile TOML —
-//! shipped, Board-local, project, or user-level — negotiates its
+//! Board-local, project, or user-level — negotiates its
 //! `requires`/`contract` against this binary, and applies it to
 //! `config.toml` idempotently. `orbit doctor` re-checks applied profiles.
 
@@ -243,32 +243,6 @@ fn setup_applies_a_profile_alongside_a_known_integration() {
 }
 
 #[test]
-fn setup_mattpocock_applies_the_builtin_profile() {
-    let repo = TestRepo::new();
-    repo.init();
-    // `mattpocock` ships as a built-in profile: `orbit setup mattpocock`
-    // writes the docs/agents guides and applies the profile's custom
-    // workflow, roles, and vocabulary to the Board.
-    let applied = repo.ok_json(&["setup", "mattpocock", "--json"]);
-    assert_eq!(applied["data"]["profile"]["name"], "mattpocock");
-    assert_eq!(applied["data"]["profile"]["source"], "builtin");
-    assert!(repo.path().join("docs/agents/issue-tracker.md").is_file());
-    assert!(repo.path().join("docs/agents/triage-labels.md").is_file());
-
-    let config = board_config(&repo);
-    assert!(config.contains("initial = \"Triage\""), "{config}");
-    assert!(config.contains("name = \"Ready\""), "{config}");
-    assert!(config.contains("resolution = \"Won't Do\""), "{config}");
-    assert!(config.contains("name = \"mattpocock\""), "{config}");
-    assert!(config.contains("[profiles.roles]"), "{config}");
-    assert!(config.contains("[profiles.vocabulary.status]"), "{config}");
-
-    // Re-applying is a no-op.
-    let again = repo.ok_json(&["setup", "mattpocock", "--json"]);
-    assert_eq!(again["data"]["changed"], false, "{again}");
-}
-
-#[test]
 fn setup_remove_rejects_a_profile_only_target() {
     let repo = TestRepo::new();
     repo.init();
@@ -417,15 +391,20 @@ fn board_local_profile_directory_is_found() {
     assert_eq!(applied["data"]["profile"]["source"], "board", "{applied}");
 }
 
-/// The five mattpocock triage roles round-trip through the applied
+/// The five example triage roles round-trip through the applied
 /// profile: state roles are workflow transitions, `ready-for-human` is a
 /// human assignee, `wontfix` records the `Won't Do` resolution, and the
 /// category roles are Issue types.
 #[test]
-fn mattpocock_profile_drives_the_skills_flow_end_to_end() {
+fn file_profile_drives_the_triage_flow_end_to_end() {
     let repo = TestRepo::new();
     repo.init();
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    std::fs::write(
+        repo.path().join("triage.toml"),
+        include_str!("fixtures/triage-profile.toml"),
+    )
+    .unwrap();
+    repo.ok_json(&["setup", "./triage.toml", "--json"]);
 
     let status_of = |id: &str| -> String {
         repo.ok_json(&["show", id, "--json"])["data"]["status"]
@@ -504,67 +483,13 @@ fn mattpocock_profile_drives_the_skills_flow_end_to_end() {
     );
 }
 
-/// The generated `docs/agents/` guides match the profile's vocabulary:
-/// roles become transitions and statuses, `wontfix` a resolution, and the
-/// category roles Issue types.
-#[test]
-fn mattpocock_docs_match_the_profile_vocabulary() {
-    let repo = TestRepo::new();
-    repo.init();
-    repo.ok_json(&["setup", "mattpocock", "--json"]);
-
-    let labels = repo.read("docs/agents/triage-labels.md");
-    for expected in [
-        "orbit transition <ID> needs-triage` → status `Triage`",
-        "orbit transition <ID> needs-info` → status `Needs Info`",
-        "orbit transition <ID> ready-for-agent` → status `Ready`",
-        "orbit transition <ID> ready-for-human` → status `Ready`",
-        "orbit transition <ID> wontfix` → status `Cancelled`, resolution `Won't Do`",
-        "Issue type `bug`",
-        "Issue type `story`",
-        "assignee kind is `human`",
-    ] {
-        assert!(
-            labels.contains(expected),
-            "missing `{expected}` in:\n{labels}"
-        );
-    }
-
-    let tracker = repo.read("docs/agents/issue-tracker.md");
-    for expected in [
-        "the `mattpocock` profile",
-        "Only Issues in the `Ready` status appear there",
-        "New Issues start in `Triage`",
-        "`orbit transition <ID> <role>`",
-        "`orbit transition <ID> wontfix`",
-        "resolution `Won't Do`",
-        "enhancement` to type `story`",
-    ] {
-        assert!(
-            tracker.contains(expected),
-            "missing `{expected}` in:\n{tracker}"
-        );
-    }
-}
-
 #[test]
 fn setup_mattpocock_without_a_board_still_writes_the_guides() {
     let repo = TestRepo::new();
-    // No `init`: the docs are written and the profile application is
-    // skipped with a warning instead of failing the whole setup.
     let value = repo.ok_json(&["setup", "mattpocock", "--json"]);
     assert!(repo.path().join("docs/agents/issue-tracker.md").is_file());
-    assert!(
-        value["meta"]["warnings"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|warning| warning
-                .as_str()
-                .unwrap()
-                .contains("profile `mattpocock` was not applied")),
-        "{value}"
-    );
+    assert!(value["data"]["profile"].is_null(), "{value}");
+    assert!(!value.to_string().contains("was not applied"), "{value}");
 }
 
 #[test]

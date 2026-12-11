@@ -120,6 +120,10 @@ button { cursor: pointer; }
 .card .foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .card .notready { font-size: 12px; color: var(--ink-2); margin-top: -2px; }
 
+/* epic cards anchor their lane: tinted with the type color, progress chip replaces the status chip */
+.card.epic { border-color: color-mix(in srgb, var(--type-epic) 40%, var(--line)); background: color-mix(in srgb, var(--surface) 94%, var(--type-epic)); }
+.chip.epicprog { background: transparent; border: 1px solid color-mix(in srgb, var(--type-epic) 45%, transparent); color: var(--type-epic); font-weight: 600; }
+
 /* claimed, stale and needs-a-human highlighting */
 .card.is-live { border-color: var(--accent); }
 .card.is-stale { border-color: var(--stale); }

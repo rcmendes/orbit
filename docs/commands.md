@@ -1514,6 +1514,13 @@ collapsed, the browser remembers each lane's state, collapsed lanes still
 accept drops, and ←/→ skips them. The Queue layout groups the same Issues into
 Needs a human, In progress, Up next, Pending, Backlog, and Closed recently.
 
+The **Decks** switch piles a Parent Issue's same-lane sub-issues beneath its
+card; the choice is remembered in the browser and applies to Columns only.
+Epic cards lead their lane ahead of loose cards (and ahead of other Decks
+when grouping is on). The epic card is tinted with the epic type color, shows
+a `resolved/total` sub-issues chip instead of a status chip, and never
+carries a "Not ready" line.
+
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 
 The URL preserves layout, search, Type, Assignee, Repository, Epic, counter filter,

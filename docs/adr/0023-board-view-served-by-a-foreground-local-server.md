@@ -244,6 +244,21 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
   alone. The sub-issues stay where they are, so the Deck breaks up after the
   move. Cards in a spread Deck move one by one, as before. Nothing moves in bulk.
 
+**Epics are anchors, not queue items** (amendment, 2026-12-11). An epic is a
+container whose standing derives from its descendants, so its card differs:
+
+- **Lane position.** Epic cards lead their lane ahead of loose cards; within
+  the group priority order still applies. With the Decks switch on, epic Deck
+  tops lead ahead of other Decks.
+- **Grouped by the Decks switch alone.** An epic piles its same-lane
+  descendants only when the switch is on, like any other Parent. Keeping one
+  grouping mechanism avoids a second, card-local expand gesture.
+- **Card.** The card carries a subtle epic tint and a head chip reporting
+  `resolved/total` sub-issues in place of the status chip; the foot's rollup
+  chip is dropped for epics to avoid the duplicate. An epic never shows the
+  "Not ready" line — its descendants hold that state.
+- **Queue layout is unchanged**; epic rows there keep the type glyph only.
+
 **Run folder.** The **run folder** is the root of the Repository or worktree
 that `orbit board view` runs in, or `--dir` when given. Outside any Repository
 it is the current folder.

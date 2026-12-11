@@ -1,35 +1,21 @@
-# Triage Labels
+# Orbit triage labels
 
-The skills speak in terms of five canonical triage roles. On a Board with
-a configured triage workflow, each role maps onto the Issue workflow — a status reached through `orbit transition`, an
-assignee kind, a resolution, or an Issue type — instead of a label.
+Triage roles are labels on Issues. They do not require custom Statuses or transitions.
 
-| Label in mattpocock/skills | Label in our tracker | Meaning                                  |
-| -------------------------- | --------------- | ---------------------------------------- |
-| `needs-triage`             | `orbit transition <ID> needs-triage` → status `Triage` | Maintainer needs to evaluate this issue  |
-| `needs-info`               | `orbit transition <ID> needs-info` → status `Needs Info` | Waiting on reporter for more information |
-| `ready-for-agent`          | `orbit transition <ID> ready-for-agent` → status `Ready` | Fully specified, ready for an AFK agent  |
-| `ready-for-human`          | `orbit transition <ID> ready-for-human` → status `Ready`, then `orbit assign <ID> --to <name>` | Requires human implementation            |
-| `wontfix`                  | `orbit transition <ID> wontfix` → status `Cancelled`, resolution `Won't Do` | Will not be actioned                     |
+| Label in mattpocock/skills | Label in our tracker | Meaning |
+| --- | --- | --- |
+| `needs-triage` | `needs-triage` | Needs evaluation; holds work out of the agent queue |
+| `needs-info` | `needs-info` | Needs more information; holds work out of the agent queue |
+| `ready-for-agent` | `ready-for-agent` | Specified for an agent; other readiness conditions still apply |
+| `ready-for-human` | `ready-for-human` | Intended for a person; holds work out of the agent queue |
+| `wontfix` | `wontfix` | Records a triage decision; adding the label does not close the Issue |
 
-## Category roles → Issue types
+By default, `board.non_ready_labels` contains `needs-triage`, `needs-info`, and `ready-for-human`. Any of these hold labels prevents `orbit ready` from listing the Issue. Boards can configure a different hold-label set. `ready-for-agent` does not override another hold, an Assignee, an open Dependency, an unanswered Ask, or open descendants, and the Issue must be in the workflow's Ready Status.
 
-- `bug` → Issue type `bug`: `orbit add "<title>" --type bug` or
-  `orbit update <ID> --type bug`
-- `enhancement` → Issue type `story`
+Use `orbit add "<title>" --label <role>` when creating an Issue. For an existing Issue, use `orbit label add <ID> <role>` and `orbit label remove <ID> <previous-role>` when replacing a role. Labels coexist until explicitly removed.
 
-## Orbit semantics
+A `wontfix` label is metadata. If the calling tool intends to abandon the work, `orbit cancel <ID> --by <agent> --comment "..."` closes it. `orbit assign <ID> --to <name>` records human ownership independently of labels.
 
-Only the `Ready` status lists in `orbit ready`, and only while the Issue is
-unassigned, unblocked, and free of hold labels. `Triage` and `Needs Info`
-Issues are never Ready, so they cannot be claimed. A `ready-for-human` Issue
-is assigned to a person with `orbit assign <ID> --to <name>` — the assignee
-kind is `human` — which takes it out of the agent queue.
+`bug` and `enhancement` can also be labels. The Board's Issue types and type hierarchy are configured separately; use `--type` only when the calling tool supplies an Issue type.
 
-`wontfix` closes the Issue through the workflow's `wontfix` transition,
-which records resolution `Won't Do`; `orbit reopen <ID>` returns it to the
-initial status (`Triage`).
-
-When a skill mentions a role (e.g. "apply the AFK-ready triage label"), run
-the matching `orbit transition`. Each transition replaces the previous
-triage state, so there is no label to remove first.
+See the [Orbit command reference](https://github.com/rcmendes/orbit/blob/main/docs/commands.md) for label commands, readiness, assignments, and closing behavior.

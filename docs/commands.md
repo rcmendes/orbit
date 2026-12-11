@@ -340,9 +340,12 @@ run. Profiles without a `[workflow]` section compose freely.
 `docs/agents/triage-labels.md` inside the managed marker block, with the
 sections the upstream skills look up by heading: `Conventions`, `When a skill
 says "publish to the issue tracker"`, `When a skill says "fetch the relevant
-ticket"`, and `Wayfinding operations` — including the rule that work closes
-through `orbit done`, not through PRs. At project scope it also writes the
-generic `ORBIT INTEGRATION` instructions in `AGENTS.md`. This target leaves
+ticket"`, and `Wayfinding operations`. The guide describes native tracker
+features without prescribing a work breakdown or publish layout: publishing
+uses `orbit add`, optional parent/Dependency links supplied by the caller, and
+triage-role labels on the standard workflow. `needs-triage`, `needs-info`, and
+`ready-for-human` are hold labels by default (`board.non_ready_labels`). At
+project scope it also writes the generic `ORBIT INTEGRATION` instructions in `AGENTS.md`. This target leaves
 Board configuration unchanged. A hand-written file without the marker
 is skipped, and the warning names the headings the skills will not find.
 
@@ -1186,6 +1189,34 @@ command, such as promoting deferred work or submitting for review.
 orbit transition orb-a7b2c9 promote
 orbit transition orb-a7b2c9 submit --by claude
 orbit show orb-a7b2c9 --json   # allowed_transitions lists the valid edges
+```
+
+### `orbit submit` and `orbit review` — evidence and review
+
+`submit` records verification evidence (commands, exit code, commit, touched
+files, or a note) on the Issue and runs its `submit` transition. At least one
+evidence flag is required. `review` records an `approve` or `request-changes`
+verdict and runs the corresponding transition; requesting changes requires
+`--reason`. Board workflow and policy determine available transitions, review
+separation, and evidence requirements. These operations are available to a
+calling tool without imposing a review process on every Issue.
+
+```bash
+orbit submit orb-a7b2c9 --by claude --command 'cargo test' --exit-code 0 --commit abc1234
+orbit review orb-a7b2c9 --by reviewer --verdict request-changes --reason "Add coverage for retries"
+orbit review orb-a7b2c9 --by reviewer --verdict approve
+```
+
+### `orbit ask` and `orbit answer` — record a blocking question
+
+`ask` stores a question on the Issue. An unanswered Ask prevents readiness;
+`answer` records the response and clears that condition. Board workflow and
+policy control the Status transitions. Inspect `orbit show <ID> --json` for
+current context and allowed transitions.
+
+```bash
+orbit ask orb-a7b2c9 "Which input format should this accept?" --by claude
+orbit answer orb-a7b2c9 "Use the existing JSON format." --by alice
 ```
 
 ### `orbit delete` — remove a mistake

@@ -1263,7 +1263,9 @@ action, and setup writes nothing — it never generates docs that describe a
 workflow the Board does not run. The mattpocock guides carry the sections the
 upstream skills read by heading: Conventions, the 'publish to the issue
 tracker' and 'fetch the relevant ticket' sections, and Wayfinding operations,
-plus the closing rule that work closes through `orbit done`, not through PRs.
+Publishing uses orbit add with triage labels and optional parent/Dependency
+links from the caller. The guides prescribe no work breakdown or batch layout;
+detailed command behavior is in docs/commands.md.
 At project scope, setup mattpocock also writes the generic ORBIT INTEGRATION
 instructions in AGENTS.md. This target leaves Board configuration unchanged.
 

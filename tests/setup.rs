@@ -316,7 +316,7 @@ fn setup_mattpocock_writes_every_upstream_tracker_heading() {
     }
     // The skills must learn that work closes through `orbit done`, not PRs.
     assert!(
-        tracker.contains("orbit done") && tracker.contains("not through PRs"),
+        tracker.contains("orbit done") && tracker.contains("Merging a PR does not close"),
         "tracker does not name `orbit done` as the close path:\n{tracker}"
     );
 

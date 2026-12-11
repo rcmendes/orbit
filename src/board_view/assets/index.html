@@ -12,11 +12,11 @@
 <div class="app">
   <header class="top">
     <div class="brand"><div class="name"><h1>Orbit board</h1><span class="src sync" id="src"></span></div></div>
+    <div class="pulse summaries" id="summaries" aria-label="Board summary"></div>
     <div class="layout" id="layout" role="radiogroup" aria-label="Layout"></div>
-
+    <div class="me" id="me"></div>
   </header>
   <div class="runinfo"><span class="runname" id="runName">Orbit board</span><span class="path"><span dir="ltr" id="runPath"></span></span></div>
-  <div class="pulse summaries" id="summaries" aria-label="Board summary"></div>
   <div class="filters" role="search" aria-label="Filters">
     <span id="query"></span>
     <button class="btn filtertoggle" id="filtertoggle" aria-expanded="false" aria-controls="secondary">Filters</button>
@@ -26,7 +26,6 @@
       <span id="filters" class="fctl"></span><span class="cw" id="closedwin"></span>
     <label class="deckswitch" id="deckswitch"><input type="checkbox" id="decks"> Group into decks</label>
     <button class="btn ghost" id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
-    <div class="me" id="me"></div>
     </div>
   </div>
   <div id="bannerSlot"></div>

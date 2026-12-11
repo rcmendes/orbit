@@ -2,6 +2,21 @@ const assert = require('node:assert/strict');
 const { withBoard } = require('../scripts/board-view-test.cjs');
 withBoard(async ({ page, orbit, url }) => {
   orbit('add', 'Toolbar fixture', '--type', 'task');
+  await page.setViewportSize({ width: 2312, height: 900 });
+  await page.goto(url);
+  await page.getByRole('searchbox').waitFor();
+  const desktop = () => page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    return { search: box('#query').top, filters: box('#filters select').top,
+      summary: box('#summaries').top, header: box('.top').bottom, stage: box('main').top };
+  });
+  let geometry = await desktop();
+  assert(geometry.summary < geometry.header, JSON.stringify(geometry));
+  assert(Math.abs(geometry.search - geometry.filters) < 8, JSON.stringify(geometry));
+  await page.getByText('Counter details', { exact: true }).click();
+  const expanded = await desktop();
+  assert.equal(expanded.stage, geometry.stage, 'Counter details must not displace the board');
+  await page.getByText('Counter details', { exact: true }).click();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(url);
   const disclosure = page.getByRole('button', { name: /^Filters/ });

@@ -13,6 +13,11 @@ links:
 - type: blocks
   target: orbit-8tkqm6
 parent: orbit-dvxyqv
+checkpoint:
+  by: codex
+  at: 2026-12-11T21:37:06.228449Z
+  progress: Release metadata merged in PR76 (620a1cc); full suite 998 passed, local release/onboarding smoke and Clippy pass. Windows CI found inherited path-comparison test failures; test-only fix in PR77 (d3ed04c), reviewed clean, awaiting platform CI. No v0.19.0 tag pushed yet.
+  next: Merge test correction after platform checks; tag v0.19.0, verify Release/npm and Install smoke.
 component: release
 repository: orbit
 assignee:
@@ -24,7 +29,7 @@ lease:
 reporter: claude
 source_key: orbit:tracker-only:release
 created_at: 2026-12-11T18:27:14.291056Z
-updated_at: 2026-12-11T21:29:26.372573Z
+updated_at: 2026-12-11T21:37:06.228449Z
 ---
 
 ## What to build

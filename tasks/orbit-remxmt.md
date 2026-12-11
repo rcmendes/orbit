@@ -8,6 +8,11 @@ labels:
 - enhancement
 - ready-for-agent
 parent: orbit-dvxyqv
+checkpoint:
+  by: codex
+  at: 2026-12-11T18:36:29.016315Z
+  progress: Removed skill installation, built-in profile, guidance block and consumer version warnings. Focused CLI tests, cargo check, fmt and all-target Clippy pass. Full suite running; review comparison confirmation pending.
+  next: Finish full suite, two-axis review, commit and PR.
 component: setup
 verification: cargo test && cargo clippy --all-targets -- -D warnings
 repository: orbit
@@ -16,11 +21,11 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-11T18:30:05.465244Z
-  lease_until: 2026-12-11T19:00:05.465244Z
+  lease_until: 2026-12-11T19:04:16.686848Z
 reporter: claude
 source_key: orbit:tracker-only:remove
 created_at: 2026-12-11T18:27:14.291001Z
-updated_at: 2026-12-11T18:30:05.465244Z
+updated_at: 2026-12-11T18:36:29.016315Z
 ---
 
 ## What to build

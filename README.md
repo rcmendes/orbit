@@ -119,7 +119,7 @@ The full loop, the readiness gate, checkpoints, and the review flow are in [How 
 
 ## Use with Matt Pocock's skills
 
-Orbit can be the issue tracker behind [mattpocock/skills](https://github.com/mattpocock/skills). Install the skills plugin separately.
+Orbit can be the issue tracker behind [mattpocock/skills](https://github.com/mattpocock/skills). Install the skills plugin separately. The generated tracker reference documents Orbit operations; the calling skill chooses its workflow.
 
 ```bash
 orbit init                          # create the Board (or `orbit init <folder>` for several repos)

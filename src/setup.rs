@@ -2880,148 +2880,104 @@ const UPSTREAM_TRIAGE_LABEL_COLUMNS: &[&str] =
 fn mattpocock_section(remote_details: bool) -> String {
     let list = list_guidance(remote_details);
     format!(
-        "{BEGIN_MARKER}
+        r#"{BEGIN_MARKER}
 ## Orbit
 
-We use Orbit, a Git-native issue tracker for coding agents. Issues live as Markdown on the board and are served by the `orbit` CLI; the board is shared by every Git worktree.
+We use Orbit, a Git-native issue tracker. Issues and Board configuration live in a standalone Git repository at `<anchor>/.orbit/board`, shared by member Repositories and their worktrees. Commands discover the Board through member links and ancestor folders, including the main checkout of a worktree. A Board in the home folder is found when that folder is an ancestor; `--dir <path>` or `ORBIT_DIR` selects one explicitly. `orbit doctor` explains discovery problems.
 
-- To find actionable work, run `orbit ready --json` and parse `data.issues`. Only Issues in the `{ready}` status appear there.
-- To take work, run `orbit ready --claim --by <agent>` or `orbit claim <ID> --by <agent>`.
-- To claim a known Issue and prepare its worktree, run `orbit claim <ID> --by <agent> --worktree`; it creates or reuses `.worktrees/<ID>` on `ticket/<ID>` in the Issue's Repository, and `--base <ref>` starts the branch at that ref (for example a spec's integration branch). If preparation fails after claiming, `CLAIM_WORKTREE_FAILED` means the claim remains active; fix the cause and retry.
-- To hand off work, run `orbit checkpoint <ID> --by <agent> --progress \"...\" --next \"...\"`; the record survives release and takeover, and never affects readiness.
-- Triage state moves with `orbit transition <ID> <role>`: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. `ready-for-human` work is assigned to a person with `orbit assign <ID> --to <name>` (assignee kind `human`), which takes it out of the agent queue.
-- Closing an Issue as `wontfix` instead runs `orbit transition <ID> wontfix`, which records resolution `Won't Do`; `orbit reopen <ID>` returns it to the initial status.
-- `type` is a Board-configured Issue type. The `bug` category maps to type `bug` and `enhancement` to type `story`; pass `--type` on `orbit add` or `orbit update` rather than adding category labels.
-- To label work, use `orbit label add <ID> <label>...` and `orbit label remove <ID> <label>...`; filter with `orbit list --label <label>` or `orbit list --unlabeled`. Labels are free-form metadata — triage state is a status, not a label.
-- Never edit task frontmatter directly; that bypasses dependency validation, leases, and the write lock.
-- Use `orbit show <ID>` to read acceptance criteria.
-- Never use `done --force` or `cancel --force` on a parent with open sub-issues; it cancels them.
-- Use `--type epic` or `--exclude-type epic` on `orbit ready` or `orbit list` to find or skip spec/epic containers. `--exclude-label epic` remains for legacy boards.
-- Use `orbit tree <id>` to inspect one epic/spec with its sub-issues and blockers.
-- Inside a member Repository, `orbit ready` and `orbit list` scope to it plus Board-wide Issues; `--all` widens to the whole Board.
-{list}
+Orbit records Issues and their relationships. The calling tool or skill decides the work breakdown, implementation, review process, and publication timing. `orbit capabilities --json` reports the available features and Board workflow; `orbit show <ID> --json` reports an Issue's `allowed_transitions`.
+
+Full command details, flags, configuration, and examples are in the [Orbit command reference](https://github.com/rcmendes/orbit/blob/main/docs/commands.md).
 
 ## Conventions
 
-- **Create:** `orbit add \"Title\" -p high`. New Issues start in `{initial}`.
-- **Read:** `orbit show <ID> --json` returns the full Issue — body, labels, parent, dependents, and comments.
-- **List:** `orbit list --json` for the board, `orbit ready --json` for claimable work.
-- **Sub-issue:** `orbit add \"Title\" --parent <PARENT_ID>` files a child Issue; the parent waits for every descendant to resolve.
-- **Blocking:** `orbit depend <ID> <DEP-ID>` adds a blocker. Use it only for real blockers — never for parentage; `--parent` does that.
-- **Count open blockers:** `orbit tree <ID>` lists an Issue's sub-issues and blockers; `orbit ready --json` reports `blocking` per Issue.
-- **Comment:** `orbit comment add <ID> --body \"...\" --by <agent>` and `orbit comment list <ID>`.
-- **Close:** `orbit done <ID> --by <agent> --comment \"...\"` or `orbit cancel <ID> --by <agent>`; the note is recorded with the status change. Work closes through `orbit done`, not through PRs.
+- **Create:** `orbit add "Title" -p high --json`. The Board workflow determines the initial Status and available Issue types.
+- **Read:** `orbit show <ID> --json` returns the Issue body, labels, relationships, comments, and allowed transitions. Commands accept an Issue ID or project key.
+- **List:** `orbit list --json` lists Issues; `orbit ready --json` lists claimable work. Parse `data.issues`; member Repository scope includes Board-wide Issues, and `--all` widens it to the whole Board.
+- **Sub-issue:** `orbit add "Title" --parent <PARENT_ID> --json` records parentage when the calling tool supplies a parent. The Board's type hierarchy controls valid parent/child types; a parent waits for its open descendants.
+- **Blocking:** `orbit depend <ID> <DEP-ID>` records a Dependency when the calling tool supplies a blocker. The first Issue waits for the second to close; this is separate from parentage.
+- **Count open blockers:** `orbit tree <ID>` shows sub-issues and Dependencies; `orbit ready --json` reports each Issue's `blocking` list.
+- **Comment:** `orbit comment add <ID> --body "..." --by <agent>` appends a note; `orbit comment list <ID>` reads the thread.
+- **Close:** `orbit done <ID> --by <agent> --comment "..."` or `orbit cancel <ID> --by <agent>`; the note is recorded with the status change. Merging a PR does not close an Orbit Issue automatically.
 
-## When a skill says \"publish to the issue tracker\"
+Never edit task frontmatter directly; it bypasses validation, leases, and the Board lock. JSON commands return an envelope: check `ok`, then read `data` or `error.code` and `error.retryable`.
+{list}
 
-Use this layout whenever pending work becomes Orbit tickets: when a skill publishes a breakdown, and when a prompt asks to turn a plan, review findings, or follow-ups into tasks.
+## When a skill says "publish to the issue tracker"
 
-- Spec parent: every ticket is a sub-issue of one spec Issue with `type: epic` — the existing source Issue, or a new one in the same plan.
-- Ticket: one `add` per ticket with a stable Source Key (`<spec-key>:<slug>`), the member `repository` it lands in, the spec as `parent`, and a Markdown body with testable acceptance criteria.
-- Blocking edge: one `depend` per real blocker, including edges across Repositories. Never use `depend` for parentage.
-- Ready: one `transition` to `ready-for-agent` per ticket; a ticket left in `{initial}` never reaches `orbit ready`.
-
-Write the plan to `plan.json`, blockers first. When the spec already exists, drop its `add` and use its id as `parent`:
-
-```json
-{{\"operations\": [
-  {{\"op\": \"add\", \"key\": \"<spec-key>\", \"title\": \"<spec title>\", \"type\": \"epic\", \"body\": \"<scope and decisions>\"}},
-  {{\"op\": \"add\", \"key\": \"<spec-key>:<slug-a>\", \"title\": \"<ticket A>\", \"parent\": \"key:<spec-key>\", \"repository\": \"<repository>\", \"body\": \"<acceptance criteria>\"}},
-  {{\"op\": \"add\", \"key\": \"<spec-key>:<slug-b>\", \"title\": \"<ticket B>\", \"parent\": \"key:<spec-key>\", \"repository\": \"<repository>\", \"body\": \"<acceptance criteria>\"}},
-  {{\"op\": \"depend\", \"id\": \"key:<spec-key>:<slug-b>\", \"on\": \"key:<spec-key>:<slug-a>\"}},
-  {{\"op\": \"transition\", \"id\": \"key:<spec-key>:<slug-a>\", \"name\": \"ready-for-agent\"}},
-  {{\"op\": \"transition\", \"id\": \"key:<spec-key>:<slug-b>\", \"name\": \"ready-for-agent\"}}
-]}}
-```
+Create an Issue with the title, body, and triage role supplied by the calling skill. For example, work ready for an agent and work needing evaluation can be recorded as:
 
 ```bash
-orbit batch --file plan.json --dry-run --json
-orbit batch --file plan.json --json
+orbit add "<title>" -p high --label ready-for-agent --body-file - --json
+orbit add "<title>" --label needs-triage --body-file - --json
 ```
 
-Show the dry run to the user and write nothing until they approve it. The batch is all-or-none and lands as one commit; `data.keys` maps each Source Key to its Issue id. After a failure, re-run the same file: Source Keys match the tickets already created, so the retry adds no duplicates.
+Feed the Markdown body on stdin and read the new Issue ID from `data.id`. These are alternative examples. On a fresh Board with the standard workflow, the first Issue appears in `orbit ready`; the second is held by its `needs-triage` label. A `ready-for-agent` label does not override an open Dependency, an Assignee, or another hold.
 
-One standalone ticket that belongs to no spec may skip the plan:
+If the calling skill provides a parent, add `--parent <PARENT_ID>` and an Issue type allowed by the Board's hierarchy. If it provides blockers, use `orbit depend <ID> <DEP-ID>` for each Dependency. Parentage and Dependencies are independent, and no parent or batch is required for a standalone Issue.
 
-```bash
-orbit add \"<title>\" -p high --body-file - --json
-orbit transition <ID> ready-for-agent
-```
+Triage roles are labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. Use `--label` when creating an Issue, or `orbit label add/remove` later. When replacing a role, remove the previous role's label as well. See [triage-labels.md](./triage-labels.md). Issue types and category labels are separate Board metadata.
 
-Feed the Markdown body on stdin. When a single ticket belongs to a spec, add `--parent <spec-id> --source-key <spec-key>:<slug>`. `orbit add` records the Repository it runs in; run it there, or fix it with `orbit update <ID> --repository <name>`. Add a blocker with `orbit depend <dependent-id> <blocker-id>`.
-
-Without `batch`: when `orbit capabilities --json` does not list `batch`, publish the same layout one ticket at a time with the commands above, blockers first, using each returned `data.id` for its dependents.
-
-## When a skill says \"fetch the relevant ticket\"
+## When a skill says "fetch the relevant ticket"
 
 ```bash
 orbit show <ID> --json
 ```
 
-Use `orbit list --all --include-closed --json` to inspect the whole board. `orbit ready --json` lists only unclaimed Issues in the workflow's ready status whose dependencies are in a closed status category and which carry no hold label.
+The result includes the Issue body and acceptance criteria, comments, parent, Dependencies, and allowed transitions. `orbit list --all --include-closed --json` can locate Issues across the Board. `orbit ready --json` filters to unassigned Issues in the workflow's Ready Status with no open Dependency, open descendant, unanswered Ask, or hold label.
 
 ## Wayfinding operations
 
-A map is a parent Issue labelled `wayfinder:map`; map membership is the parent edge, not a per-map label.
+When a calling skill uses a map, Orbit can represent it as a Parent Issue labelled `wayfinder:map`; map membership is the parent edge. The skill decides the map and its children.
 
-- **Map:** `orbit add \"Wayfinder: <destination>\" --label wayfinder:map --body-file - --json`. Find maps with `orbit list --label wayfinder:map --json`.
-- **Child ticket:** one sub-issue per child with the map as its parent and one type label — `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, or `wayfinder:task`: `orbit add \"<child title>\" --parent <map-id> --label wayfinder:task --body-file - --json`.
-- **Blocking:** `orbit depend <task-id> <dependency-id>` — the first Issue cannot become Ready until the second is closed. Never use `depend` to record parentage; `--parent` does that, and the map waits for its sub-issues automatically.
-- **Frontier query:** `orbit ready --parent <map-id> --json` (or `orbit list --parent <map-id> --json`) returns only that map's Ready sub-issues — the frontier, not the whole Board.
-- **Claim:** `orbit claim <id> --by <agent>` or `orbit ready --parent <map-id> --claim --by <agent>`. Tracker assignees are not Orbit claims.
-- **Resolve:** `orbit done <id> --by <agent>` or `orbit cancel <id> --by <agent>` each sub-issue as its work lands; the map becomes Ready when every sub-issue is closed, and `orbit done` closes it. Work closes through `orbit done`, not through PRs.
-{END_MARKER}",
-        ready = "Ready",
-        initial = "Triage",
+- **Map:** `orbit add "Wayfinder: <destination>" --label wayfinder:map --body-file - --json`. Find maps with `orbit list --label wayfinder:map --json`.
+- **Child ticket:** `orbit add "<child title>" --parent <map-id> --label wayfinder:task --body-file - --json`. Other labels a calling skill can supply include `wayfinder:research`, `wayfinder:prototype`, and `wayfinder:grilling`; choose types allowed by the Board hierarchy.
+- **Blocking:** `orbit depend <task-id> <dependency-id>` records a Dependency between children.
+- **Frontier query:** `orbit ready --parent <map-id> --json` returns claimable children; `orbit list --parent <map-id> --json` also includes children that are not Ready.
+- **Claim:** `orbit claim <id> --by <agent>` takes one Issue with a lease; `orbit ready --parent <map-id> --claim --by <agent>` selects and claims one ready child atomically.
+- **Resolve:** `orbit done <id> --by <agent>` or `orbit cancel <id> --by <agent>` closes a child. Once all descendants are resolved, the parent is a Close Candidate; Board closing policy determines whether it closes automatically or awaits an explicit close.
+
+## Native tracker features
+
+These operations are available to tools and skills as needed. Board workflow and policy determine which transitions are valid; none of these features requires a particular skill or work breakdown.
+
+- Claims: `orbit claim <ID> --by <agent>` takes a lease, `orbit heartbeat <ID> --by <agent>` renews it, and `orbit release <ID> --by <agent>` releases it. `--worktree` on claim prepares an isolated checkout; `--base <ref>` selects its starting commit. A `CLAIM_WORKTREE_FAILED` error means the claim remains active and preparation can be retried.
+- Handoffs: `orbit checkpoint <ID> --by <agent> --progress "..." --next "..."` stores context that survives release and takeover, without affecting readiness.
+- Evidence and review: `orbit submit <ID> --by <agent> --command "<verification command>" --exit-code 0` records verification evidence. `orbit review <ID> --verdict approve` or `--verdict request-changes --reason "..."` records a review and runs the corresponding Board transition.
+- Questions: `orbit ask <ID> "<question>" --by <agent>` records an unanswered Ask that prevents readiness; `orbit answer <ID> "<answer>" --by <agent>` records the response. Workflow and policy control the resulting Status.
+- Atomic changes: `orbit batch --file <path> --dry-run --json` previews a set of operations; omitting `--dry-run` applies the set all-or-none. Batch is optional. Source Keys, `--if-version`, and `--idempotency-key` support safe retries and concurrent callers; see the command reference for their distinct contracts.
+- Queries and audit: `orbit digest --json` summarizes Issues, `orbit changes --json` reads the Board change feed, and `orbit history <ID> --json` reads one Issue's history.
+- Relationships and tool data: `orbit link add <ID> --type relates-to --to <other-id>` records a typed relation. `orbit property set` stores a tool-owned JSON object on an Issue; Properties do not themselves alter readiness.
+- Metadata triage: `orbit triage context <ID> --json` reads allowed metadata and guidance; `orbit triage review <ID> --proposal-file <path> --json` previews a proposal; `orbit triage apply <ID> --proposal-file <path> --approve --json` applies an approved proposal to Orbit. These commands do not verify the reported problem or choose an implementation process.
+{END_MARKER}"#
     )
 }
 
 fn mattpocock_triage_labels_section() -> String {
     format!(
-        "{BEGIN_MARKER}
+        r#"{BEGIN_MARKER}
 # Orbit triage labels
 
-The skills speak in terms of five canonical triage roles. Roles map onto the Issue workflow — a status reached through
-`orbit transition`, an assignee kind, a resolution, or an Issue type.
+Triage roles are labels on Issues. They do not require custom Statuses or transitions.
 
 | Label in mattpocock/skills | Label in our tracker | Meaning |
 | --- | --- | --- |
-| `needs-triage` | `orbit transition <ID> needs-triage` → status `{needs_triage}` | Maintainer needs to evaluate this issue |
-| `needs-info` | `orbit transition <ID> needs-info` → status `{needs_info}` | Waiting on reporter for more information |
-| `ready-for-agent` | `orbit transition <ID> ready-for-agent` → status `{ready_for_agent}` | Fully specified, ready for an AFK agent |
-| `ready-for-human` | `orbit transition <ID> ready-for-human` → status `{ready_for_human}`, then `orbit assign <ID> --to <name>` | Requires human implementation |
-| `wontfix` | `orbit transition <ID> wontfix` → status `{wontfix_status}`, resolution `{wontfix_resolution}` | Will not be actioned |
+| `needs-triage` | `needs-triage` | Needs evaluation; holds work out of the agent queue |
+| `needs-info` | `needs-info` | Needs more information; holds work out of the agent queue |
+| `ready-for-agent` | `ready-for-agent` | Specified for an agent; other readiness conditions still apply |
+| `ready-for-human` | `ready-for-human` | Intended for a person; holds work out of the agent queue |
+| `wontfix` | `wontfix` | Records a triage decision; adding the label does not close the Issue |
 
-## Category roles → Issue types
+By default, `board.non_ready_labels` contains `needs-triage`, `needs-info`, and `ready-for-human`. Any of these hold labels prevents `orbit ready` from listing the Issue. Boards can configure a different hold-label set. `ready-for-agent` does not override another hold, an Assignee, an open Dependency, an unanswered Ask, or open descendants, and the Issue must be in the workflow's Ready Status.
 
-- `bug` → Issue type `{bug_type}`: `orbit add \"<title>\" --type {bug_type}` or `orbit update <ID> --type {bug_type}`
-- `enhancement` → Issue type `{enhancement_type}`
+Use `orbit add "<title>" --label <role>` when creating an Issue. For an existing Issue, use `orbit label add <ID> <role>` and `orbit label remove <ID> <previous-role>` when replacing a role. Labels coexist until explicitly removed.
 
-## Orbit semantics
+A `wontfix` label is metadata. If the calling tool intends to abandon the work, `orbit cancel <ID> --by <agent> --comment "..."` closes it. `orbit assign <ID> --to <name>` records human ownership independently of labels.
 
-Only the Ready status lists in `orbit ready`, and only while the Issue is
-unassigned, unblocked, and free of hold labels. `Triage` and `Needs Info`
-Issues are never Ready, so they cannot be claimed. A `ready-for-human`
-Issue is assigned to a person with `orbit assign <ID> --to <name>` — the
-assignee kind is `{human_kind}` — which takes it out of the agent queue.
+`bug` and `enhancement` can also be labels. The Board's Issue types and type hierarchy are configured separately; use `--type` only when the calling tool supplies an Issue type.
 
-`wontfix` closes the Issue through the workflow's `wontfix` transition,
-which records resolution `{wontfix_resolution}`; `orbit reopen <ID>`
-returns it to the initial status.
-
-When a skill mentions a role (e.g. \"apply the AFK-ready triage label\"), run
-the matching `orbit transition`. Each transition replaces the previous
-triage state, so there is no label to remove first.
-{END_MARKER}",
-        needs_triage = "Triage",
-        needs_info = "Needs Info",
-        ready_for_agent = "Ready",
-        ready_for_human = "Ready",
-        wontfix_status = "Cancelled",
-        wontfix_resolution = "Won't Do",
-        human_kind = "human",
-        bug_type = "bug",
-        enhancement_type = "story",
+See the [Orbit command reference](https://github.com/rcmendes/orbit/blob/main/docs/commands.md) for label commands, readiness, assignments, and closing behavior.
+{END_MARKER}"#
     )
 }
 
@@ -3121,23 +3077,9 @@ mod tests {
             // implement-spec needs to learn that work closes through
             // `orbit done`, not through PRs.
             assert!(
-                section.contains("`orbit done`") && section.contains("not through PRs"),
+                section.contains("orbit done") && section.contains("Merging a PR does not close"),
                 "section does not name `orbit done` as the close path:\n{section}"
             );
-            // The publish section documents the orbit-to-tickets batch
-            // layout, the single-ticket path, and the no-batch fallback.
-            for needle in [
-                "orbit batch --file plan.json --dry-run",
-                "ready-for-agent",
-                "\"op\": \"depend\"",
-                "--source-key",
-                "orbit capabilities --json",
-            ] {
-                assert!(
-                    section.contains(needle),
-                    "publish section missing `{needle}` (remote_details={remote_details}):\n{section}"
-                );
-            }
         }
         let labels = mattpocock_triage_labels_section();
         for marker in UPSTREAM_TRIAGE_LABEL_COLUMNS {

@@ -33,12 +33,14 @@ orbit setup all --remove     # remove only Orbit-managed content
 `orbit setup mattpocock` writes `docs/agents/issue-tracker.md` and
 `docs/agents/triage-labels.md` with the sections the upstream skills look up
 by heading (Conventions, the publish/fetch sections, and Wayfinding
-operations) inside a managed marker block; a hand-written file without the
-marker is skipped, and the warning names the missing headings. At project
-scope it also writes the generic `ORBIT INTEGRATION` instructions in `AGENTS.md`. The target leaves Board
-configuration unchanged. File profiles are applied through `setup`: when a
-different profile already owns the
-Board's `[workflow]`, applying another workflow-bearing profile fails with
+operations) inside a managed marker block. Publishing uses `orbit add` with
+triage labels, and optional parents or Dependencies supplied by the caller;
+the guide requires no particular work breakdown or batch. See the
+[command reference](../commands.md) for detailed operations. A hand-written
+guide without the marker is skipped, and the warning names the missing headings. At project
+scope it also writes the generic `ORBIT INTEGRATION` instructions in
+`AGENTS.md`. The target leaves Board configuration unchanged. File profiles are applied through `setup`: when a
+different profile already owns the Board's `[workflow]`, applying another workflow-bearing profile fails with
 `PROFILE_CONFLICT` naming it — nothing is written.
 
 **Core `setup` parameters**

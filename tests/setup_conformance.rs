@@ -74,17 +74,6 @@ fn documented_operations(doc: &str) -> Vec<(String, String)> {
     ops
 }
 
-/// The first ```json fenced block in the doc — the publish section's plan
-/// sample.
-fn json_block(doc: &str) -> String {
-    let start = doc
-        .find("```json\n")
-        .unwrap_or_else(|| panic!("doc has no ```json block:\n{doc}"))
-        + "```json\n".len();
-    let end = doc[start..].find("```").expect("unclosed ```json block") + start;
-    doc[start..end].trim_end().to_string()
-}
-
 struct Run<'a> {
     repo: &'a TestRepo,
 }
@@ -125,13 +114,6 @@ impl Run<'_> {
 fn every_documented_upstream_operation_executes_against_a_board() {
     let repo = TestRepo::new();
     repo.init();
-    // The guide contract uses triage transitions supplied by the consumer.
-    std::fs::write(
-        repo.path().join("triage.toml"),
-        include_str!("fixtures/triage-profile.toml"),
-    )
-    .unwrap();
-    repo.ok_json(&["setup", "./triage.toml", "--json"]);
     repo.ok_json(&["setup", "mattpocock", "--json"]);
     let doc = repo.read("docs/agents/issue-tracker.md");
     let ops = documented_operations(&doc);
@@ -151,89 +133,10 @@ fn every_documented_upstream_operation_executes_against_a_board() {
         run.exec(op, &command(op), subs)
     };
 
-    // The publish section documents a batch plan plus a single-ticket path;
-    // run every orbit line in its bash blocks, in order.
-    let publish: Vec<String> = ops
-        .iter()
-        .filter(|(name, _)| name == "publish")
-        .map(|(_, line)| line.clone())
-        .collect();
-    assert!(
-        publish.len() >= 4,
-        "publish section must document the batch pair and the single-ticket pair:\n{doc}"
-    );
-
-    // The plan sample, with the doc's placeholders filled in, is the
-    // `plan.json` the batch lines read.
-    let mut plan = json_block(&doc);
-    for (name, value) in [
-        ("spec-key", "spec"),
-        ("spec title", "Spec title"),
-        ("slug-a", "a"),
-        ("slug-b", "b"),
-        ("ticket A", "Ticket A"),
-        ("ticket B", "Ticket B"),
-        ("repository", "repo"),
-        ("scope and decisions", "Scope"),
-        ("acceptance criteria", "AC"),
-    ] {
-        assert!(
-            plan.contains(&format!("<{name}>")),
-            "plan sample has no `<{name}>` placeholder:\n{plan}"
-        );
-        plan = plan.replace(&format!("<{name}>"), value);
-    }
-    std::fs::write(repo.path().join("plan.json"), plan).unwrap();
-
-    let count = |repo: &TestRepo| {
-        repo.ok_json(&["list", "--all", "--include-closed", "--json"])["data"]["issues"]
-            .as_array()
-            .unwrap()
-            .len()
-    };
-    let before = count(&repo);
-
-    let dry = run.exec("publish", &publish[0], &[]);
-    assert_eq!(dry["dry_run"], true, "dry run must be flagged: {dry}");
-    assert_eq!(dry["committed"], false, "dry run must not commit: {dry}");
-    assert_eq!(count(&repo), before, "dry run created Issues");
-
-    let applied = run.exec("publish", &publish[1], &[]);
-    let keys = applied["keys"].as_object().expect("data.keys");
-    let spec = keys["spec"].as_str().unwrap().to_string();
-    let ticket_a = keys["spec:a"].as_str().unwrap().to_string();
-    let ticket_b = keys["spec:b"].as_str().unwrap().to_string();
-    for id in [&ticket_a, &ticket_b] {
-        let shown = repo.ok_json(&["show", id, "--json"]);
-        assert_eq!(
-            shown["data"]["parent"].as_str().unwrap(),
-            spec,
-            "ticket {id} is not a sub-issue of the spec"
-        );
-        assert_eq!(shown["data"]["status"].as_str().unwrap(), "Ready");
-    }
-    let ready: Vec<String> = repo.ok_json(&["ready", "--all", "--json"])["data"]["issues"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|issue| issue["id"].as_str().unwrap().to_string())
-        .collect();
-    assert!(
-        ready.contains(&ticket_a),
-        "unblocked ticket A must be ready: {ready:?}"
-    );
-    assert!(
-        !ready.contains(&ticket_b),
-        "ticket B depends on A and must not be ready: {ready:?}"
-    );
-
-    let single = Run::id(&run.exec("publish", &publish[2], &[("title", "Published")]));
-    run.exec("publish", &publish[3], &[("ID", &single)]);
-    let shown = repo.ok_json(&["show", &single, "--json"]);
-    assert_eq!(shown["data"]["status"].as_str().unwrap(), "Ready");
+    // Execute the publish example without changing the standard Board workflow.
+    let publish = command("publish");
+    let a = Run::id(&run.exec("publish", &publish, &[("title", "Published")]));
     done.borrow_mut().push("publish");
-    // Later steps need an Issue that can parent a sub-issue: the epic spec.
-    let a = spec;
     let fetched = step("fetch", &[("ID", &a)]);
     assert_eq!(
         Run::id(&fetched),
@@ -265,9 +168,6 @@ fn every_documented_upstream_operation_executes_against_a_board() {
         "Wayfinding/Blocking",
         &[("task-id", &t2), ("dependency-id", &t1)],
     );
-    for id in [&t1, &t2] {
-        repo.ok_json(&["transition", id, "ready-for-agent", "--json"]);
-    }
     let frontier = step("Wayfinding/Frontier query", &[("map-id", &map)]).to_string();
     assert!(
         frontier.contains(&t1) && !frontier.contains(&t2),
@@ -276,7 +176,6 @@ fn every_documented_upstream_operation_executes_against_a_board() {
     step("Wayfinding/Claim", &[("id", &t1), ("agent", AGENT)]);
     step("Wayfinding/Resolve", &[("id", &t1), ("agent", AGENT)]);
 
-    repo.ok_json(&["transition", &c, "ready-for-agent", "--json"]);
     repo.ok_json(&["claim", &c, "--by", AGENT, "--json"]);
     step("Conventions/Close", &[("ID", &c), ("agent", AGENT)]);
 
@@ -286,6 +185,121 @@ fn every_documented_upstream_operation_executes_against_a_board() {
         assert!(
             done.contains(&op.as_str()),
             "documented operation `{op}` has no conformance check in tests/setup_conformance.rs"
+        );
+    }
+}
+
+#[test]
+fn publish_section_uses_labels_on_a_standard_board() {
+    let repo = TestRepo::new();
+    repo.init();
+    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    let doc = repo.read("docs/agents/issue-tracker.md");
+    let publish: Vec<_> = documented_operations(&doc)
+        .into_iter()
+        .filter(|(name, _)| name == "publish")
+        .map(|(_, command)| command)
+        .collect();
+    assert!(
+        publish.len() >= 2,
+        "missing ready and triage examples: {doc}"
+    );
+    assert!(
+        publish
+            .iter()
+            .all(|command| command.starts_with("orbit add ")),
+        "publish examples must create Issues directly: {publish:?}"
+    );
+    let run = Run { repo: &repo };
+    let ready = Run::id(&run.exec(
+        "publish ready",
+        &publish[0],
+        &[("title", "Ready to implement")],
+    ));
+    let triage = Run::id(&run.exec(
+        "publish triage",
+        &publish[1],
+        &[("title", "Needs evaluation")],
+    ));
+    let shown = repo.ok_json(&["show", &ready, "--json"]);
+    assert_eq!(
+        shown["data"]["labels"],
+        serde_json::json!(["ready-for-agent"])
+    );
+    let shown = repo.ok_json(&["show", &triage, "--json"]);
+    assert_eq!(shown["data"]["labels"], serde_json::json!(["needs-triage"]));
+    let ready_issues = repo.ok_json(&["ready", "--json"]);
+    let ids: Vec<_> = ready_issues["data"]["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| issue["id"].as_str().unwrap())
+        .collect();
+    assert!(ids.contains(&ready.as_str()), "{ready_issues}");
+    assert!(!ids.contains(&triage.as_str()), "{ready_issues}");
+}
+
+#[test]
+fn generated_guides_describe_tracker_features_without_a_publish_workflow() {
+    let repo = TestRepo::new();
+    repo.ok_json(&["setup", "mattpocock", "--json"]);
+    let guide = repo.read("docs/agents/issue-tracker.md");
+    let labels = repo.read("docs/agents/triage-labels.md");
+    for text in [&guide, &labels] {
+        for forbidden in [
+            "overlay",
+            "profile",
+            "plan.json",
+            "orbit transition <ID> ready-for-agent",
+        ] {
+            assert!(
+                !text.to_lowercase().contains(forbidden),
+                "unexpected {forbidden}: {text}"
+            );
+        }
+        assert!(
+            text.contains("docs/commands.md"),
+            "missing command reference: {text}"
+        );
+    }
+    for feature in [
+        "--dir",
+        "ORBIT_DIR",
+        "orbit capabilities",
+        "orbit claim",
+        "orbit heartbeat",
+        "orbit checkpoint",
+        "orbit done",
+        "orbit submit",
+        "orbit review",
+        "orbit ask",
+        "orbit answer",
+        "orbit batch",
+        "orbit digest",
+        "orbit changes",
+        "orbit history",
+        "orbit link",
+        "orbit property",
+        "orbit triage context",
+        "orbit triage review",
+        "orbit triage apply",
+    ] {
+        assert!(
+            guide.contains(feature),
+            "missing native feature {feature}: {guide}"
+        );
+    }
+    assert!(labels.contains("board.non_ready_labels"), "{labels}");
+    for role in [
+        "needs-triage",
+        "needs-info",
+        "ready-for-agent",
+        "ready-for-human",
+        "wontfix",
+    ] {
+        assert!(
+            labels.contains(&format!("| `{role}` | `{role}` |")),
+            "{labels}"
         );
     }
 }

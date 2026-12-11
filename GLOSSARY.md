@@ -216,8 +216,8 @@ _Avoid_: Worker, bot, client
 **Board**:
 The versioned store of Issues and configuration shared by its member
 Repositories. A Board may have no Repository, one, or many, and grows from one
-to many without changing kind. A Board in the home folder serves as a personal
-Board for any directory that has no closer one.
+to many without changing kind. A Board in the home folder can serve as a
+personal Board for directories beneath it through the normal ancestor walk.
 _Avoid_: Database, store, project, Workspace, Global Board
 
 **Repository**:

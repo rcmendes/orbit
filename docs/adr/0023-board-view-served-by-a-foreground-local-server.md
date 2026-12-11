@@ -269,7 +269,7 @@ Considered and rejected:
 
 ## Amendment (2026-12-10): compact toolbar
 
-On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
+The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
 
 The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. Crossing the responsive breakpoint opens the panel on desktop and closes it on narrow screens.
 ## Amendment (2026-12-10): completed-only and empty Boards

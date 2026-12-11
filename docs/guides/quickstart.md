@@ -198,7 +198,7 @@ orbit board view            # opens http://127.0.0.1:<port>/#token=...
 orbit board view --no-open --port 8080 --by maria
 ```
 
-On screens up to 900px wide, search and the layout switch stay visible while **Filters** reveals secondary filters, counters, Decks, shortcuts, and actor identity. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Larger screens show the secondary controls directly.
+The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
 
 The primary counters are **Ready** (ready for agents or ready for a human),
 **Active** (any active-category Status), and **Needs attention** (needs a human,

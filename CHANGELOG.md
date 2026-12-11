@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0 - 2026-12-11
+
+- Board view groups identity, summary counters, and layout in a compact header with aligned desktop filters and a responsive Filters disclosure. Counter details retains the individual filters without shifting the desktop Board.
+- Completed-only Boards show an all-caught-up state and View completed action; the completed-window picker and older-results actions explain their effects.
+- Narrow-screen Issue details contain keyboard focus, while larger text, wrapping labels, touch targets, card selection, and visible Move actions improve interaction.
+- Board view URLs preserve filters, layout, completed windows, and selected Issues across reload and Back/Forward navigation; authentication remains separate from view state.
+
 ## 0.17.0 - 2026-12-11
 
 - `orbit show` and `orbit comment list` render Markdown in Issue bodies and comments (headings, emphasis, lists, task lists, tables, links, code fences); `--json` still returns the raw Markdown.

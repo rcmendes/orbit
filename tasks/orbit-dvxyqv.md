@@ -1,7 +1,8 @@
 ---
 title: 'Orbit is an issue tracker only: remove overlays and the built-in mattpocock profile'
-status: ready
+status: done
 key: ORBIT-227
+resolution: completed
 type: epic
 priority: high
 labels:
@@ -11,7 +12,8 @@ repository: orbit
 reporter: claude
 source_key: orbit:tracker-only:spec
 created_at: 2026-12-11T18:27:14.271966Z
-updated_at: 2026-12-11T18:27:14.271966Z
+updated_at: 2026-12-11T22:04:09.108150Z
+resolved_at: 2026-12-11T22:04:09.108150Z
 ---
 
 ## Why

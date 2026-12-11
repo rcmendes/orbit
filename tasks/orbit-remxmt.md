@@ -1,6 +1,6 @@
 ---
 title: Remove overlays, the built-in mattpocock profile and the ORBIT MATTPOCOCK block
-status: ready
+status: in_progress
 key: ORBIT-229
 type: task
 priority: high
@@ -11,10 +11,16 @@ parent: orbit-dvxyqv
 component: setup
 verification: cargo test && cargo clippy --all-targets -- -D warnings
 repository: orbit
+assignee:
+  name: codex
+  kind: agent
+lease:
+  claimed_at: 2026-12-11T18:30:05.465244Z
+  lease_until: 2026-12-11T19:00:05.465244Z
 reporter: claude
 source_key: orbit:tracker-only:remove
 created_at: 2026-12-11T18:27:14.291001Z
-updated_at: 2026-12-11T18:27:14.291001Z
+updated_at: 2026-12-11T18:30:05.465244Z
 ---
 
 ## What to build

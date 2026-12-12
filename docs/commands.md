@@ -1535,10 +1535,11 @@ collapsed, the browser remembers each lane's state, collapsed lanes still
 accept drops, and ←/→ skips them. The Queue layout groups the same Issues into
 Needs attention, In progress, Up next, Pending, Backlog, and Closed recently.
 
-The **Decks** switch piles a Parent Issue's same-lane sub-issues beneath its
+The **Decks** switch piles any Parent Issue's same-lane sub-issues beneath its
 card; the choice is remembered in the browser and applies to Columns only.
-Epic cards lead their lane ahead of loose cards (and ahead of other Decks
-when grouping is on). The epic card is tinted with the epic type color, shows
+Epic cards always show their same-lane sub-issues spread beneath them, even
+with Decks off, and lead their lane ahead of loose cards (and ahead of other
+Decks when grouping is on). The epic card is tinted with the epic type color, shows
 a `resolved/total` sub-issues chip instead of a status chip, and never
 carries a "Not ready" line.
 

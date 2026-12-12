@@ -250,9 +250,9 @@ container whose standing derives from its descendants, so its card differs:
 - **Lane position.** Epic cards lead their lane ahead of loose cards; within
   the group priority order still applies. With the Decks switch on, epic Deck
   tops lead ahead of other Decks.
-- **Grouped by the Decks switch alone.** An epic piles its same-lane
-  descendants only when the switch is on, like any other Parent. Keeping one
-  grouping mechanism avoids a second, card-local expand gesture.
+- **Epics always pile.** An epic shows its same-lane descendants spread
+  beneath it even with the Decks switch off; the switch only decides whether
+  other Parents pile.
 - **Card.** The card carries a subtle epic tint and a head chip reporting
   `resolved/total` sub-issues in place of the status chip; the foot's rollup
   chip is dropped for epics to avoid the duplicate. An epic never shows the

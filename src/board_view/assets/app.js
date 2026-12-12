@@ -40,6 +40,7 @@ function forgetToken() {
 // ---------- constants ----------
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
 const POLL_MS = 3000;
+const QUEUE_PAGE_SIZE = 50;
 const LEASE_MS = 30 * 60e3;
 const CW_PRESETS = [["24h", "Last 24 hours"], ["3d", "Last 3 days"], ["1w", "Last week"], ["30d", "Last month"], ["all", "All time"]];
 const CW_UNIT_MS = { h: 36e5, d: 864e5, w: 6048e5 };
@@ -65,6 +66,9 @@ const S = {
   selected: null, showCompleted: false, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
   decks: (() => { try { return localStorage.getItem("orbit.decks") === "1"; } catch { return false; } })(),
+  queueLimit: QUEUE_PAGE_SIZE,
+  collapseEmpty: (() => { try { return localStorage.getItem("orbit.collapseEmpty") === "1"; } catch { return false; } })(),
+  expandedEmpty: new Set(),
   spread: new Map(), // deck top id -> viewer's choice this session; absent = closed unless a search match opens it
 };
 function layout() {
@@ -115,7 +119,8 @@ const hms = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit"
 function paintSync() {
   $("src").textContent = S.offlineSince != null
     ? `Offline since ${hm(new Date(S.offlineSince))} — retrying`
-    : S.syncedAt ? `Live · synced ${hms(S.syncedAt)}` : "";
+    : S.syncedAt ? "Live" : "";
+  $("src").title = S.syncedAt ? `Last synced ${hms(S.syncedAt)}` : "";
 }
 // One banner slot: a connection error wins, else an active-filter notice.
 // Unchanged content keeps the node, so the alert is not re-announced and focus stays on its button.
@@ -152,7 +157,7 @@ function setData(d) {
   for (const i of S.issues) if (!S.prios.includes(i.priority)) S.prios.push(i.priority);
 }
 // The folder `orbit board view` runs in: Orbit leads the tab title, the header keeps the
-// Orbit brand, and the run folder's name and full path get their own full-width line.
+// Orbit brand, with the run folder beside it and its full path in Filters.
 function paintRunFolder(folder) {
   document.title = `Orbit · ${folder.name}`;
   $("runName").textContent = folder.name;
@@ -502,7 +507,7 @@ function badges(i, compact, noClaim) {
   if (i.sub_issue_count && (compact || i.type !== "epic")) out.push(h("span", { class: "chip", title: "Sub-issues resolved" }, `${i.resolved_sub_issue_count}/${i.sub_issue_count} done`));
   if (i.parent && !compact) out.push(h("span", { class: "chip", title: "Parent" }, `in ${keyOf(i.parent)}`));
   if (i.eligible_for_close) out.push(h("span", { class: "chip live" }, "Ready to close"));
-  if (readyForAgents(i) && !compact) out.push(h("span", { class: "chip live" }, "Ready"));
+  if (readyForAgents(i)) out.push(h("span", { class: "chip live" }, "Ready for agents"));
   return out;
 }
 // ids of the state text a card announces via aria-describedby
@@ -514,7 +519,7 @@ function stateIds(i, ...more) {
   return ids.length ? ids.join(" ") : null;
 }
 function whoEl(i) {
-  return h("span", { class: "who" }, ring(i), h("span", {}, i.assignee ? (i.assignee === S.viewer ? `${i.assignee} (you)` : i.assignee) : "Unassigned"));
+  return h("span", { class: `who ${i.assignee ? "assigned" : "unassigned"}` }, ring(i), h("span", {}, i.assignee ? (i.assignee === S.viewer ? `${i.assignee} (you)` : i.assignee) : "Unassigned"));
 }
 function moreBtn(i) {
   return h("button", { class: "btn ghost more", "data-menu": "1", "aria-label": `Move ${i.key} to another column`, title: "Move to…", ...writingProps(),
@@ -763,7 +768,7 @@ function visible() {
 }
 const cwText = () => (S.closedWin && typeof S.closedWin === "object" ? `${S.closedWin.from} to ${S.closedWin.to}` : cwLabel(cwSpec()));
 // Reveals what the window hides; the URL keeps the choice for reload and history.
-const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; viewChanged(); } }, `Show ${n} older completed ${n === 1 ? "Issue" : "Issues"}`) : null; };
+const olderFooter = () => { const n = olderCount(); return n ? h("button", { class: "btn ghost older", onclick: () => { S.closedWin = "all"; revealCompleted(); } }, `Show ${n} older completed ${n === 1 ? "Issue" : "Issues"}`) : null; };
 const olderCount = () => S.issues.filter((i) => passFilters(i) && hiddenOlder(i)).length;
 function setClosedWin(v) {
   if (v === "custom") {
@@ -950,8 +955,9 @@ function renderColumns(stage, list) {
   const cols = columns().map((col) => {
     const items = list.filter((i) => i.column === col.id).sort(byPrio);
     const style = { "--c": col.color };
-    if (isCollapsed(col.id)) {
-      const show = () => { setCollapsed(col.id, false); render(); };
+    const autoCollapsed = S.collapseEmpty && !items.length && !S.expandedEmpty.has(col.id);
+    if (isCollapsed(col.id) || autoCollapsed) {
+      const show = () => { S.expandedEmpty.add(col.id); setCollapsed(col.id, false); render(); document.querySelector(`[data-drop="${CSS.escape(col.id)}"] .lanehide`)?.focus(); };
       return dropZone(h("section", { class: "col collapsed", style, "aria-label": `${col.name}, ${items.length} Issues` },
         h("button", { class: "colbtn", onclick: show, "aria-label": `${col.name}, ${items.length} Issues, show` },
           h("div", { class: "vlabel" }, `${col.name} ${items.length}`))), col.id);
@@ -959,8 +965,9 @@ function renderColumns(stage, list) {
     const idle = col.id === "pending" && !items.length ? "Nothing is pending." : "";
     const zone = dropZone(h("section", { class: "col", style, "aria-label": col.name },
       h("header", {}, h("h2", {}, col.name),
-        h("span", { class: "n" }, col.id === "ready" ? `${items.length} · ${items.filter(readyForAgents).length} for agents` : items.length),
-        h("button", { class: "btn ghost push", onclick: () => { setCollapsed(col.id, true); render(); } }, "Hide")),
+        h("span", { class: "n" }, col.id === "ready" ? `${items.length} total` : items.length),
+        h("button", { class: "btn ghost push lanehide", "aria-label": `Hide ${col.name} lane`, onclick: () => { setCollapsed(col.id, true); render(); document.querySelector(`[data-drop="${CSS.escape(col.id)}"] .colbtn`)?.focus(); } }, "Hide")),
+      col.id === "ready" ? h("p", { class: "readiness" }, `${items.filter(readyForAgents).length} ready for agents · ${items.filter(readyForHuman).length} ready for a human`) : null,
       h("p", { class: "why" }, idle),
       // Epic deck tops lead the lane: they read as section anchors, not queue items. (Stable sort keeps byPrio inside each group.)
       // Epics render as decks even when the Decks toggle is off; other cards keep their flat order.
@@ -973,25 +980,41 @@ function renderColumns(stage, list) {
 
 // ---------- Queue layout ----------
 function renderQueue(stage, list) {
-  // Active and stale Issues that need a person stay here; not-started ones sit in Pending.
-  const human = list.filter((i) => needsHuman(i) && i.column !== "pending");
+  // The summary and first section share one predicate, including Pending and close candidates.
+  const human = list.filter(PULSES.attention.test);
   const rest = list.filter((i) => !human.includes(i));
   const inCol = (id) => rest.filter((i) => i.column === id);
   const sections = [
-    ["Needs a human", "Nothing moves until a person takes the step named on each Issue.", human.sort(byPrio)],
-    ["In progress", "Being worked by agents or people. Stale or human-blocked active Issues are listed under Needs a human.", rest.filter((i) => catOf(i.status) === "active").sort(byPrio)],
-    ["Up next", "Agents take these in order; Issues marked For a human wait for a person.", inCol("ready").sort((a, b) => readyForHuman(a) - readyForHuman(b) || byPrio(a, b))],
+    ["Needs attention", "Take the step named on each Issue: help a person, recover a stale claim, or close resolved work.", human.sort(byPrio)],
+    ["In progress", "Being worked by agents or people. Issues needing attention are listed above.", rest.filter((i) => catOf(i.status) === "active").sort(byPrio)],
+    ["Up next", "Workflow Ready status; eligibility is shown on each Issue. For a human marks work for a person.", inCol("ready").sort((a, b) => readyForAgents(b) - readyForAgents(a) || readyForHuman(b) - readyForHuman(a) || byPrio(a, b))],
     ["Pending", "Held by a blocker, an external wait, or a step for a person.", inCol("pending").sort(byPrio)],
     ["Backlog", "Parked on purpose. Promote to make them ready.", inCol("backlog").sort(byPrio)],
     ["Closed recently", `Completed within: ${cwText()}.`, inCol("done").sort((a, b) => closedAt(b) - closedAt(a))],
   ];
-  const flat = sections.flatMap((s) => s[2]);
+  const completed = sections.at(-1)[2];
+  const historyOpen = S.showCompleted || !!S.q;
+  // A copied link or restored selection may point beyond the first page.
+  const selectedIndex = completed.findIndex((i) => i.id === S.selected);
+  if (historyOpen && selectedIndex >= S.queueLimit) S.queueLimit = Math.ceil((selectedIndex + 1) / QUEUE_PAGE_SIZE) * QUEUE_PAGE_SIZE;
+  const renderedSections = sections.map(([title, hint, xs]) => [title, hint,
+    title === "Closed recently" ? (historyOpen ? xs.slice(0, S.queueLimit) : []) : xs]);
+  const flat = renderedSections.flatMap((s) => s[2]);
   if (!S.selected || !flat.some((i) => i.id === S.selected)) S.selected = flat[0]?.id || null;
   const older = olderCount();
-  const rows = sections.filter((s) => s[2].length || (s[0] === "Closed recently" && older)).map(([title, hint, xs]) => h("section", { class: "qsec" },
-    h("h2", {}, title, h("span", { class: "n" }, xs.length)), h("p", { class: "hint" }, hint),
-    title === "Closed recently" ? olderFooter() : null,
-    xs.map((i) => {
+  const rows = renderedSections.filter((s) => s[2].length || (s[0] === "Closed recently" && (completed.length || older))).map(([title, hint, xs]) => h("section", { class: "qsec", "data-section": title },
+    h("h2", {}, title, h("span", { class: "n" }, title === "Closed recently" ? completed.length : xs.length)), h("p", { class: "hint" }, hint),
+    title === "Closed recently" ? [
+      S.q ? h("p", { class: "hint" }, "Completed matches are shown while searching.") : h("button", { class: "btn historytoggle", "aria-expanded": String(historyOpen), "aria-controls": "completedrows", onclick: () => {
+        if (!historyOpen) { revealCompleted(); return; }
+        S.showCompleted = false;
+        if (closedCat(catOf(S.byId.get(S.selected)?.status))) S.selected = null;
+        S.queueLimit = QUEUE_PAGE_SIZE;
+        viewChanged(); document.querySelector(".historytoggle")?.focus({ preventScroll: true });
+      } }, historyOpen ? "Hide completed history" : `Show ${completed.length} completed ${completed.length === 1 ? "Issue" : "Issues"}`),
+      olderFooter(),
+    ] : null,
+    h("div", { id: title === "Closed recently" ? "completedrows" : null, hidden: title === "Closed recently" && !historyOpen }, xs.map((i) => {
       const sel = S.selected === i.id;
       // The badges sit inside the button (its name); describe it only with what lives outside it.
       const humanId = needsHuman(i) ? `qh-${i.id}` : null;
@@ -1000,13 +1023,21 @@ function renderQueue(stage, list) {
           "aria-describedby": humanId,
           onclick: () => { S.opener = i.id; select(i.id); } },
           h("span", { class: "keycell", title: i.key }, prioGlyph(i.priority), h("span", { class: "key" }, i.key)),
-          h("span", { class: "title", title: i.title }, typeGlyph(i.type), " ", i.title),
+          h("span", { class: "title", title: i.title }, typeGlyph(i.type), " ", i.title,
+            i.column === "ready" && notReadyReason(i) ? h("small", { class: "queuereason" }, `Not ready: ${notReadyReason(i)}`) : null),
           h("span", { class: "badges" }, badges(i, true)),
           whoEl(i)),
         humanId ? h("span", { class: "sr-only", id: humanId }, needsHuman(i)) : null,
         h("button", { class: "statusbtn", "data-menu": "1", style: dotStyle(catOf(i.status)), "aria-label": `${i.key}: ${label(i.status)}, move`, ...writingProps(),
           onclick: (e) => { e.stopPropagation(); if (!S.writing) moveMenu(i, e.currentTarget); } }, h("span", { class: "dot" }), i.column === "pending" ? statusText(i) : label(i.status)));
-    })));
+    })),
+    title === "Closed recently" && historyOpen && completed.length > xs.length ? h("button", { class: "btn loadcompleted", onclick: () => {
+      const first = completed[xs.length];
+      S.queueLimit += QUEUE_PAGE_SIZE; S.selected = first.id; render();
+      const row = document.querySelector(`.qopen[data-open="${CSS.escape(first.id)}"]`);
+      row?.focus({ preventScroll: true });
+      toast(`Showing ${Math.min(S.queueLimit, completed.length)} of ${completed.length} completed Issues`);
+    } }, `Load ${Math.min(QUEUE_PAGE_SIZE, completed.length - xs.length)} more completed Issues (${xs.length} of ${completed.length} shown)`) : null));
   const selIssue = S.byId.get(S.selected);
   const empty = h("p", { class: "qempty" }, "No Issues match these filters.",
     activeFilters() ? h("div", {}, h("button", { class: "btn", onclick: clearFilters }, "Clear filters")) : null);
@@ -1050,8 +1081,8 @@ function renderControls() {
     const text = k === "human" ? `${n === 1 ? "needs" : "need"} a human` : p.text;
     return h("button", { class: n && p.tone ? p.tone : "", "aria-pressed": String(S.pulse === k), onclick: () => { S.pulse = S.pulse === k ? "" : k; viewChanged(); } }, h("b", {}, n), " ", title || text);
   };
-  $("summaries").replaceChildren(...["ready", "active", "attention"].map((k) => counter(k, k === "active" ? "Active" : null)));
-  $("pulse").replaceChildren(...["agents", "forhuman", "human", "active", "claimed", "stale", "close"].map((k) => counter(k)));
+  $("summaries").replaceChildren(...[["agents", "Ready for agents"], ["forhuman", "Ready for a human"], ["active", "Active"], ["attention", "Needs attention"]].map(([k, title]) => counter(k, title)));
+  $("pulse").replaceChildren(...["ready", "human", "claimed", "stale", "close"].map((k) => counter(k)));
   $("me").replaceChildren(ring({ assignee: S.viewer, assignee_kind: "human" }), `Acting as ${S.viewer}`);
   // Rebuilding the filters while the viewer types would drop focus and the caret.
   renderClosedWin();
@@ -1085,12 +1116,20 @@ function boardEmpty(list) {
   const recent = S.issues.filter((i) => closedCat(catOf(i.status)) && inWindow(i)).length;
   return h("section", { class: "boardempty" }, h("h2", {}, "All caught up"),
     h("p", {}, `${recent} completed recently · Completed within: ${cwText()}.`),
-    recent ? h("button", { class: "btn primary", onclick: () => {
-      S.showCompleted = true;
-      setCollapsed("done", false);
-      viewChanged();
-      document.querySelector('#stage .col[data-drop="done"] .card, #stage .qopen')?.focus();
-    } }, "View completed") : olderFooter());
+    recent ? h("button", { class: "btn primary", onclick: revealCompleted }, "View completed") : olderFooter());
+}
+
+// Reveal and position completed work after render has restored the old scroll position.
+function revealCompleted() {
+  S.showCompleted = true;
+  S.queueLimit = QUEUE_PAGE_SIZE;
+  setCollapsed("done", false);
+  const first = visible().filter((i) => i.column === "done").sort((a, b) => closedAt(b) - closedAt(a))[0];
+  if (layout() === "queue" && first) S.selected = first.id;
+  viewChanged();
+  const target = document.querySelector('#stage .col[data-drop="done"] .card, #completedrows .qopen');
+  (target || document.querySelector('.historytoggle'))?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 // ---------- focus / scroll preservation ----------
@@ -1102,12 +1141,16 @@ function saveView() {
   const a = document.activeElement;
   const focus = a && $("stage").contains(a) && a.matches(".card, .qopen") ? a.dataset.id || a.dataset.open : null;
   const scroll = new Map([...document.querySelectorAll("#stage .cols, #stage .list, #stage .qlist, #stage .qdetail")].map((el) => [scrollKey(el), [el.scrollLeft, el.scrollTop]]));
-  return { focus, scroll };
+  const control = a && $("stage").contains(a) && !a.closest(".qdetail") && a.matches("button:not(.qopen)") ? focusKey(a) : null;
+  return { focus, control, scroll };
 }
-function restoreView({ focus, scroll }) {
+function restoreView({ focus, control, scroll }) {
   for (const el of document.querySelectorAll("#stage .cols, #stage .list, #stage .qlist, #stage .qdetail")) {
     const at = scroll.get(scrollKey(el));
     if (at) [el.scrollLeft, el.scrollTop] = at;
+  }
+  if (control) {
+    for (const button of $("stage").querySelectorAll("button")) if (focusKey(button) === control) { button.focus({ preventScroll: true }); break; }
   }
   if (focus) $("stage").querySelector(`.card[data-id="${CSS.escape(focus)}"], .qopen[data-open="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
@@ -1132,6 +1175,8 @@ function render(flashId) {
   paintFilterSummary();
   const v = layout();
   $("layout").replaceChildren(...Object.entries(LAYOUTS).map(([k, name]) => h("button", { role: "radio", "aria-checked": String(k === v), onclick: () => setLayout(k) }, name)));
+  $("collapseempty").checked = S.collapseEmpty;
+  $("collapseempty").disabled = v === "queue";
   $("decks").checked = S.decks;
   $("decks").disabled = v === "queue";
   $("deckswitch").title = v === "queue" ? "Decks apply to the Columns layout" : "";
@@ -1215,12 +1260,16 @@ function restoreUrl() {
     S.closedWin = window === "custom" && day(from) && day(to) && from <= to ? { from, to } : cwValid(window) ? window : null;
     S.selected = S.byId.has(p.get("issue")) ? p.get("issue") : null;
     S.showCompleted = p.get("completed") === "1";
+    S.queueLimit = QUEUE_PAGE_SIZE;
     const issue = S.byId.get(S.selected);
     if (issue) { setCollapsed(issue.column, false); if (closedCat(catOf(issue.status))) S.showCompleted = true; }
     const open = issue && (layout() === "columns" || p.get("detail") === "1");
     // Popstate may leave focus in a filter; restore the URL's value rather than preserving that edit.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     renderControls(); render();
+    if (S.showCompleted && !issue) {
+      document.querySelector('#stage .col[data-drop="done"], #completedrows')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
     if (open) { S.opener = issue.id; select(issue.id, false); }
   } finally { restoringUrl = false; }
   syncUrl("replace");
@@ -1228,14 +1277,18 @@ function restoreUrl() {
 window.addEventListener("popstate", () => { if (S.wf) restoreUrl(); });
 
 // ---------- start ----------
-const compactFilters = matchMedia("(max-width: 900px)");
 function setFilterDisclosure(open) {
   $("secondary").hidden = !open;
   $("filtertoggle").setAttribute("aria-expanded", String(open));
 }
-compactFilters.addEventListener("change", () => setFilterDisclosure(!compactFilters.matches));
-setFilterDisclosure(!compactFilters.matches);
+setFilterDisclosure(false);
 $("filtertoggle").addEventListener("click", () => setFilterDisclosure($("secondary").hidden));
+$("collapseempty").addEventListener("change", (e) => {
+  S.collapseEmpty = e.target.checked;
+  S.expandedEmpty.clear();
+  try { localStorage.setItem("orbit.collapseEmpty", S.collapseEmpty ? "1" : "0"); } catch {}
+  render();
+});
 $("clearfilters").addEventListener("click", clearFilters);
 $("decks").addEventListener("change", (e) => {
   S.decks = e.target.checked;

@@ -39,6 +39,6 @@ exports.withBoard = async (check) => {
       server.kill();
       await exited;
     }
-    rmSync(anchor, { recursive: true, force: true });
+    rmSync(anchor, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 };

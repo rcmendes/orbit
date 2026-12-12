@@ -333,3 +333,34 @@ dialog.wide .md { max-height: none; font-size: 14px; }
   .card .more:hover { background: var(--accent-soft); color: var(--ink); }
 }
 .card .more { flex-shrink: 0; }
+
+/* Keep the default chrome to identity, summaries, layout, search and Filters. */
+.app { height: 100dvh; }
+.brand .name { flex-wrap: wrap; gap: 4px 10px; }
+.brand .runname { color: var(--ink-2); font-weight: 500; overflow-wrap: anywhere; }
+.brand .src { font-family: var(--font); }
+.top { gap: 8px 16px; }
+.filtertoggle { display: inline-block; }
+.filters #query { flex: 1 1 220px; min-width: 0; max-width: 420px; }
+.filters input[type="search"] { width: 100%; }
+.secondary { flex: 1 0 100%; padding: 8px 0 0; border-top: 1px solid var(--line); }
+.secondary .runinfo { flex: 1 0 100%; border: 0; padding: 0 0 4px; color: var(--ink-3); }
+.secondary .runinfo .path { font-size: 12px; }
+.counterdetails { order: 0; }
+.counterdetails > .pulse { left: 0; right: auto; }
+.readiness { margin: 5px 12px 0; color: var(--ink-3); font-size: 12px; }
+.qsec .historytoggle, .qsec .loadcompleted { margin: 4px 0 8px; }
+.qrow .qopen { min-width: 0; }
+@media (max-width: 900px) {
+  .filters #query { max-width: none; }
+  .top .summaries { flex-shrink: 1; }
+  .summaries button { flex: 1 1 auto; }
+  .secondary { padding: 8px 4px 4px; }
+  .counterdetails > .pulse { position: static; }
+}
+@media (max-width: 760px) {
+  .qrow .qopen .who.assigned { display: inline-flex; max-width: 100%; }
+  .qrow .qopen .who.unassigned { display: none; }
+  .qrow .who.assigned span { white-space: normal; overflow-wrap: anywhere; }
+}
+.queuereason { display: block; color: var(--ink-3); font-size: 12px; white-space: normal; }

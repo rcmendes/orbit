@@ -5,6 +5,8 @@ withBoard(async ({ page, orbit, url }) => {
   await page.setViewportSize({ width: 2312, height: 900 });
   await page.goto(url);
   await page.getByRole('searchbox').waitFor();
+  assert.equal(await page.locator('#secondary').isVisible(), false);
+  await page.getByRole('button', { name: /^Filters/ }).click();
   const desktop = () => page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
     return { search: box('#query').top, filters: box('#filters select').top,
@@ -12,7 +14,7 @@ withBoard(async ({ page, orbit, url }) => {
   });
   let geometry = await desktop();
   assert(geometry.summary < geometry.header, JSON.stringify(geometry));
-  assert(Math.abs(geometry.search - geometry.filters) < 8, JSON.stringify(geometry));
+  assert(geometry.filters > geometry.search, JSON.stringify(geometry));
   await page.getByText('Counter details', { exact: true }).click();
   const expanded = await desktop();
   assert.equal(expanded.stage, geometry.stage, 'Counter details must not displace the board');

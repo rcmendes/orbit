@@ -17,6 +17,7 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(await epicCard.locator('.notready').count(), 0);
   // Grouping is governed by the Decks switch alone: off, the epic is a flat pinned card.
   assert.equal(await page.locator('.deck').count(), 0);
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.locator('#decks').check();
   const deck = page.locator('.deck', { has: epicCard });
   assert.equal(await deck.count(), 1);

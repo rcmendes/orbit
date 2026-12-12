@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.1 - Unreleased
+
+- Board Queue puts all Issues needing attention first, including Pending human actions and Parents ready to close. Readiness counters distinguish agents and people from lane totals.
+- Empty lanes can collapse automatically while keeping counts and drop targets. Mobile Queue keeps assigned identities visible.
+- Completed Queue history starts collapsed and loads 50 Issues at a time; search and selected-Issue links reveal matching history. View completed brings its destination into view.
+- Search and Filters remain visible at every width; secondary controls and the run-folder path sit behind Filters, with a compact Live indicator in the header.
+
 ## 0.19.0 - 2026-12-11
 
 **Breaking change for users of the `orbit setup mattpocock` overlays.** Orbit is an issue tracker; agent workflow belongs to the tools that use it ([ADR 0025](./docs/adr/0025-orbit-is-an-issue-tracker.md)).

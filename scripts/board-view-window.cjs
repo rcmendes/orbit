@@ -6,6 +6,7 @@ withBoard(async ({ page, orbit, url }) => {
   orbit('done', issue.id, '--by', 'tester');
   orbit('add', 'Open example');
   await page.goto(url);
+  await page.getByRole('button', { name: /^Filters/ }).click();
   const window = page.getByRole('combobox', { name: 'Completed within:', exact: true });
   await window.waitFor();
   await window.selectOption('24h');
@@ -16,7 +17,6 @@ withBoard(async ({ page, orbit, url }) => {
   await page.getByLabel('Completed from', { exact: true }).fill('2000-01-01');
   await page.getByLabel('Completed to', { exact: true }).fill('2000-01-02');
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole('button', { name: /^Filters/ }).click();
   assert.equal(await page.locator('#closedwin').evaluate(el => el.getBoundingClientRect().right <= innerWidth), true, 'custom window controls fit the narrow filter panel');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByRole('radio', { name: 'Queue', exact: true }).click();

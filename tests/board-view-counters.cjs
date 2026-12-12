@@ -8,7 +8,8 @@ withBoard(async ({ page, orbit, url }) => {
   orbit('claim', question.id, '--by', 'agent');
   orbit('ask', question.id, '--by', 'agent', 'Need a decision');
   await page.goto(url);
-  const ready = page.getByRole('button', { name: '1 Ready', exact: true });
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  const ready = page.getByRole('button', { name: '1 Ready for agents', exact: true });
   await ready.waitFor();
   assert(await page.getByRole('button', { name: '1 Active', exact: true }).isVisible());
   await page.getByRole('button', { name: '1 Needs attention', exact: true }).click();

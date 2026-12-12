@@ -198,16 +198,37 @@ orbit board view            # opens http://127.0.0.1:<port>/#token=...
 orbit board view --no-open --port 8080 --by maria
 ```
 
-The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
+The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search and **Filters** stay visible at every width. **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, Decks, **Collapse empty lanes**, shortcuts, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
 
-The primary counters are **Ready** (ready for agents or ready for a human),
+The primary counters are **Ready for agents**, **Ready for a human**,
 **Active** (any active-category Status), and **Needs attention** (needs a human,
 a stale Lease, or ready to close). Each counter counts each Issue once, even
-when several reasons apply; different counters may overlap. **Counter details**
-reveals the original individual filters, including Claimed, Stale, and Ready to
-close. Selecting any counter filters the Board; a selected zero-count counter
-stays visibly pressed. Counts describe the full Board, independently of other
-filters. On narrow screens, Counter details is inside **Filters**.
+when several reasons apply; different counters may overlap. Counts describe the
+full Board independently of filters. Selecting a counter filters the Board;
+a selected zero-count counter stays pressed. **Counter details** includes the
+combined Ready filter, Needs a human, Claimed, Stale, and Ready to close.
+The Ready lane labels its total separately from agent and human eligibility.
+Queue puts every Needs attention Issue first, including Pending human actions
+and ready-to-close Parents; each Issue appears in one section. Up next sorts
+eligible agent work before human work and other Issues in the Ready Status.
+Mobile Queue retains assigned identities, including claimed work.
+
+**Collapse empty lanes** remembers its choice in `localStorage`
+(`orbit.collapseEmpty`). Empty lanes become narrow labelled strips with counts;
+they retain the same drop rules. A strip can still be expanded manually. When
+an automatically collapsed lane gains a visible Issue it expands, unless the
+viewer explicitly hid it. Filtered counts determine which lanes are empty.
+
+Queue's **Closed recently** history starts collapsed. Opening it renders the
+first 50 Issues, newest first; **Load more** adds up to 50 and moves keyboard
+focus to the first added Issue. **Hide completed history** collapses it again.
+Search reveals matching completed work automatically, with the same paging.
+A selected completed Issue restored from a URL reveals its page. The
+`completed=1` URL value preserves the history disclosure; page size is
+session-local. **View completed** expands and scrolls Done into view in
+Columns, or opens and focuses completed history in Queue. The Closed window
+still limits eligible history; **Show older completed Issues** widens the
+window and opens completed work.
 
 Cards and Queue rows use a subtle hover tint in both themes without shifting
 layout. The selected Issue has an inset accent border; dependency outlines

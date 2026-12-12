@@ -53,8 +53,8 @@ ready` set), **Ready for a human**, **Needs a human**, **In progress**,
 Type, Repository, and Epic filters.
 
 **Two layouts.** A prototype compared three layouts; two were kept. **Columns**
-is the kanban described above. **Queue** groups the same Issues into Needs a
-human, In progress, Up next, and Closed recently, with a detail pane beside the
+is the kanban described above. **Queue** groups the same Issues into Needs
+attention, In progress, Up next, Pending, Backlog, and Closed recently, with a detail pane beside the
 list and keyboard moves. A switch in the
 header changes layout, and the browser remembers the choice. Both layouts share
 the filters, including one by Assignee. A swimlane layout (one row per Assignee)
@@ -207,8 +207,8 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
   expanded lanes show a Hide button. Done starts collapsed, the rest expanded;
   the per-lane state persists in `localStorage` (`orbit.collapsed`). A
   collapsed lane still accepts drops under the same rules, and ←/→ skip it.
-- **Queue** follows the same grouping: Needs a human (active/stale only), In
-  progress, Up next, Pending, Backlog, Closed recently.
+- **Queue** follows Needs attention, In progress, Up next, Pending, Backlog,
+  Closed recently. The populated-board amendment below defines attention ordering.
 
 ## Amendment (2026-12-10): Decks, and the run folder in the title and header
 
@@ -264,11 +264,10 @@ that `orbit board view` runs in, or `--dir` when given. Outside any Repository
 it is the current folder.
 
 - **Tab title.** `Orbit · <run folder name>`, for example `Orbit · orbit`.
-- **Header.** The `<h1>` keeps the Orbit brand ("Orbit board"). The run folder
-  gets its own full-width line under the header: the folder name, then the
-  absolute path in monospace, as `pwd` prints it, without `~` shortening. A
-  path longer than the row is cut from the left (`…/lab/orbit`), and the full
-  path appears on hover.
+- **Header.** The `<h1>` keeps the Orbit brand ("Orbit board"), with the run
+  folder name beside it. Filters contains the absolute path in monospace,
+  without `~` shortening. Long paths clip from the left and expose the full
+  path on hover.
 - **Delivery.** The server sends the name and path in the snapshot response,
   like `closed_window`. The page stays static, so the CSP is unchanged, and the
   path is only served behind the run token.
@@ -284,9 +283,9 @@ Considered and rejected:
 
 ## Amendment (2026-12-10): compact toolbar
 
-The header groups board identity, primary summary counters, layout, and actor identity. Desktop search and filters share an aligned toolbar; **Counter details** opens a compact overlay without shifting the Board. On screens up to 900px wide, **Filters** reveals secondary filters, counter details, Decks, and shortcuts, with counter details expanding inline. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes.
+The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search and **Filters** stay visible at every width. **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, Decks, **Collapse empty lanes**, shortcuts, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
 
-The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. Crossing the responsive breakpoint opens the panel on desktop and closes it on narrow screens.
+The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. The panel starts closed at every width and preserves its disclosure state when resizing.
 ## Amendment (2026-12-10): completed-only and empty Boards
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
@@ -312,14 +311,18 @@ focus colors retain their existing semantic tokens. Reduced-motion behavior is
 unchanged.
 ## Amendment (2026-12-10): actionable summaries
 
-The primary counters are **Ready** (ready for agents or ready for a human),
+The primary counters are **Ready for agents**, **Ready for a human**,
 **Active** (any active-category Status), and **Needs attention** (needs a human,
 a stale Lease, or ready to close). Each counter counts each Issue once, even
-when several reasons apply; different counters may overlap. **Counter details**
-reveals the original individual filters, including Claimed, Stale, and Ready to
-close. Selecting any counter filters the Board; a selected zero-count counter
-stays visibly pressed. Counts describe the full Board, independently of other
-filters. On narrow screens, Counter details is inside **Filters**.
+when several reasons apply; different counters may overlap. Counts describe the
+full Board independently of filters. Selecting a counter filters the Board;
+a selected zero-count counter stays pressed. **Counter details** includes the
+combined Ready filter, Needs a human, Claimed, Stale, and Ready to close.
+The Ready lane labels its total separately from agent and human eligibility.
+Queue puts every Needs attention Issue first, including Pending human actions
+and ready-to-close Parents; each Issue appears in one section. Up next sorts
+eligible agent work before human work and other Issues in the Ready Status.
+Mobile Queue retains assigned identities, including claimed work.
 
 
 ## Amendment (2026-12-10): URL view state
@@ -347,3 +350,22 @@ remain separate. Each Columns card has a visible **Move** button (also available
 with `m`); it opens the move menu without opening the Issue details. Dragging
 still uses the card, and Move remains unavailable while a write is pending.
 
+
+## Amendment (2026-12-11): populated Boards and completed history
+
+**Collapse empty lanes** remembers its choice in `localStorage`
+(`orbit.collapseEmpty`). Empty lanes become narrow labelled strips with counts;
+they retain the same drop rules. A strip can still be expanded manually. When
+an automatically collapsed lane gains a visible Issue it expands, unless the
+viewer explicitly hid it. Filtered counts determine which lanes are empty.
+
+Queue's **Closed recently** history starts collapsed. Opening it renders the
+first 50 Issues, newest first; **Load more** adds up to 50 and moves keyboard
+focus to the first added Issue. **Hide completed history** collapses it again.
+Search reveals matching completed work automatically, with the same paging.
+A selected completed Issue restored from a URL reveals its page. The
+`completed=1` URL value preserves the history disclosure; page size is
+session-local. **View completed** expands and scrolls Done into view in
+Columns, or opens and focuses completed history in Queue. The Closed window
+still limits eligible history; **Show older completed Issues** widens the
+window and opens completed work.

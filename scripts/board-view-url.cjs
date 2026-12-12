@@ -5,6 +5,7 @@ withBoard(async ({ page, orbit, url }) => {
   const first = orbit('add', 'Alpha example', '--type', 'story');
   orbit('add', 'Beta example', '--type', 'bug');
   await page.goto(url);
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('article', { name: /Alpha example/ }).waitFor();
   const historyLength = await page.evaluate(() => history.length);
   await page.getByRole('searchbox', { name: 'Filter', exact: true }).fill('Alpha');
@@ -27,6 +28,7 @@ withBoard(async ({ page, orbit, url }) => {
   assert.match(await page.locator('#drawer').innerText(), /Alpha example/);
   await page.goForward();
   await page.locator('#drawer.open').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('combobox', { name: 'Type', exact: true }).selectOption('bug');
   await page.waitForURL(u => u.searchParams.get('type') === 'bug');
   await page.getByRole('combobox', { name: 'Completed within:', exact: true }).selectOption('custom');
@@ -35,6 +37,7 @@ withBoard(async ({ page, orbit, url }) => {
   await page.waitForURL(u => u.searchParams.get('to') === '2000-01-02');
   await page.reload();
   assert.equal(await page.getByLabel('Completed from', { exact: true }).inputValue(), '2000-01-01');
+  await page.getByRole('button', { name: /^Filters/ }).click();
   assert.equal(await page.getByRole('combobox', { name: 'Type', exact: true }).inputValue(), 'bug');
   const invalid = new URL(page.url());
   invalid.search = '?layout=invalid&type=missing&issue=missing&window=custom&from=2026-02-30&to=no&token=secret';

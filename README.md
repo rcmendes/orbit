@@ -92,7 +92,7 @@ Orbit is deliberately narrow. It is not a project-management suite, a time track
 - **Review loop** — `submit` records evidence, `review` approves or requests changes, and `needs_human`/`blocked` holds keep humans in the loop. → [How it works](./docs/guides/how-it-works.md)
 - **One Board, many repositories** — an anchor folder discovers member repositories automatically; issues record their owning repository. → [Boards and repositories](./docs/guides/boards.md)
 - **Optional GitHub sync** — link issues to GitHub, sync fields both ways, or auto-push mapped changes. → [Boards and repositories](./docs/guides/boards.md)
-- **Board view in the browser** — `orbit board view` serves a local kanban with Columns and Queue layouts; every move runs the same guarded `orbit` command you would type. → [Quickstart](./docs/guides/quickstart.md)
+- **Board view in the browser** — `orbit board view` serves a local kanban with Columns and Queue layouts, attention-first ordering, optional empty-lane collapse, and paged completed history; every move runs the same guarded `orbit` command you would type. → [Quickstart](./docs/guides/quickstart.md)
 - **Agent-native front doors** — strict JSON CLI plus an MCP stdio server; `orbit prime` gives an agent ~1k tokens of starting context. → [Agent setup](./docs/guides/agents.md)
 - **Human-readable by default** — issues are Markdown with YAML frontmatter; every mutation is a reviewable Git commit on the `orbit` branch. → [Concepts](./docs/guides/concepts.md)
 

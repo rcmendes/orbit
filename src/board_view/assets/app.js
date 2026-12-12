@@ -926,10 +926,10 @@ function toggleDeck(id, open) {
   render();
   document.querySelector(`.deckcount[data-deck="${CSS.escape(id)}"], .card[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
-function deckEl({ top, members }, col) {
+function deckEl({ top, members }, col, forceOpen = false) {
   if (!members.length) return cardEl(top, col);
   const q = S.q.toLowerCase(), n = members.length;
-  const open = S.spread.get(top.id) ?? (q !== "" && members.some((m) => textMatch(m.i, q)));
+  const open = forceOpen || (S.spread.get(top.id) ?? (q !== "" && members.some((m) => textMatch(m.i, q))));
   const info = { n, open, toggle: () => toggleDeck(top.id, open) };
   if (open) {
     return h("div", { class: "deck open", role: "group", "aria-label": `${top.key} deck` }, cardEl(top, col, info),
@@ -943,13 +943,14 @@ function deckEl({ top, members }, col) {
     human.length ? h("div", { class: "humanbar" }, `Needs a human: ${human.map((i) => i.key).join(", ")}`) : null,
     stale.length ? h("div", { class: "claimbar stale" }, `Stale: ${stale.map((i) => i.key).join(", ")}`) : null);
 }
-// One lane's cells: epic cards lead their lane; the Decks switch alone decides grouping.
+// One lane's cells: epic cards lead their lane. With Decks off, only epics pile their same-lane descendants, always spread; everything else stays flat.
 function columnCells(items, col) {
   if (S.decks) return deckSlots(items)
     .sort((a, b) => (b.top.type === "epic") - (a.top.type === "epic"))
     .map((s) => deckEl(s, col));
-  return [...items.filter((i) => i.type === "epic"), ...items.filter((i) => i.type !== "epic")]
-    .map((i) => cardEl(i, col));
+  const slots = deckSlots(items).filter((s) => s.top.type === "epic");
+  const piled = new Set(slots.flatMap((s) => [s.top.id, ...s.members.map((m) => m.i.id)]));
+  return [...slots.map((s) => deckEl(s, col, true)), ...items.filter((i) => !piled.has(i.id)).map((i) => cardEl(i, col))];
 }
 function renderColumns(stage, list) {
   const cols = columns().map((col) => {

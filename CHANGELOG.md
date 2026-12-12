@@ -6,6 +6,7 @@
 - Empty lanes can collapse automatically while keeping counts and drop targets. Mobile Queue keeps assigned identities visible.
 - Completed Queue history starts collapsed and loads 50 Issues at a time; search and selected-Issue links reveal matching history. View completed brings its destination into view.
 - Search and Filters remain visible at every width; secondary controls and the run-folder path sit behind Filters, with a compact Live indicator in the header.
+- Board Columns always show an epic's same-lane sub-issues spread beneath it, even with the Decks switch off.
 
 ## 0.19.0 - 2026-12-11
 

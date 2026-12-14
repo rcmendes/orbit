@@ -257,6 +257,13 @@ dialog .keys dd { margin: 0; color: var(--ink-2); }
 .md pre { max-height: none; } .md pre code { padding: 0; background: none; }
 .md blockquote { border-left: 3px solid var(--line); padding-left: 10px; color: var(--ink-2); }
 .md hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+.md .md-task { list-style: none; }
+.md-task > label { display: inline; }
+.md-task input { margin: 0 6px 0 -18px; vertical-align: middle; }
+.md-table { overflow-x: auto; margin-bottom: 8px; }
+.md table { border-collapse: collapse; width: 100%; }
+.md th, .md td { border: 1px solid var(--line); padding: 4px 8px; }
+.md th { background: var(--bg); }
 .md a { color: inherit; text-decoration: underline; }
 dialog.wide { width: min(900px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 48px); overflow: auto; }
 dialog.wide .md { max-height: none; font-size: 14px; }

@@ -577,15 +577,17 @@ function detailEl(i, extra, pfx = "q") {
       h("div", { class: "moves" }, moveBtns)));
 }
 const subsOf = (i) => S.issues.filter((x) => x.parent === i.id);
-// Minimal markdown -> DOM (headings, fences, lists, quotes, rules, paragraphs; inline code/bold/italic/links).
-// Built with h() only, so Issue text stays text. shortcut: no tables or nested lists, upgrade if bodies need them.
+// Markdown is built with h() only, so Issue text and raw HTML stay text.
+// shortcut: a Markdown subset, use a full parser if reference links or complex block nesting are needed.
 function mdInline(t) {
-  const out = [], re = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  const out = [], re = /\\([\\`*_[\]~|])|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w])/g;
   let last = 0, m;
   while ((m = re.exec(t))) {
     out.push(t.slice(last, m.index));
-    out.push(m[1] != null ? h("code", {}, m[1]) : m[2] != null ? h("strong", {}, m[2]) : m[3] != null ? h("em", {}, m[3])
-      : h("a", { href: m[5], target: "_blank", rel: "noopener noreferrer" }, m[4]));
+    out.push(m[1] != null ? m[1] : m[2] != null ? h("code", {}, m[2])
+      : m[3] != null ? h("a", { href: m[4], target: "_blank", rel: "noopener noreferrer" }, mdInline(m[3]))
+      : m[5] != null || m[6] != null ? h("strong", {}, mdInline(m[5] ?? m[6]))
+      : m[7] != null ? h("del", {}, mdInline(m[7])) : h("em", {}, mdInline(m[8] ?? m[9])));
     last = re.lastIndex;
   }
   out.push(t.slice(last));
@@ -593,7 +595,9 @@ function mdInline(t) {
 }
 function mdEl(src) {
   const root = h("div", { class: "md" }), lines = src.replace(/\r\n?/g, "\n").split("\n");
-  const list = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/;
+  const list = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  const cells = line => line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map(x => x.trim());
+  const tableRule = line => cells(line).every(x => /^:?-{3,}:?$/.test(x));
   for (let n = 0; n < lines.length;) {
     const l = lines[n];
     let m;
@@ -607,11 +611,29 @@ function mdEl(src) {
     else if (/^\s*>/.test(l)) {
       const q = [];
       while (n < lines.length && /^\s*>/.test(lines[n])) q.push(lines[n++].replace(/^\s*>\s?/, ""));
-      root.append(h("blockquote", {}, mdInline(q.join(" "))));
+      root.append(h("blockquote", {}, Array.from(mdEl(q.join("\n")).childNodes)));
+    } else if (l.includes("|") && n + 1 < lines.length && tableRule(lines[n + 1]) && cells(l).length === cells(lines[n + 1]).length) {
+      const headings = cells(l), rules = cells(lines[n + 1]);
+      const row = (values, tag) => h("tr", {}, headings.map((_, col) => h(tag, {
+        style: { "text-align": rules[col].endsWith(":") ? (rules[col].startsWith(":") ? "center" : "right") : "left" }
+      }, mdInline(values[col] || ""))));
+      n += 2;
+      const rows = [];
+      while (n < lines.length && lines[n].trim() && lines[n].includes("|")) rows.push(row(cells(lines[n++]), "td"));
+      root.append(h("div", { class: "md-table" }, h("table", {}, h("thead", {}, row(headings, "th")), h("tbody", {}, rows))));
     } else if (list.test(l)) {
-      const ordered = /^\s*\d/.test(l), items = [];
-      while (n < lines.length && list.test(lines[n])) items.push(h("li", {}, mdInline(list.exec(lines[n++])[1])));
-      root.append(h(ordered ? "ol" : "ul", {}, items));
+      const first = list.exec(l), indent = first[1].length, ordered = /^\d/.test(first[2]);
+      const container = h(ordered ? "ol" : "ul", ordered ? { start: parseInt(first[2], 10) } : {});
+      while (n < lines.length && (m = list.exec(lines[n])) && m[1].length === indent && /^\d/.test(m[2]) === ordered) {
+        const text = m[3], task = /^\[([ xX])\]\s+(.*)$/.exec(text);
+        const item = task ? h("li", { class: "md-task" }, h("label", {}, h("input", { type: "checkbox", disabled: true, checked: task[1] !== " " }), mdInline(task[2]))) : h("li", {}, mdInline(text));
+        n++;
+        const nested = [];
+        while (n < lines.length && lines[n].trim() && (lines[n].match(/^\s*/)[0].length > indent)) nested.push(lines[n++].slice(indent + 2));
+        if (nested.length) item.append(...mdEl(nested.join("\n")).childNodes);
+        container.append(item);
+      }
+      root.append(container);
     } else {
       const p = [];
       while (n < lines.length && lines[n].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(lines[n])) p.push(lines[n++]);

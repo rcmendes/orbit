@@ -341,7 +341,7 @@ dialog.wide .md { max-height: none; font-size: 14px; }
 }
 .card .more { flex-shrink: 0; }
 
-/* Keep the default chrome to identity, summaries, layout, search and Filters. */
+/* Keep search, Filters, view preferences and shortcut help visible. */
 .app { height: 100dvh; }
 .brand .name { flex-wrap: wrap; gap: 4px 10px; }
 .brand .runname { color: var(--ink-2); font-weight: 500; overflow-wrap: anywhere; }

@@ -6,6 +6,19 @@ withBoard(async ({ page, orbit, url }) => {
   await page.goto(url);
   await page.getByRole('searchbox').waitFor();
   assert.equal(await page.locator('#secondary').isVisible(), false);
+  for (const selector of ['#collapseempty', '#decks', '#shortcuts']) {
+    assert(await page.locator(selector).isVisible(), `${selector} stays visible with Filters closed`);
+    assert(await page.locator(selector).evaluate(el =>
+      {
+      const control = el.closest('label, button').getBoundingClientRect();
+      const filters = document.querySelector('#filtertoggle').getBoundingClientRect();
+      return Math.abs(control.top + control.height / 2 - filters.top - filters.height / 2) < 1;
+    }),
+    `${selector} shares the desktop toolbar row`);
+  }
+  await page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }).click();
+  await page.getByRole('heading', { name: 'Keyboard shortcuts', exact: true }).waitFor();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Filters/ }).click();
   const desktop = () => page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();
@@ -37,6 +50,9 @@ withBoard(async ({ page, orbit, url }) => {
   assert.doesNotMatch(await disclosure.textContent(), /active/);
   for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
     await page.setViewportSize(viewport);
+    for (const selector of ['#collapseempty', '#decks', '#shortcuts']) {
+      assert(await page.locator(selector).isVisible(), `${selector} remains visible on narrow screens`);
+    }
     assert(await page.getByRole('searchbox').isVisible());
     assert(await page.getByRole('radiogroup', { name: 'Layout' }).isVisible());
     const geometry = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, stage: document.querySelector('main').getBoundingClientRect().top }));

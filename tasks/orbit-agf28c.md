@@ -1,6 +1,6 @@
 ---
 title: Render richer Markdown in board descriptions
-status: in_progress
+status: in_review
 key: ORBIT-233
 type: task
 priority: medium
@@ -10,15 +10,27 @@ checkpoint:
   progress: 'Implemented and pushed c4592f3: read-only checklists, nested lists, tables, richer inline formatting and docs. Browser Markdown regression passed; all 25 board integration tests passed.'
   next: Review and merge the PR; rebuild/restart the board server to use the embedded assets.
 repository: orbit
-assignee:
-  name: codex
-  kind: agent
-lease:
-  claimed_at: 2026-12-14T21:58:04.241662Z
-  lease_until: 2026-12-14T22:28:04.241662Z
 reporter: rodrigomendes
+properties:
+  evidence:
+    items:
+    - at: 2026-12-14T22:14:17.795823+00:00
+      by: codex
+      commands:
+      - cargo test --test board_view
+      - node tests/board-view-markdown.cjs (installed Playwright and Chromium)
+      commit: c4592f3
+      exit_code: 0
+      kind: agent
+      note: PR https://github.com/rcmendes/orbit/pull/80. Browser checks passed in pane and modal; 25 board integration tests passed. Documentation reviewed and updated.
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-14T22:14:17.795823+00:00
+      submitted_by: codex
+      submitted_kind: agent
 created_at: 2026-12-14T21:57:59.630211Z
-updated_at: 2026-12-14T22:14:08.051208Z
+updated_at: 2026-12-14T22:14:17.795823Z
 ---
 
 Support read-only task checklists, tables, nested lists and richer inline formatting in the shared board description renderer. Preserve safe DOM rendering and cover the pane and expanded modal with browser tests.

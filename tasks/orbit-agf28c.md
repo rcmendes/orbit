@@ -1,7 +1,8 @@
 ---
 title: Render richer Markdown in board descriptions
-status: in_review
+status: done
 key: ORBIT-233
+resolution: completed
 type: task
 priority: medium
 checkpoint:
@@ -30,7 +31,8 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-14T21:57:59.630211Z
-updated_at: 2026-12-14T22:14:17.795823Z
+updated_at: 2026-12-14T22:21:39.659849Z
+resolved_at: 2026-12-14T22:21:39.659849Z
 ---
 
 Support read-only task checklists, tables, nested lists and richer inline formatting in the shared board description renderer. Preserve safe DOM rendering and cover the pane and expanded modal with browser tests.

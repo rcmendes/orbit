@@ -198,7 +198,7 @@ orbit board view            # opens http://127.0.0.1:<port>/#token=...
 orbit board view --no-open --port 8080 --by maria
 ```
 
-The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search and **Filters** stay visible at every width. **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, Decks, **Collapse empty lanes**, shortcuts, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
+The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search, **Filters**, **Collapse empty lanes**, **Group into decks**, and keyboard shortcuts (**?**) stay visible at every width. The view preferences and shortcuts sit beside Filters on desktop and wrap as needed on narrow screens. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
 
 The primary counters are **Ready for agents**, **Ready for a human**,
 **Active** (any active-category Status), and **Needs attention** (needs a human,

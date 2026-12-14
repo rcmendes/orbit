@@ -1202,7 +1202,7 @@ function render(flashId) {
   $("collapseempty").disabled = v === "queue";
   $("decks").checked = S.decks;
   $("decks").disabled = v === "queue";
-  $("deckswitch").title = v === "queue" ? "Decks apply to the Columns layout" : "";
+  $("viewoptionshint").hidden = v !== "queue";
   const list = visible();
   const view = saveView();
   const d = $("drawer");

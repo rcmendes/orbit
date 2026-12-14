@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.2 - Unreleased
+
+- Board view keeps Collapse empty lanes, Group into decks, and keyboard shortcut help visible beside Filters, with wrapping on narrow screens.
+
 ## 0.19.1 - Unreleased
 
 - Board Queue puts all Issues needing attention first, including Pending human actions and Parents ready to close. Readiness counters distinguish agents and people from lane totals.

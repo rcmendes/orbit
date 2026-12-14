@@ -8,8 +8,7 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(await page.locator('#secondary').isVisible(), false);
   for (const selector of ['#collapseempty', '#decks', '#shortcuts']) {
     assert(await page.locator(selector).isVisible(), `${selector} stays visible with Filters closed`);
-    assert(await page.locator(selector).evaluate(el =>
-      {
+    assert(await page.locator(selector).evaluate(el => {
       const control = el.closest('label, button').getBoundingClientRect();
       const filters = document.querySelector('#filtertoggle').getBoundingClientRect();
       return Math.abs(control.top + control.height / 2 - filters.top - filters.height / 2) < 1;
@@ -19,6 +18,13 @@ withBoard(async ({ page, orbit, url }) => {
   await page.getByRole('button', { name: 'Keyboard shortcuts', exact: true }).click();
   await page.getByRole('heading', { name: 'Keyboard shortcuts', exact: true }).waitFor();
   await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#viewoptionshint').isVisible(), false);
+  await page.getByRole('radio', { name: 'Queue', exact: true }).click();
+  assert(await page.getByText('Available in Columns layout', { exact: true }).isVisible());
+  for (const selector of ['#collapseempty', '#decks']) assert(await page.locator(selector).isDisabled());
+  await page.getByRole('radio', { name: 'Columns', exact: true }).click();
+  assert.equal(await page.locator('#viewoptionshint').isVisible(), false);
+  for (const selector of ['#collapseempty', '#decks']) assert(await page.locator(selector).isEnabled());
   await page.getByRole('button', { name: /^Filters/ }).click();
   const desktop = () => page.evaluate(() => {
     const box = selector => document.querySelector(selector).getBoundingClientRect();

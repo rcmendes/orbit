@@ -1,0 +1,39 @@
+contract = "1.0.0"
+
+[board]
+branch = "orbit"
+components = [
+    "board",
+    "cli",
+    "docs",
+    "mcp",
+    "release",
+    "setup",
+]
+lease_minutes = 30
+default_priority = "medium"
+priorities = [
+    "highest",
+    "high",
+    "medium",
+    "low",
+]
+non_ready_labels = [
+    "needs-triage",
+    "needs-info",
+    "ready-for-human",
+]
+auto_commit = true
+lock_timeout_ms = 2000
+host = "git@github.com:rcmendes/orbit.git"
+
+[id]
+length = 6
+prefix = "orbit-"
+
+[[repositories]]
+name = "orbit"
+path = "/Users/rodrigomendes/workspace/lab/orbit"
+
+[workflow]
+template = "standard"

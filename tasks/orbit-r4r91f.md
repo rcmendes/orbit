@@ -1,7 +1,8 @@
 ---
 title: Redesign board issue preview and expanded issue modal
-status: in_review
+status: done
 key: ORBIT-237
+resolution: completed
 type: task
 priority: medium
 checkpoint:
@@ -37,6 +38,7 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-15T12:38:43.699854Z
-updated_at: 2026-12-15T14:32:03.765159Z
+updated_at: 2026-12-15T14:35:13.636666Z
+resolved_at: 2026-12-15T14:35:13.636666Z
 ---
 

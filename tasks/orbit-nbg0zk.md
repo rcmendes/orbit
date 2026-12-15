@@ -6,9 +6,9 @@ type: task
 priority: medium
 checkpoint:
   by: codex-sorting
-  at: 2026-12-15T22:01:50.041853Z
-  progress: Implemented and committed as a61dda6. Five browser regression scripts, JS syntax, formatting and clippy pass. Independent Standards and Spec reviews both report zero findings. Full Rust suite running.
-  next: Finish full suite, push branch and open PR; retain worktree for review.
+  at: 2026-12-15T22:17:48.894951Z
+  progress: 'Committed 3ce1cd6: separate Sort by and Order controls, ascending/descending for all fields, legacy URL/storage migration. Five browser scripts plus Anvil desktop/touch light/dark UI review passed.'
+  next: Wait for full Rust suite and final review, then push and update PR 88.
 repository: orbit
 assignee:
   name: codex-sorting
@@ -51,7 +51,7 @@ properties:
       submitted_kind: agent
       verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:17:48.681811Z
+updated_at: 2026-12-15T22:17:48.894951Z
 ---
 
 # Board view sorting

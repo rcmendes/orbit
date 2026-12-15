@@ -647,21 +647,36 @@ function mdEl(src) {
   return root;
 }
 // Render blocks first so headings inside fenced code cannot split the overview.
-function overviewEl(body) {
+// The overview is the first section (the text before the first heading, or the
+// opening heading's section), or the sections an Issue's `overview` Property
+// names, in that order; at most 200 words either way.
+function overviewEl(body, sections) {
   const blocks = [...mdEl(body).children];
-  const story = blocks.findIndex(el => /^H[3-6]$/.test(el.tagName) && /^(?:[0-9]+[.)]\s*)?user stor(?:y|ies)\s*:?$/i.test(el.textContent.trim()));
-  const intro = story >= 0 ? blocks.slice(0, story) : blocks.filter(el => !/^H[3-6]$/.test(el.tagName)).slice(0, 1);
+  const isHead = el => /^H[3-6]$/.test(el.tagName);
+  const norm = s => String(s).trim().replace(/^[0-9]+[.)]\s*/, "").replace(/\s*:$/, "").toLowerCase();
+  const sectionAfter = i => { const rest = blocks.slice(i + 1), end = rest.findIndex(isHead); return end < 0 ? rest : rest.slice(0, end); };
+  const names = Array.isArray(sections) ? sections.filter(s => typeof s === "string" && s.trim()) : [];
+  const picked = [];
+  for (const name of names) {
+    const at = blocks.findIndex(el => isHead(el) && norm(el.textContent) === norm(name));
+    if (at >= 0 && !picked.some(p => p.at === at)) picked.push({ at, head: blocks[at], content: sectionAfter(at) });
+  }
+  if (!picked.length) picked.push({ content: blocks.length && isHead(blocks[0]) ? sectionAfter(0) : sectionAfter(-1) });
   const out = h("div", { class: "md overview" });
   let remaining = 200;
-  for (const el of intro.filter(el => !/^H[3-6]$/.test(el.tagName)).slice(0, 3)) {
+  for (const { head, content } of picked) {
     if (!remaining) break;
-    const text = el.textContent.trim();
-    const words = text.split(/\s+/);
-    if (words.length > remaining) {
-      out.append(h("p", {}, words.slice(0, remaining).join(" "), "…"));
-      break;
+    if (picked.length > 1 && content.length) out.append(head);
+    for (const el of content) {
+      if (!remaining) break;
+      const words = el.textContent.trim().split(/\s+/);
+      if (words.length > remaining) {
+        out.append(h("p", {}, words.slice(0, remaining).join(" "), "…"));
+        remaining = 0;
+        break;
+      }
+      out.append(el); remaining -= words.length;
     }
-    out.append(el); remaining -= words.length;
   }
   if (!out.children.length) out.append(h("p", { class: "note" }, "Open the issue to read the full description."));
   return out;
@@ -730,7 +745,7 @@ function bodyEls(i, full = false) {
   const subs = subsOf(i), blockers = depsOf(i).map(findIssue).filter(x => x && !closedCat(catOf(x.status)));
   const hasLinks = i.parent || (i.links || []).length || dependentsOf(i).length;
   const jump = (title, text, section) => h("button", { "data-act": `open-${section}`, onclick: () => issueDlg(i, section) }, title, h("span", {}, text, " ↗"));
-  return [h("h4", {}, "Overview"), b.body ? overviewEl(b.body) : h("p", { class: "note" }, "No description."),
+  return [h("h4", {}, "Overview"), b.body ? overviewEl(b.body, b.overview) : h("p", { class: "note" }, "No description."),
     h("button", { class: "seemore", "data-act": "expand-issue", onclick: () => issueDlg(i) }, "See more →"),
     h("div", { class: "detailnav" },
       subs.length ? jump("Sub-issues", `${i.resolved_sub_issue_count}/${subs.length} done`, "issue-subs") : null,
@@ -769,7 +784,7 @@ async function loadBody(i) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     if (S.byId.get(i.id)?.updated_at !== i.updated_at) return;
-    S.bodies.set(i.id, { version: i.updated_at, body: d.body || "", comments: d.comments || [] });
+    S.bodies.set(i.id, { version: i.updated_at, body: d.body || "", comments: d.comments || [], overview: d.properties?.overview?.sections });
     // Narrow Queue shows the drawer and keeps a hidden pane, so patch every slot for this Issue.
     patchBody(i);
   } catch {

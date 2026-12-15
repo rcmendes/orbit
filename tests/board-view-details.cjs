@@ -127,24 +127,39 @@ withBoard(async ({ page, orbit, url }) => {
   await page.screenshot({ path: '/private/tmp/orbit237-preview-dark.png' });
   await queue.getByRole('button', { name: 'See more' }).click();
   await page.screenshot({ path: '/private/tmp/orbit237-expanded-dark.png' });
-  const summaries = await page.evaluate(() => [
-    overviewEl('First block.\n\nSecond block.').innerText,
-    overviewEl('## User stories\n\nHidden story.').innerText,
-    overviewEl('```md\n## User stories\n```\n\nIntro text.\n\n## User stories\n\nHidden story.').innerText,
-    overviewEl('Longword '.repeat(200)).innerText,
-    overviewEl('Word\t'.repeat(201)).innerText,
-    overviewEl('Word '.repeat(150) + '\n\n' + 'Word '.repeat(100) + '\n\n## User stories').innerText
-  ]);
-  assert.equal(summaries[0], 'First block.');
-  assert.doesNotMatch(summaries[1], /Hidden story/);
+  // One line per overview block: a detached element's innerText has no block breaks.
+  const summaries = await page.evaluate(() => {
+    const txt = el => [...el.children].map(c => c.textContent.trim()).join('\n');
+    return [
+      overviewEl('First block.\n\nSecond block.\n\n## Next\n\nHidden.'),
+      overviewEl('## What to build\n\nBuild it.\n\n## Acceptance criteria\n\n- [ ] Hidden.'),
+      overviewEl('```md\n## Fenced\n```\n\nIntro text.\n\n## Next\n\nHidden.'),
+      overviewEl('## Problem\n\nWhy.\n\n## Solution\n\nHow.\n\n## User Stories\n\nHidden.', ['Solution', '2. problem:', 'Missing']),
+      overviewEl('## Problem\n\nWhy.\n\n## Solution\n\nHow.', ['Missing']),
+      overviewEl('Lead.\n\n## Solution\n\nHow.', ['Solution']),
+      overviewEl('Longword '.repeat(200)),
+      overviewEl('Word\t'.repeat(201)),
+      overviewEl('## A\n\n' + 'Word '.repeat(150) + '\n\n## B\n\n' + 'Word '.repeat(100), ['A', 'B']),
+      overviewEl('## Only heading'),
+      overviewEl('Body.', 'not-a-list')
+    ].map(txt);
+  });
+  const words = text => text.split('\n').filter(line => line.length > 1).join(' ').trim().split(/\s+/).length;
+  assert.equal(summaries[0], 'First block.\nSecond block.');
+  assert.equal(summaries[1], 'Build it.');
   assert.match(summaries[2], /Intro text/);
-  assert.doesNotMatch(summaries[2], /Hidden story/);
-  assert.equal(summaries[3].trim().split(/\s+/).length, 200);
-  assert(!summaries[3].endsWith('…'));
-  for (const summary of summaries.slice(4)) {
-    assert.equal(summary.trim().split(/\s+/).length, 200);
-    assert(summary.endsWith('…'));
-  }
+  assert.doesNotMatch(summaries[2], /Hidden/);
+  assert.equal(summaries[3], 'Solution\nHow.\nProblem\nWhy.');
+  assert.equal(summaries[4], 'Why.');
+  assert.equal(summaries[5], 'How.');
+  assert.equal(words(summaries[6]), 200);
+  assert(!summaries[6].endsWith('…'));
+  assert.equal(words(summaries[7]), 200);
+  assert(summaries[7].endsWith('…'));
+  assert.equal(words(summaries[8]), 200);
+  assert(summaries[8].startsWith('A\n') && summaries[8].includes('\nB\n') && summaries[8].endsWith('…'));
+  assert.match(summaries[9], /Open the issue/);
+  assert.equal(summaries[10], 'Body.');
   assert.deepEqual(errors, []);
   console.log('Board preview and expanded issue checks passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });

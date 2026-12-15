@@ -15,11 +15,66 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-15T21:24:49.724363Z
-  lease_until: 2026-12-15T21:54:49.724363Z
+  lease_until: 2026-12-15T21:57:28.345206Z
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T21:25:17.429250Z
+updated_at: 2026-12-15T21:28:24.349299Z
 ---
 
-Design interview in progress. Agreed: sorting helps choose the next Issue within existing Columns; status column order stays fixed. Choices: Default, Priority, Newest created, Oldest created, Recently updated, Title A–Z. Default preserves current behavior. Explicit sorts preserve Parent/descendant grouping and sort groups by their Parent, with children sorted within each group; Epics receive no special precedence under explicit sorts. Scope: Columns only; Queue retains its existing ordering. Selection persists per Board in the browser and is restored from shared URLs. Remaining decisions: deterministic ties, missing values, URL precedence, live updates, and final design confirmation. No implementation authorized until shared understanding is confirmed.
+# Board view sorting
+
+Issue: ORBIT-240 (`orbit-nbg0zk`). Design decisions approved in the interview;
+awaiting final shared-understanding confirmation before implementation.
+
+## Agreed behavior
+
+Sorting helps the viewer choose the next Issue within each Columns lane. Column
+order and Issue Statuses stay unchanged. Queue keeps its existing ordering.
+
+The sort control offers:
+
+| Choice | Order |
+| --- | --- |
+| Default | Existing ordering, including Epic precedence |
+| Priority | Board-configured priority order, most important first |
+| Newest created | Creation time descending |
+| Oldest created | Creation time ascending |
+| Recently updated | Update time descending |
+| Title A–Z | Title ascending, ignoring case |
+
+Explicit sorts preserve existing Parent/descendant groups. Groups sort by their
+Parent; children sort within their group. Explicit sorts give Epics no special
+precedence. Existing eligibility for grouping stays unchanged, including when
+Decks are off. Descendants in other lanes stay in those lanes.
+
+Equal values use Issue key ascending as a deterministic tie-breaker. Missing
+dates sort last in either direction. Priority follows the Board's configured
+order rather than assuming the standard priority names.
+
+The selected sort persists per Board in the browser and appears in shared URLs.
+An explicit URL selection overrides the saved preference. Without a URL
+selection, use the saved preference, then Default. An invalid URL selection
+uses Default. Queue retains the selection for a return to Columns.
+
+Refreshed data immediately reorders cards under the selected sort. Updating an
+Issue can move it to the top under Recently updated, subject to Parent grouping.
+
+## Implementation reach and verification
+
+Inspect the existing comparators and every caller, lane/group rendering,
+toolbar controls, preference storage, URL restoration/history, and snapshot
+priority metadata before editing. Reuse existing controls and state patterns.
+Likely files are `src/board_view/assets/app.js`, `index.html`, toolbar styles,
+and the existing board-view browser checks. Verify whether the snapshot already
+supplies the Board's priority order before deciding whether server work is needed.
+
+Cover each sort, ties, absent dates, custom priorities, Parent grouping with
+Decks on/off, unchanged Queue ordering, URL precedence, per-Board persistence,
+and live refresh. Run the relevant browser checks and repository-required checks
+before closing the Issue. Update README and relevant Board view documentation,
+including ADR 0023's behavior amendments, when the feature is implemented.
+
+No new dependency or user-facing configuration is needed. No new glossary term
+is required: sorting uses the existing Issue, Parent, Priority, Deck, and Board
+view concepts. A separate ADR is unnecessary for this reversible display choice.

@@ -1,7 +1,8 @@
 ---
 title: Separate epic details from deck expansion on Board cards
-status: in_review
+status: done
 key: ORBIT-238
+resolution: completed
 type: bug
 priority: medium
 repository: orbit
@@ -32,6 +33,7 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-15T15:06:10.863900Z
-updated_at: 2026-12-15T15:34:16.855184Z
+updated_at: 2026-12-15T15:46:35.903687Z
+resolved_at: 2026-12-15T15:46:35.903687Z
 ---
 

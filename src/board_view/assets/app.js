@@ -39,7 +39,12 @@ function forgetToken() {
 
 // ---------- constants ----------
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
-const SORTS = { default: "Default", priority: "Priority", key: "Issue key", created: "Created", updated: "Updated", title: "Title" };
+const SORTS = { default: "Board order", priority: "Priority", key: "Issue key", created: "Created", updated: "Updated", title: "Title" };
+const SORT_DIRECTIONS = {
+  default: ["Priority", "Reverse priority"], priority: ["Highest first", "Lowest first"],
+  key: ["1–9", "9–1"], created: ["Oldest first", "Newest first"],
+  updated: ["Oldest first", "Newest first"], title: ["A–Z", "Z–A"],
+};
 const POLL_MS = 3000;
 const QUEUE_PAGE_SIZE = 50;
 const LEASE_MS = 30 * 60e3;
@@ -401,10 +406,11 @@ function moveMenu(i, anchor) {
   menuEl.style.left = `${Math.max(8, left)}px`;
   (menuEl.querySelector('button:not([aria-disabled="true"])') || menuEl.querySelector("button"))?.focus();
 }
-document.addEventListener("click", (e) => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest("[data-menu]")) closeMenu(false); });
+document.addEventListener("click", (e) => { if (!$("viewoptions").contains(e.target)) $("viewoptions").open = false; if (menuEl && !menuEl.contains(e.target) && !e.target.closest("[data-menu]")) closeMenu(false); });
 document.addEventListener("keydown", (e) => {
   if ($("dlg").open || ($("issue").open && !menuEl)) return; // Native dialogs handle their own Esc.
   if (e.key === "Escape") {
+    if ($("viewoptions").open) { $("viewoptions").open = false; $("viewoptions").querySelector("summary").focus(); return; }
     if (menuEl) { closeMenu(); return; }
     if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
   }
@@ -1339,6 +1345,12 @@ function render(flashId) {
   $("collapseempty").checked = S.collapseEmpty;
   $("collapseempty").disabled = v === "queue";
   $("sort").value = S.sort;
+  $("sort").title = S.sort === "default" ? "Board order keeps Epic groups first, then sorts by priority." : "";
+  [...$("sortorder").options].forEach((option, n) => {
+    const text = `${n ? "↓ Desc" : "↑ Asc"} · ${SORT_DIRECTIONS[S.sort][n]}`;
+    if (option.textContent !== text) option.textContent = text;
+    option.title = `${n ? "Descending" : "Ascending"}: ${SORT_DIRECTIONS[S.sort][n]}`;
+  });
   $("sort").disabled = v === "queue";
   $("sortorder").value = S.sortOrder;
   $("sortorder").disabled = v === "queue";
@@ -1457,6 +1469,9 @@ function setFilterDisclosure(open) {
   $("filtertoggle").setAttribute("aria-expanded", String(open));
 }
 setFilterDisclosure(false);
+$("viewoptions").addEventListener("focusout", (e) => {
+  if (e.relatedTarget && !$("viewoptions").contains(e.relatedTarget)) $("viewoptions").open = false;
+});
 $("filtertoggle").addEventListener("click", () => setFilterDisclosure($("secondary").hidden));
 $("collapseempty").addEventListener("change", (e) => {
   S.collapseEmpty = e.target.checked;

@@ -215,7 +215,7 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
 **Decks** (glossary) pile a Parent Issue's same-lane sub-issues beneath its card.
 
 - **One global switch, off by default.** A "Group into decks" switch sits in
-  the header next to the layout switch. The choice persists per browser in
+  the toolbar's View options disclosure. The choice persists per browser in
   `localStorage` (`orbit.decks`). It has no Board config and no CLI flag. It
   applies to Columns only and is disabled in Queue.
 - **Membership.** Any Parent Issue forms a Deck, whatever its Type. The Deck's
@@ -243,7 +243,7 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
 **Epics are anchors, not queue items** (amendment, 2026-12-11). An epic is a
 container whose standing derives from its descendants, so its card differs:
 
-- **Lane position (Default sort).** Epic cards lead their lane ahead of loose cards; within
+- **Lane position (Board order sort).** Epic cards lead their lane ahead of loose cards; within
   the group priority order still applies. With the Decks switch on, epic Deck
   tops lead ahead of other Decks.
 - **Epics always pile.** An epic shows its same-lane descendants spread
@@ -279,7 +279,7 @@ Considered and rejected:
 
 ## Amendment (2026-12-10): compact toolbar
 
-The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search, **Filters**, **Collapse empty lanes**, **Group into decks**, and keyboard shortcuts (**?**) stay visible at every width. The view preferences and shortcuts sit beside Filters on desktop and wrap as needed on narrow screens. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
+The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search and **Filters** form the left toolbar group. **View options** reveals **Collapse empty lanes**, **Group into decks**, and a short explanation of Board order; it closes on an outside click, Escape, or when keyboard focus leaves it. **Sort by**, **Order**, and the bordered keyboard-shortcuts (**?**) button form a separate group on the right. Desktop controls share a 32px height and center line; narrow screens keep sorting together with labels above the selects. View options overlays the Board without moving it. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
 
 The filter disclosure uses a native button with `aria-expanded` and `aria-controls`; hidden controls leave the keyboard order. Filter values remain unchanged when the panel closes. The panel starts closed at every width and preserves its disclosure state when resizing.
 ## Amendment (2026-12-10): completed-only and empty Boards
@@ -370,8 +370,8 @@ window and opens completed work.
 ## Amendment (2026-12-15): Sorting within Columns
 
 Columns uses adjacent, visibly labelled Sort by and Order controls. Fields are
-Default, Priority, Issue key, Created, Updated, and Title; every field supports
-Ascending and Descending, and changing fields retains direction. Default
+Board order, Priority, Issue key, Created, Updated, and Title; every field supports
+Ascending and Descending, and changing fields retains direction. Board order
 ascending preserves prior priority ordering and Epic precedence; descending
 reverses priority ordering while retaining Epic precedence. Explicit fields
 position groups by their Parent without Epic precedence and sort children
@@ -385,7 +385,7 @@ absent dates last. Live refresh immediately reapplies the selection.
 
 The pair is saved per Board in browser localStorage (within the current
 host/port origin) and included in the URL as sort and order=asc|desc. An explicit
-URL sort wins; absent uses saved then Default ascending, invalid uses Default.
+URL sort wins; absent uses saved then Board order ascending, invalid uses Board order.
 Legacy newest/oldest choices map to Created descending/ascending. Missing or
 invalid directions use descending for Created/Updated and ascending otherwise.
 Only choosing either control writes the saved preference. Back/Forward restores

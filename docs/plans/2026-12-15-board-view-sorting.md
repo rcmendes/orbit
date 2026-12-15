@@ -15,7 +15,7 @@ retains the chosen direction.
 
 | Field | Ascending | Descending |
 | --- | --- | --- |
-| Default | Existing priority order, with Epic precedence | Reverse existing priority order, with Epic precedence |
+| Board order | Existing priority order, with Epic precedence | Reverse existing priority order, with Epic precedence |
 | Priority | Board-configured order, most important first | Reverse Board-configured order |
 | Issue key | Numeric ascending visible Project key (ISSUES-2 before ISSUES-10) | Numeric descending visible Project key |
 | Created | Oldest first | Newest first |
@@ -37,12 +37,12 @@ order rather than assuming the standard priority names.
 The selected field and direction persist together per Board in the browser and
 appear in shared URLs as `sort` and `order=asc|desc`.
 An explicit URL selection overrides the saved preference. Without a URL
-selection, use the saved preference, then Default. An invalid URL selection
-uses Default. Queue retains both selections for a return to Columns. Old
+selection, use the saved preference, then Board order. An invalid URL selection
+uses Board order. Queue retains both selections for a return to Columns. Old
 `newest` and `oldest` links/preferences map to Created descending/ascending.
 Links without direction use descending for Created/Updated and ascending for
 other fields. Invalid directions follow the same defaults. A fresh Board uses
-Default ascending.
+Board order ascending.
 
 Refreshed data immediately reorders cards under the selected sort. Updating an
 Issue can move it to the top under Recently updated, subject to Parent grouping.
@@ -84,3 +84,19 @@ Order label for voice control. The pair stays together when the toolbar wraps.
 Validation uses Chromium desktop and touch emulation; native Safari, physical
 devices, and screen-reader speech were not tested. Review scope is the sorting
 control, its toolbar placement, and its existing Queue interaction.
+
+
+## Screenshot-review refinements
+
+Search and Filters are grouped on the left. Display preferences move into a
+native View options disclosure with outside-click, Escape, and focus-leave dismissal; Escape
+returns focus to its summary. Sorting and a bordered keyboard-help button form
+a distinct group on the right. Desktop inputs and buttons share a 32px height
+and center line. On narrow screens the sort labels sit above their controls,
+and touch controls retain a 44px minimum target.
+
+The UI calls the existing default choice Board order; its URL/storage value
+remains `default`. Its explanation states that Epic groups lead, then priority
+sets the order. Direction labels retain Asc/Desc and show field-specific context:
+Priority/Reverse priority, Highest/Lowest first, 1–9/9–1, Oldest/Newest first,
+or A–Z/Z–A. Full Ascending/Descending wording is available in option tooltips.

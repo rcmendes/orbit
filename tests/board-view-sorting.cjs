@@ -83,7 +83,9 @@ withBoard(async ({ page, orbit, url }) => {
   assert.deepEqual(await order(), ['alpha work', 'Alpha work', 'Missing dates', 'Zulu work', 'zz Parent', 'a child', 'B child'], 'explicit sort positions the Parent group by its Parent');
   await sort.selectOption('default');
   assert.equal((await order())[0], 'zz Parent', 'Default retains Epic precedence');
+  await page.locator('#viewoptions summary').click();
   await page.getByRole('checkbox', { name: 'Group into decks' }).check();
+  await page.keyboard.press('Escape');
   await sort.selectOption('title');
   assert.deepEqual(await order(), ['alpha work', 'Alpha work', 'Missing dates', 'Zulu work', 'zz Parent'], 'closed Deck takes its Parent position');
   await page.locator(`[data-deck="${epic.id}"]`).click();
@@ -130,7 +132,9 @@ withBoard(async ({ page, orbit, url }) => {
   await page.goto(url);
   await page.getByRole('article', { name: /zz Parent/ }).waitFor();
   assert.equal(await sort.inputValue(), 'created', 'URL navigation does not overwrite the saved choice');
+  await page.locator('#viewoptions summary').click();
   await page.getByRole('checkbox', { name: 'Group into decks' }).uncheck();
+  await page.keyboard.press('Escape');
   await sort.selectOption('updated');
   await direction.selectOption('desc');
   assert.equal((await order())[0], 'zz Parent');
@@ -145,7 +149,9 @@ withBoard(async ({ page, orbit, url }) => {
   await sort.selectOption('title');
   await direction.selectOption('asc');
   assert.equal((await order())[0], 'A independent child', 'ordinary children stay flat with Decks off');
+  await page.locator('#viewoptions summary').click();
   await page.getByRole('checkbox', { name: 'Group into decks' }).check();
+  await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('article', { name: /A independent child/ }).count(), 0);
   await page.locator(`[data-deck="${parent.id}"]`).click();
   const grouped = await order();

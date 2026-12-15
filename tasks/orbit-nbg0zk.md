@@ -1,6 +1,6 @@
 ---
 title: Add sorting to Board view Columns
-status: in_review
+status: in_progress
 key: ORBIT-240
 type: task
 priority: medium
@@ -10,6 +10,9 @@ checkpoint:
   progress: 'Committed 3ce1cd6: separate Sort by and Order controls, ascending/descending for all fields, legacy URL/storage migration. Five browser scripts plus Anvil desktop/touch light/dark UI review passed.'
   next: Wait for full Rust suite and final review, then push and update PR 88.
 repository: orbit
+assignee:
+  name: codex-sorting
+  kind: agent
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 properties:
@@ -44,12 +47,17 @@ properties:
       note: 'PR https://github.com/rcmendes/orbit/pull/88 updated: every field supports asc/desc; native Sort by + Order design reviewed on Anvil at desktop/phone portrait/landscape in both themes. Legacy links/preferences migrate. Five browser scripts passed; full Rust suite 999 passed, 1 ignored; all 26 board_view tests rerun after accessibility-label fix. Standards and Spec reviews: zero remaining findings. Preview running on port 62722.'
   orbit:
     review:
+      reason: 'User approved all screenshot-review fixes: toolbar alignment/grouping, View options disclosure, clear Board order and contextual direction labels, keyboard help button.'
+      reviewed_at: 2026-12-15T22:38:13.592155+00:00
+      reviewed_by: codex-sorting
+      reviewed_kind: agent
       rounds: 3
       submitted_at: 2026-12-15T22:19:23.260765+00:00
       submitted_by: codex-sorting
       submitted_kind: agent
+      verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:19:23.260765Z
+updated_at: 2026-12-15T22:38:13.592155Z
 ---
 
 # Board view sorting

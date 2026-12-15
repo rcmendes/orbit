@@ -652,16 +652,16 @@ function overviewEl(body) {
   const story = blocks.findIndex(el => /^H[3-6]$/.test(el.tagName) && /^(?:[0-9]+[.)]\s*)?user stor(?:y|ies)\s*:?$/i.test(el.textContent.trim()));
   const intro = story >= 0 ? blocks.slice(0, story) : blocks.filter(el => !/^H[3-6]$/.test(el.tagName)).slice(0, 1);
   const out = h("div", { class: "md overview" });
-  let remaining = 600;
+  let remaining = 200;
   for (const el of intro.filter(el => !/^H[3-6]$/.test(el.tagName)).slice(0, 3)) {
     if (!remaining) break;
     const text = el.textContent.trim();
-    if (text.length > remaining) {
-      const part = text.slice(0, remaining);
-      out.append(h("p", {}, part.slice(0, part.lastIndexOf(" ") > 0 ? part.lastIndexOf(" ") : remaining), "…"));
+    const words = text.split(/\s+/);
+    if (words.length > remaining) {
+      out.append(h("p", {}, words.slice(0, remaining).join(" "), "…"));
       break;
     }
-    out.append(el); remaining -= text.length;
+    out.append(el); remaining -= words.length;
   }
   if (!out.children.length) out.append(h("p", { class: "note" }, "Open the issue to read the full description."));
   return out;

@@ -131,13 +131,20 @@ withBoard(async ({ page, orbit, url }) => {
     overviewEl('First block.\n\nSecond block.').innerText,
     overviewEl('## User stories\n\nHidden story.').innerText,
     overviewEl('```md\n## User stories\n```\n\nIntro text.\n\n## User stories\n\nHidden story.').innerText,
-    overviewEl('Word '.repeat(200)).innerText
+    overviewEl('Longword '.repeat(200)).innerText,
+    overviewEl('Word\t'.repeat(201)).innerText,
+    overviewEl('Word '.repeat(150) + '\n\n' + 'Word '.repeat(100) + '\n\n## User stories').innerText
   ]);
   assert.equal(summaries[0], 'First block.');
   assert.doesNotMatch(summaries[1], /Hidden story/);
   assert.match(summaries[2], /Intro text/);
   assert.doesNotMatch(summaries[2], /Hidden story/);
-  assert(summaries[3].length <= 601);
+  assert.equal(summaries[3].trim().split(/\s+/).length, 200);
+  assert(!summaries[3].endsWith('…'));
+  for (const summary of summaries.slice(4)) {
+    assert.equal(summary.trim().split(/\s+/).length, 200);
+    assert(summary.endsWith('…'));
+  }
   assert.deepEqual(errors, []);
   console.log('Board preview and expanded issue checks passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });

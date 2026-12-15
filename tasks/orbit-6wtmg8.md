@@ -1,7 +1,8 @@
 ---
 title: Improve board details pane content access and hierarchy
-status: in_review
+status: done
 key: ORBIT-235
+resolution: completed
 type: task
 priority: medium
 checkpoint:
@@ -29,6 +30,7 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-14T23:59:19.386746Z
-updated_at: 2026-12-15T01:06:50.917448Z
+updated_at: 2026-12-15T01:08:39.399179Z
+resolved_at: 2026-12-15T01:08:39.399179Z
 ---
 

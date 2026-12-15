@@ -979,13 +979,13 @@ function cardEl(i, col, deck) {
   const why = !epic && col.id === "ready" ? notReadyReason(i) : null;
   const whyId = why ? `nr-${i.id}` : null;
   const open = () => { S.opener = i.id; select(i.id); };
-  // A Deck's top card: the title opens the drawer, the rest of the card spreads or closes the pile.
+  // Cards always open details; the separate Deck control handles disclosure.
   const deckNote = deck ? `, deck of ${deck.n} more ${deck.n === 1 ? "card" : "cards"}, ${deck.open ? "spread" : "closed"}` : "";
   return h("article", { class: `card ${epic ? "epic" : ""} ${stateClass(i)} ${humanClass(i)} ${cancelled ? "cancelled" : ""} ${S.writeId === i.id ? "busy" : ""}`, tabindex: 0,
     "aria-label": `${i.key}: ${i.title}${deckNote}`, "aria-describedby": stateIds(i, whyId, badgeId),
     ...edgeProps(i), ...draggableProps(i),
-    onclick: deck ? (e) => (e.target.closest(".title") ? open() : deck.toggle()) : open,
-    onkeydown: (e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter") open(); if (deck && e.key === " ") { e.preventDefault(); deck.toggle(); } if (e.key === "m") moveMenu(i, e.currentTarget); } },
+    onclick: open,
+    onkeydown: (e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter") open(); if (e.key === "m") moveMenu(i, e.currentTarget); } },
     claimBar(i), humanBar(i),
     h("div", { class: "head" }, typeGlyph(i.type), h("span", { class: "key" }, i.key), prioGlyph(i.priority),
       epic && i.sub_issue_count ? h("span", { class: "chip epicprog", title: "Sub-issues resolved" }, `${i.resolved_sub_issue_count || 0}/${i.sub_issue_count}`) : chip ? h("span", { class: "chip status" }, chip) : null,
@@ -1042,22 +1042,24 @@ function deckSlots(items) {
 function toggleDeck(id, open) {
   S.spread.set(id, !open);
   render();
-  document.querySelector(`.deckcount[data-deck="${CSS.escape(id)}"], .card[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  (document.querySelector(`.deckcount[data-deck="${CSS.escape(id)}"]`) || document.querySelector(`.card[data-id="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
 }
 function deckEl({ top, members }, col, forceOpen = false) {
   if (!members.length) return cardEl(top, col);
   const q = S.q.toLowerCase(), n = members.length;
   const open = forceOpen || (S.spread.get(top.id) ?? (q !== "" && members.some((m) => textMatch(m.i, q))));
   const info = { n, open, toggle: () => toggleDeck(top.id, open) };
+  const count = `${n} more ${n === 1 ? "card" : "cards"}`;
+  const control = !forceOpen && h("button", { class: "deckcount", "data-deck": top.id, "aria-expanded": String(open),
+    "aria-label": `${top.key}: ${open ? "Collapse" : "Expand"} deck (${count})`, onclick: info.toggle }, `${open ? "Collapse" : "Expand"} deck · ${count}`);
   if (open) {
-    return h("div", { class: "deck open", role: "group", "aria-label": `${top.key} deck` }, cardEl(top, col, info),
+    return h("div", { class: "deck open", role: "group", "aria-label": `${top.key} deck` }, cardEl(top, col, info), control,
       members.map(({ i, depth }) => h("div", { class: "deckmember", style: { "--depth": depth } }, cardEl(i, col))));
   }
   const hidden = members.map((m) => m.i);
   const human = hidden.filter(showsHumanBand), stale = hidden.filter((i) => claimState(i) === "stale");
   return h("div", { class: `deck ${human.length ? "needs-human" : ""}` }, cardEl(top, col, info),
-    h("button", { class: "deckcount", "data-deck": top.id, "aria-expanded": "false", "aria-label": `${top.key}: ${n} more ${n === 1 ? "card" : "cards"}, spread`,
-      onclick: info.toggle }, `+${n}`),
+    control,
     human.length ? h("div", { class: "humanbar" }, `Needs a human: ${human.map((i) => i.key).join(", ")}`) : null,
     stale.length ? h("div", { class: "claimbar stale" }, `Stale: ${stale.map((i) => i.key).join(", ")}`) : null);
 }

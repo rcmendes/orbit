@@ -18,6 +18,41 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(await epicCard.locator('.chip.epicprog').textContent(), '0/2');
   assert.equal(await epicCard.locator('.chip.status').count(), 0);
   assert.equal(await epicCard.locator('.notready').count(), 0);
+
+  // Deck disclosure never competes with opening the Parent's details.
+  await page.getByRole('checkbox', { name: 'Group into decks' }).check();
+  const control = page.locator(`[data-deck="${epic.id}"]`);
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  await epicCard.locator('.head .key').click();
+  await page.locator('#drawer.open #dtitle').waitFor();
+  assert.equal(await page.locator('#dtitle').innerText(), 'Epic anchor');
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  await page.keyboard.press('Escape');
+  await control.click();
+  assert.equal(await control.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('#drawer.open').count(), 0);
+  assert(await control.evaluate(el => el === document.activeElement));
+  await epicCard.locator('.foot').first().click();
+  await page.locator('#drawer.open').waitFor();
+  assert.equal(await control.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  await control.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('#drawer.open').count(), 0);
+  await epicCard.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#drawer.open').waitFor();
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  await page.keyboard.press('Escape');
+  await epicCard.getByRole('button', { name: /^Move / }).click();
+  await page.getByRole('menu').waitFor();
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('#drawer.open').count(), 0);
+  await page.keyboard.press('Escape');
+  await control.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await control.getAttribute('aria-expanded'), 'true');
   // Resolving a sub-issue advances the head progress chip.
   orbit('done', slice.id, '--by', 'tester');
   await page.waitForFunction(() => document.querySelector('.card.epic .chip.epicprog')?.textContent === '1/2');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 - Unreleased
+
+- Deck cards always open Issue details when clicked or activated with Enter. Separate Expand/Collapse deck buttons control the pile, so Parent epic details remain accessible with **Group into decks** enabled.
+
 ## 0.20.0 - Unreleased
 
 - Description headings have a clear type hierarchy, and sub-issue rows use status icons (including a check for completed work) alongside status text.

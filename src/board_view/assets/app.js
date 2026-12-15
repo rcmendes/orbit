@@ -362,7 +362,7 @@ let menuEl = null, menuAnchor = null;
 // The menu lives on <body>; before a menu item runs a write, park focus on the Issue's card or Queue row
 // so the re-render can restore it (saveView tracks .card and .qopen).
 function focusMenuIssue() {
-  (menuAnchor?.closest(".card") || menuAnchor?.closest(".qrow")?.querySelector(".qopen"))?.focus({ preventScroll: true });
+  (menuAnchor?.closest(".card") || menuAnchor?.closest(".qrow")?.querySelector(".qopen") || menuAnchor?.closest(".detail")?.querySelector("h3"))?.focus({ preventScroll: true });
 }
 function closeMenu(refocus = true) {
   menuEl?.remove(); menuEl = null;
@@ -390,7 +390,7 @@ function moveMenu(i, anchor) {
       else if (e.key === "End") { e.preventDefault(); bs[bs.length - 1]?.focus(); }
       else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMenu(); }
     } }, items);
-  document.body.append(menuEl);
+  (drawerModal() ? $("drawer") : document.body).append(menuEl);
   const r = anchor.getBoundingClientRect();
   const top = Math.min(r.bottom + 4, innerHeight - menuEl.offsetHeight - 8);
   const left = Math.min(r.left, innerWidth - menuEl.offsetWidth - 8);
@@ -408,7 +408,7 @@ document.addEventListener("keydown", (e) => {
   if (menuEl) return;
   if (drawerModal()) {
     if (e.key === "Tab") {
-      const stops = [...$("drawer").querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter((el) => el.getClientRects().length);
+      const stops = [...$("drawer").querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]')].filter((el) => el.getClientRects().length);
       const at = stops.indexOf(document.activeElement);
       if (at < 0 || (e.shiftKey ? at === 0 : at === stops.length - 1)) {
         e.preventDefault();
@@ -536,6 +536,7 @@ const dotStyle = (cat) => ({ "--c": `var(${CAT_VAR[cat] || "--cat-todo"})` });
 
 // ---------- detail (drawer in Columns, pane in Queue) ----------
 // pfx keeps ids unique: "d" for the drawer, "q" for the Queue pane (both can be in the DOM).
+const expandedComments = new Set(), expandedMetadata = new Set();
 function detailEl(i, extra, pfx = "q") {
   const ck = i.checkpoint;
   const ckEl = ck && h("div", { class: "ckpt" },
@@ -553,23 +554,26 @@ function detailEl(i, extra, pfx = "q") {
     h("button", { disabled: !p.ok, ...writingProps(), "data-act": `move-${s.name}`, onclick: () => { if (!S.writing) moveToStatus(i, s.name); } }, h("span", { class: "dot", style: dotStyle(s.category) }),
       `Move to ${label(s.name)}`, sharedReason ? null : h("small", {}, planText(p))));
   return h("div", { class: "detail" },
-    h("div", { class: "row" }, typeGlyph(i.type), h("span", { class: "key" }, i.key), extra),
-    h("h3", { id: `${pfx}title`, tabindex: -1 }, i.title),
+    h("header", { class: "detailhead" },
+      h("div", { class: "row" }, typeGlyph(i.type), h("span", { class: "key" }, i.key),
+        h("button", { class: "btn ghost push", "data-act": "move-menu", "data-menu": "1", ...writingProps(), onclick: (e) => { if (!S.writing) moveMenu(i, e.currentTarget); } }, "Move…"), extra),
+      h("h3", { id: `${pfx}title`, tabindex: -1 }, i.title)),
     claimBar(i, `${pfx}-cb`), humanBar(i, `${pfx}-hb`),
     h("div", { class: "row" }, badges(i)),
     staleButtons(i),
     h("dl", {},
       h("dt", {}, "Status"), h("dd", {}, label(i.status)),
       h("dt", {}, "Assignee"), h("dd", {}, whoEl(i)),
-      h("dt", {}, "Priority"), h("dd", { class: "row" }, prioGlyph(i.priority), i.priority),
+      h("dt", {}, "Priority"), h("dd", { class: "row" }, prioGlyph(i.priority), i.priority)),
+    h("details", { class: "metadata", open: expandedMetadata.has(i.id), ontoggle: (e) => { if (e.currentTarget.open) expandedMetadata.add(i.id); else expandedMetadata.delete(i.id); } }, h("summary", {}, "More details"), h("dl", {},
       h("dt", {}, "Type"), h("dd", {}, i.type),
       h("dt", {}, "Repository"), h("dd", {}, i.repository || "Board-wide"),
       i.parent && [h("dt", {}, "Parent"), h("dd", {}, `${keyOf(i.parent)} ${S.byId.get(i.parent)?.title || ""}`)],
       (i.labels || []).length ? [h("dt", {}, "Labels"), h("dd", {}, i.labels.join(", "))] : null,
-      h("dt", {}, "Updated"), h("dd", {}, timeEl(i.updated_at))),
+      h("dt", {}, "Updated"), h("dd", {}, timeEl(i.updated_at)))),
+    ckEl && h("section", {}, h("h4", {}, "Checkpoint"), ckEl),
     h("section", { class: "bodyslot", "data-body": i.id }, bodyEls(i)),
     linksEl(i),
-    ckEl && h("section", {}, h("h4", {}, "Checkpoint"), ckEl),
     subsOf(i).length ? h("section", {}, h("h4", {}, `Sub-issues (${subsOf(i).length})`), h("div", { class: "moves" }, subsOf(i).map((s) =>
       h("button", { "data-act": `sub-${s.id}`, onclick: () => select(s.id) }, h("span", { class: "dot", style: dotStyle(catOf(s.status)) }), `${s.key} ${s.title}`, h("small", {}, label(s.status)))))) : null,
     h("section", {}, h("h4", {}, "Move"),
@@ -655,10 +659,15 @@ function bodyDlg(i, body) {
 function bodyEls(i) {
   const b = S.bodies.get(i.id);
   if (!b || b.version !== i.updated_at) return h("h4", {}, "Loading description…");
+  if (b.error) return [h("h4", {}, "Description"), h("p", { role: "alert" }, "Could not load the description and comments. Check the Board connection and retry."),
+    h("button", { class: "btn", "data-act": "retry-body", onclick: () => { S.bodies.delete(i.id); patchBody(i); loadBody(i); } }, "Retry")];
   const comments = b.comments || [];
+  const all = expandedComments.has(i.id);
   return [h("h4", { class: "row" }, "Description", b.body ? h("button", { class: "btn ghost push", "data-act": "expand-body", title: "Open description in a modal", "aria-label": "Expand description", onclick: () => bodyDlg(i, b.body) }, "⤢") : null),
     b.body ? mdEl(b.body) : h("p", { class: "note" }, "No description."),
-    comments.length ? [h("h4", { class: "sub" }, `Comments (${comments.length})`), ...comments.slice(-3).map((c) => h("pre", {}, `${c.author}: ${c.body}`))] : null];
+    comments.length ? [h("h4", { class: "sub" }, `${all || comments.length <= 3 ? "Comments" : "Latest comments"} (${comments.length})`),
+      ...(all ? comments : comments.slice(-3)).map((c) => h("article", { class: "comment" }, h("b", {}, c.author), h("div", {}, c.body))),
+      comments.length > 3 ? h("button", { class: "btn", "data-act": "toggle-comments", "aria-expanded": String(all), onclick: () => { if (all) expandedComments.delete(i.id); else expandedComments.add(i.id); patchBody(i); } }, all ? "Show latest comments" : `Show all ${comments.length} comments`) : null] : null];
 }
 function linksEl(i) {
   const row = (x) => h("button", { "data-act": `link-${x.id}`, onclick: () => select(x.id), onmouseenter: () => showEdges(x), onmouseleave: clearEdges },
@@ -672,17 +681,28 @@ function linksEl(i) {
     grp("Relates to", rel.map(row)),
     grp("External", ext.map((e) => h("div", { class: "ext" }, e)))));
 }
+function patchBody(i) {
+  for (const slot of document.querySelectorAll(`.bodyslot[data-body="${CSS.escape(i.id)}"]`)) {
+    const saved = saveInner(slot);
+    slot.replaceChildren(...[bodyEls(i)].flat(Infinity).filter(Boolean));
+    restoreInner(slot, saved);
+    if (saved.key && document.activeElement === document.body) slot.querySelector("button")?.focus({ preventScroll: true });
+  }
+}
 async function loadBody(i) {
   const cached = S.bodies.get(i.id);
   if (cached && cached.version === i.updated_at) return;
   try {
     const r = await api(`/api/show/${encodeURIComponent(i.id)}`);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     S.bodies.set(i.id, { version: i.updated_at, body: d.body || "", comments: d.comments || [] });
     // Narrow Queue shows the drawer and keeps a hidden pane, so patch every slot for this Issue.
-    for (const slot of document.querySelectorAll(`.bodyslot[data-body="${CSS.escape(i.id)}"]`)) slot.replaceChildren(...[bodyEls(i)].flat(Infinity).filter(Boolean));
-  } catch {}
+    patchBody(i);
+  } catch {
+    S.bodies.set(i.id, { version: i.updated_at, error: true });
+    patchBody(i);
+  }
 }
 const narrow = () => matchMedia("(max-width: 760px)").matches;
 const drawerModal = () => narrow() && $("drawer").classList.contains("open");
@@ -1186,7 +1206,7 @@ function saveInner(root) {
 function restoreInner(root, saved) {
   root.scrollTop = saved.top;
   if (!saved.key) return;
-  for (const el of root.querySelectorAll("button, a, input, [tabindex]")) {
+  for (const el of root.querySelectorAll("button, a, input, summary, [tabindex]")) {
     if (focusKey(el) === saved.key) { el.focus({ preventScroll: true }); return; }
   }
   // The control is gone (say the move it ran succeeded): land on the title, not <body>.

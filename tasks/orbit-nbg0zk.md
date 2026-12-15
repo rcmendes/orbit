@@ -6,9 +6,9 @@ type: task
 priority: medium
 checkpoint:
   by: codex-sorting
-  at: 2026-12-15T21:25:17.429250Z
-  progress: All sorting decisions approved; recorded design in docs/plans/2026-12-15-board-view-sorting.md in task worktree.
-  next: Obtain final shared-understanding confirmation, then implement and verify the documented design.
+  at: 2026-12-15T22:01:50.041853Z
+  progress: Implemented and committed as a61dda6. Five browser regression scripts, JS syntax, formatting and clippy pass. Independent Standards and Spec reviews both report zero findings. Full Rust suite running.
+  next: Finish full suite, push branch and open PR; retain worktree for review.
 repository: orbit
 assignee:
   name: codex-sorting
@@ -19,7 +19,7 @@ lease:
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:01:37.814140Z
+updated_at: 2026-12-15T22:01:50.041853Z
 ---
 
 # Board view sorting

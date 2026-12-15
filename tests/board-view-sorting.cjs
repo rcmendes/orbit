@@ -10,7 +10,7 @@ withBoard(async ({ page, orbit, url }) => {
   await sort.selectOption('title');
   assert.deepEqual(await page.locator('[data-drop="ready"] .card .title').allTextContents(), ['alpha work', 'Zulu work']);
   assert.equal(new URL(page.url()).searchParams.get('sort'), 'title');
-  const direction = page.getByRole('combobox', { name: 'Sort direction', exact: true });
+  const direction = page.getByRole('combobox', { name: 'Sort order', exact: true });
   await direction.selectOption('desc');
   assert.deepEqual(await page.locator('[data-drop="ready"] .card .title').allTextContents(), ['Zulu work', 'alpha work']);
   assert.equal(new URL(page.url()).searchParams.get('order'), 'desc');
@@ -183,7 +183,7 @@ withBoard(async ({ page, orbit, url }) => {
     const control = touch.getByRole('combobox', { name: 'Sort by', exact: true });
     assert.equal(await control.evaluate(el => getComputedStyle(el).fontSize), '16px', 'touch select avoids small-text zoom');
     assert(await control.evaluate(el => el.getBoundingClientRect().height >= 44));
-    const orderControl = touch.getByRole('combobox', { name: 'Sort direction', exact: true });
+    const orderControl = touch.getByRole('combobox', { name: 'Sort order', exact: true });
     assert.equal(await orderControl.evaluate(el => getComputedStyle(el).fontSize), '16px');
     assert(await orderControl.evaluate(el => el.getBoundingClientRect().height >= 44));
     assert(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

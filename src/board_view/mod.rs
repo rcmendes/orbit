@@ -28,6 +28,8 @@ struct Ctx {
     viewer: String,
     workflow: Value,
     closed_window: String,
+    board_id: PathBuf,
+    priorities: Vec<String>,
     run_folder: Value,
 }
 
@@ -41,13 +43,8 @@ pub fn serve(dir: Option<&Path>, args: &BoardViewArgs, json_mode: bool) -> Resul
         .clone();
 
     // Read once at start; a changed team default applies on the next run.
-    let closed_window = window::effective(
-        crate::board::Board::discover(dir.as_deref())?
-            .config
-            .board_view
-            .closed_window
-            .as_deref(),
-    );
+    let board = crate::board::Board::discover(dir.as_deref())?;
+    let closed_window = window::effective(board.config.board_view.closed_window.as_deref());
 
     let cwd = std::env::current_dir()
         .map_err(|error| OrbitError::io("read the current folder", error))?;
@@ -78,6 +75,8 @@ pub fn serve(dir: Option<&Path>, args: &BoardViewArgs, json_mode: bool) -> Resul
         viewer,
         workflow,
         closed_window,
+        board_id: board.root,
+        priorities: board.config.board.priorities,
         run_folder,
     };
     for stream in listener.incoming() {
@@ -182,7 +181,7 @@ fn snapshot(ctx: &Ctx, request: &Request) -> Response {
     }
     let mut response = Response::json(
         200,
-        &json!({"viewer": ctx.viewer, "workflow": ctx.workflow, "columns": plan::columns(&ctx.workflow), "closed_window": ctx.closed_window, "run_folder": ctx.run_folder, "issues": issues}),
+        &json!({"viewer": ctx.viewer, "board_id": ctx.board_id, "priorities": ctx.priorities, "workflow": ctx.workflow, "columns": plan::columns(&ctx.workflow), "closed_window": ctx.closed_window, "run_folder": ctx.run_folder, "issues": issues}),
     );
     let etag = format!(
         "\"{}\"",

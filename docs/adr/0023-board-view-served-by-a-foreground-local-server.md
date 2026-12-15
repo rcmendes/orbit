@@ -243,7 +243,7 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
 **Epics are anchors, not queue items** (amendment, 2026-12-11). An epic is a
 container whose standing derives from its descendants, so its card differs:
 
-- **Lane position.** Epic cards lead their lane ahead of loose cards; within
+- **Lane position (Default sort).** Epic cards lead their lane ahead of loose cards; within
   the group priority order still applies. With the Decks switch on, epic Deck
   tops lead ahead of other Decks.
 - **Epics always pile.** An epic shows its same-lane descendants spread
@@ -365,3 +365,23 @@ session-local. **View completed** expands and scrolls Done into view in
 Columns, or opens and focuses completed history in Queue. The Closed window
 still limits eligible history; **Show older completed Issues** widens the
 window and opens completed work.
+
+
+## Amendment (2026-12-15): Sorting within Columns
+
+Columns offers Default, Priority, Newest created, Oldest created, Recently
+updated, and Title A–Z. Default retains the prior order and Epic precedence.
+Explicit sorts use their selected field to position groups by their Parent,
+without Epic precedence, and sort children within the existing groups. Grouping
+eligibility and lane membership stay unchanged. Priority uses Board-configured
+order; titles ignore case, ties use Issue key ascending, and absent dates come
+last in either direction. Live refresh immediately reapplies the selection.
+
+The selection is saved per Board in browser localStorage (within the current
+host/port origin) and included in the URL. An explicit URL sort wins over the
+saved preference; absent uses saved then Default, invalid uses Default. Only
+choosing a sort writes the saved preference. Back/Forward restores the URL.
+Queue disables the control, retains the selection, and keeps its existing order.
+The authenticated snapshot supplies Board identity and configured priority order,
+read at server startup alongside the Closed window default; restart the server
+to pick up priority configuration changes.

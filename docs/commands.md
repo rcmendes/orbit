@@ -1486,7 +1486,7 @@ active drop over a lease-free Assignee, always after that server-side check,
 ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens the move menu,
 Esc closes, and `?` shows the shortcut sheet. Stop with Ctrl-C.
 
-The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search, **Filters**, **Collapse empty lanes**, **Group into decks**, and keyboard shortcuts (**?**) stay visible at every width. The view preferences and shortcuts sit beside Filters on desktop and wrap as needed on narrow screens. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
+The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search, **Filters**, **Collapse empty lanes**, **Group into decks**, **Sort**, and keyboard shortcuts (**?**) stay visible at every width. The view preferences and shortcuts sit beside Filters on desktop and wrap as needed on narrow screens. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
 
 The primary counters are **Ready for agents**, **Ready for a human**,
 **Active** (any active-category Status), and **Needs attention** (needs a human,
@@ -1538,14 +1538,30 @@ Needs attention, In progress, Up next, Pending, Backlog, and Closed recently.
 The **Decks** switch piles any Parent Issue's same-lane sub-issues beneath its
 card; the choice is remembered in the browser and applies to Columns only.
 Epic cards always show their same-lane sub-issues spread beneath them, even
-with Decks off, and lead their lane ahead of loose cards (and ahead of other
-Decks when grouping is on). The epic card is tinted with the epic type color, shows
+with Decks off. Under Default sorting they lead their lane ahead of loose cards
+(and ahead of other Decks when grouping is on). The epic card is tinted with the epic type color, shows
 a `resolved/total` sub-issues chip instead of a status chip, and never
 carries a "Not ready" line. Clicking a card or pressing Enter on it opens Issue details. Use the expand/collapse icon at the bottom-right of the Parent card to show or hide descendants; Enter and Space activate that control. Moving a card remains independent of disclosure.
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 
-The URL preserves layout, search, Type, Assignee, Repository, Epic, counter filter,
+The Columns **Sort** control offers **Default**, **Priority**, **Newest created**,
+**Oldest created**, **Recently updated**, and **Title A–Z** (ignoring case).
+Default preserves the existing order, including Epic precedence. Explicit sorts
+position groups by their Parent and sort children within each group; Deck
+membership stays unchanged. Priority uses the Board's configured priority order,
+most important first. Equal values use Issue key ascending; missing dates sort
+last in both directions. Refreshed data immediately applies the selected sort.
+Queue retains the selection but keeps its own ordering; Sort is disabled there.
+
+The sort choice is saved per Board in browser storage for the current origin
+(host and port). Use a fixed `--port` to reuse it across server restarts. An
+explicit `sort` URL parameter overrides the saved choice; an absent parameter
+uses the saved choice, then Default, and an invalid parameter uses Default.
+Choosing a sort saves the preference; opening a shared URL or using Back/Forward
+does not overwrite it.
+
+The URL preserves layout, sort, search, Type, Assignee, Repository, Epic, counter filter,
 completed window (including custom dates), completed-work reveal, and selected Issue.
 Reload and browser Back/Forward restore that view. Explicit view changes add history
 entries; search typing replaces the current entry. Invalid or stale filter/Issue

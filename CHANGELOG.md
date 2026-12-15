@@ -2,6 +2,7 @@
 
 ## 0.20.1 - Unreleased
 
+- The Board details Overview shows the description's first section instead of looking for a User stories heading. An Issue's `overview` Property (`{"sections": [...]}`) names other sections to show, in order, within the 200-word preview.
 - Deck cards always open Issue details when clicked or activated with Enter. Bottom-right expand/collapse icons on Parent cards control the pile, so Parent epic details remain accessible with **Group into decks** enabled.
 
 ## 0.20.0 - Unreleased

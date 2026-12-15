@@ -1,18 +1,29 @@
 ---
 title: Separate epic details from deck expansion on Board cards
-status: in_progress
+status: in_review
 key: ORBIT-238
 type: bug
 priority: medium
 repository: orbit
-assignee:
-  name: codex
-  kind: agent
-lease:
-  claimed_at: 2026-12-15T15:06:18.819576Z
-  lease_until: 2026-12-15T15:36:18.819576Z
 reporter: rodrigomendes
+properties:
+  evidence:
+    items:
+    - at: 2026-12-15T15:13:54.523931+00:00
+      by: codex
+      commands:
+      - node tests/board-view-epics.cjs && node tests/board-view-cards.cjs && node tests/board-view-details.cjs
+      commit: ba1be2e
+      exit_code: 0
+      kind: agent
+      note: PR https://github.com/rcmendes/orbit/pull/85. Cards consistently open details; separate deck disclosure supports click/Enter/Space and keeps focus. Browser checks, build, version-bump regression, syntax and diff checks passed. Version 0.20.1 with updated docs. Updated Anvil preview running on port 50348 from temporary binary; worktree retained for review.
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-15T15:13:54.523931+00:00
+      submitted_by: codex
+      submitted_kind: agent
 created_at: 2026-12-15T15:06:10.863900Z
-updated_at: 2026-12-15T15:06:18.819576Z
+updated_at: 2026-12-15T15:13:54.523931Z
 ---
 

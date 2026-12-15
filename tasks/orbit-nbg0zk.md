@@ -1,6 +1,6 @@
 ---
 title: Add sorting to Board view Columns
-status: in_review
+status: in_progress
 key: ORBIT-240
 type: task
 priority: medium
@@ -10,6 +10,9 @@ checkpoint:
   progress: Implemented and committed as a61dda6. Five browser regression scripts, JS syntax, formatting and clippy pass. Independent Standards and Spec reviews both report zero findings. Full Rust suite running.
   next: Finish full suite, push branch and open PR; retain worktree for review.
 repository: orbit
+assignee:
+  name: codex-sorting
+  kind: agent
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 properties:
@@ -35,12 +38,17 @@ properties:
       note: 'PR https://github.com/rcmendes/orbit/pull/88 updated with numeric visible-key sorting and 16px touch select text. Sorting and toolbar browser checks, syntax checks, and Anvil UI/UX Pro Max light/dark desktop/touch review pass. Full Rust suite: 999 passed, 1 ignored. Preview restarted on port 62722.'
   orbit:
     review:
+      reason: User requested ascending and descending for every sort option and a redesigned sorting control.
+      reviewed_at: 2026-12-15T22:13:19.414718+00:00
+      reviewed_by: codex-sorting
+      reviewed_kind: agent
       rounds: 2
       submitted_at: 2026-12-15T22:10:43.217594+00:00
       submitted_by: codex-sorting
       submitted_kind: agent
+      verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:10:43.217594Z
+updated_at: 2026-12-15T22:13:19.414718Z
 ---
 
 # Board view sorting

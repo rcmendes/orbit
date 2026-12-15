@@ -1,6 +1,6 @@
 ---
 title: Improve board details pane content access and hierarchy
-status: in_progress
+status: in_review
 key: ORBIT-235
 type: task
 priority: medium
@@ -10,14 +10,25 @@ checkpoint:
   progress: Implemented all six details-pane fixes; browser suite and 25 board_view tests pass; committed f27ea7c with usage docs.
   next: Open PR and retain worktree during review.
 repository: orbit
-assignee:
-  name: codex
-  kind: agent
-lease:
-  claimed_at: 2026-12-14T23:59:23.307944Z
-  lease_until: 2026-12-15T00:29:23.307944Z
 reporter: rodrigomendes
+properties:
+  evidence:
+    items:
+    - at: 2026-12-15T01:06:50.917448+00:00
+      by: codex
+      commands:
+      - cargo test --test board_view
+      commit: f27ea7c
+      exit_code: 0
+      kind: agent
+      note: 'All Board browser scripts passed. PR: https://github.com/rcmendes/orbit/pull/82. Worktree retained for review.'
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-15T01:06:50.917448+00:00
+      submitted_by: codex
+      submitted_kind: agent
 created_at: 2026-12-14T23:59:19.386746Z
-updated_at: 2026-12-15T00:07:25.403892Z
+updated_at: 2026-12-15T01:06:50.917448Z
 ---
 

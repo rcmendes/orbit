@@ -1,7 +1,8 @@
 ---
 title: Bump patch version for board details pane improvements
-status: in_review
+status: done
 key: ORBIT-236
+resolution: completed
 type: task
 priority: medium
 repository: orbit
@@ -24,6 +25,7 @@ properties:
       submitted_by: codex
       submitted_kind: agent
 created_at: 2026-12-15T01:08:30.265439Z
-updated_at: 2026-12-15T01:09:30.473640Z
+updated_at: 2026-12-15T01:10:13.745335Z
+resolved_at: 2026-12-15T01:10:13.745335Z
 ---
 

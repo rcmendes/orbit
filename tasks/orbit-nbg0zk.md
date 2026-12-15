@@ -1,6 +1,6 @@
 ---
 title: Add sorting to Board view Columns
-status: in_progress
+status: in_review
 key: ORBIT-240
 type: task
 priority: medium
@@ -10,16 +10,29 @@ checkpoint:
   progress: Implemented and committed as a61dda6. Five browser regression scripts, JS syntax, formatting and clippy pass. Independent Standards and Spec reviews both report zero findings. Full Rust suite running.
   next: Finish full suite, push branch and open PR; retain worktree for review.
 repository: orbit
-assignee:
-  name: codex-sorting
-  kind: agent
-lease:
-  claimed_at: 2026-12-15T21:24:49.724363Z
-  lease_until: 2026-12-15T22:30:01.482342Z
 reporter: rodrigomendes
 source_key: board-view-sorting-design
+properties:
+  evidence:
+    items:
+    - at: 2026-12-15T22:02:34.734967+00:00
+      by: codex-sorting
+      commands:
+      - cargo test --all
+      - cargo clippy --all-targets -- -D warnings
+      - cargo fmt --all -- --check
+      commit: a61dda6
+      exit_code: 0
+      kind: agent
+      note: 'PR https://github.com/rcmendes/orbit/pull/88. 999 Rust tests passed, 1 ignored. Five browser scripts and JS syntax checks passed. Standards and Spec reviews: zero findings each. Worktree retained for review.'
+  orbit:
+    review:
+      rounds: 1
+      submitted_at: 2026-12-15T22:02:34.734967+00:00
+      submitted_by: codex-sorting
+      submitted_kind: agent
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:01:50.041853Z
+updated_at: 2026-12-15T22:02:34.734967Z
 ---
 
 # Board view sorting

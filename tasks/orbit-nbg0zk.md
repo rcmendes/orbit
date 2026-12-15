@@ -1,6 +1,6 @@
 ---
 title: Add sorting to Board view Columns
-status: in_progress
+status: in_review
 key: ORBIT-240
 type: task
 priority: medium
@@ -10,12 +10,6 @@ checkpoint:
   progress: Implemented and committed as a61dda6. Five browser regression scripts, JS syntax, formatting and clippy pass. Independent Standards and Spec reviews both report zero findings. Full Rust suite running.
   next: Finish full suite, push branch and open PR; retain worktree for review.
 repository: orbit
-assignee:
-  name: codex-sorting
-  kind: agent
-lease:
-  claimed_at: 2026-12-15T22:06:42.567103Z
-  lease_until: 2026-12-15T22:39:04.486117Z
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 properties:
@@ -31,19 +25,22 @@ properties:
       exit_code: 0
       kind: agent
       note: 'PR https://github.com/rcmendes/orbit/pull/88. 999 Rust tests passed, 1 ignored. Five browser scripts and JS syntax checks passed. Standards and Spec reviews: zero findings each. Worktree retained for review.'
+    - at: 2026-12-15T22:10:43.217594+00:00
+      by: codex-sorting
+      commands:
+      - cargo test --all
+      commit: 5d75950
+      exit_code: 0
+      kind: agent
+      note: 'PR https://github.com/rcmendes/orbit/pull/88 updated with numeric visible-key sorting and 16px touch select text. Sorting and toolbar browser checks, syntax checks, and Anvil UI/UX Pro Max light/dark desktop/touch review pass. Full Rust suite: 999 passed, 1 ignored. Preview restarted on port 62722.'
   orbit:
     review:
-      reason: User requested an Issue ID sort option and a UI/UX Pro Max review of the sorting control.
-      reviewed_at: 2026-12-15T22:06:04.660511+00:00
-      reviewed_by: codex-sorting
-      reviewed_kind: agent
-      rounds: 1
-      submitted_at: 2026-12-15T22:02:34.734967+00:00
+      rounds: 2
+      submitted_at: 2026-12-15T22:10:43.217594+00:00
       submitted_by: codex-sorting
       submitted_kind: agent
-      verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:10:12.066534Z
+updated_at: 2026-12-15T22:10:43.217594Z
 ---
 
 # Board view sorting

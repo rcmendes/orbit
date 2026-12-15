@@ -1,6 +1,6 @@
 ---
 title: Redesign board issue preview and expanded issue modal
-status: in_review
+status: in_progress
 key: ORBIT-237
 type: task
 priority: medium
@@ -10,6 +10,9 @@ checkpoint:
   progress: Implemented approved compact preview and full issue modal; single Move CTA, overview fallback, section navigation, responsive focus restoration, live data, docs, and 0.20.0 bump. Commit a6a3cae. All Board browser scripts passed across suite + isolated toolbar retry; 25 board_view tests passed.
   next: Create PR and retain worktree for review.
 repository: orbit
+assignee:
+  name: codex
+  kind: agent
 reporter: rodrigomendes
 properties:
   evidence:
@@ -24,11 +27,16 @@ properties:
       note: PR https://github.com/rcmendes/orbit/pull/84. Approved redesign implemented; version 0.20.0 and docs included. All Board browser scripts passed (toolbar isolated retry), 25 board_view tests passed, build/syntax/version/diff checks passed. Light/dark screenshots inspected. Worktree retained for review. Full repository suite and manual screen-reader use not checked.
   orbit:
     review:
+      reason: 'User verification: strengthen Markdown section headings and replace sub-issue dots with status icons.'
+      reviewed_at: 2026-12-15T14:24:22.803312+00:00
+      reviewed_by: codex
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-12-15T14:19:09.543398+00:00
       submitted_by: codex
       submitted_kind: agent
+      verdict: request-changes
 created_at: 2026-12-15T12:38:43.699854Z
-updated_at: 2026-12-15T14:19:09.543398Z
+updated_at: 2026-12-15T14:24:22.803312Z
 ---
 

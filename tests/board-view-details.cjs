@@ -8,6 +8,12 @@ withBoard(async ({ page, orbit, url }) => {
   const issue = orbit('add', 'Details fixture', '--body', body);
   for (let n = 1; n <= 5; n++) orbit('comment', 'add', issue.id, '--body', `Comment ${n}`, '--by', 'tester');
   const child = orbit('add', 'Child fixture', '--parent', issue.id, '--body', 'Child context.');
+  const doneChild = orbit('add', 'Completed child', '--parent', issue.id);
+  orbit('done', doneChild.id, '--by', 'tester');
+  const activeChild = orbit('add', 'Active child', '--parent', issue.id);
+  orbit('assign', activeChild.id, '--to', 'tester');
+  const canceledChild = orbit('add', 'Canceled child', '--parent', issue.id);
+  orbit('cancel', canceledChild.id, '--by', 'tester');
   const linked = orbit('add', 'Related fixture', '--body', 'Related context.');
   orbit('link', 'add', issue.id, '--to', linked.id);
   let fail = true;
@@ -34,6 +40,13 @@ withBoard(async ({ page, orbit, url }) => {
   await modal.locator('.md input[type=checkbox]').waitFor();
   await page.screenshot({ path: '/private/tmp/orbit237-expanded-light.png' });
   assert.equal(await modal.locator('.comment').count(), 5);
+  for (const [id, category] of [[child.id, 'todo'], [doneChild.id, 'done'], [activeChild.id, 'active'], [canceledChild.id, 'canceled']]) {
+    const glyph = modal.locator(`[data-act="sub-${id}"] svg.sub-status`);
+    assert.equal(await glyph.getAttribute('data-status'), category);
+    assert.equal(await glyph.getAttribute('aria-hidden'), 'true');
+    assert.equal(await glyph.locator('path').count(), category === 'todo' ? 0 : 1);
+    assert(await modal.locator(`[data-act="sub-${id}"] small`).innerText());
+  }
   assert.match(await modal.innerText(), /As a reviewer/);
   assert.match(await modal.locator('.issuerail').innerText(), /Properties|Related fixture/);
   await modal.evaluate(el => el.scrollTop = 400);

@@ -2,7 +2,17 @@ const assert = require('node:assert/strict');
 const { withBoard } = require('../scripts/board-view-test.cjs');
 
 withBoard(async ({ page, orbit, url }) => {
-  const body = `## Acceptance Criteria
+  const body = `## Problem Statement
+
+Make section headings readable.
+
+## User Stories
+
+### Reviewer story
+
+Keep the heading hierarchy.
+
+## Acceptance Criteria
 
 - [ ] Pending **bold** and *italic*
 - [x] Complete with ~~obsolete~~ text
@@ -56,6 +66,17 @@ __Strong__ and _emphasis_ and snake_case_name and [**safe link**](https://exampl
   }
   await page.locator('#issue .md input[type=checkbox]').first().waitFor();
   await check(page.locator('#issue .md'));
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    const styles = await page.locator('#issue .md').evaluate(md => {
+      const heading = text => [...md.querySelectorAll('h3,h4,h5,h6')].find(el => el.textContent === text);
+      const pick = el => { const s = getComputedStyle(el); return { size: parseFloat(s.fontSize), color: s.color, weight: s.fontWeight }; };
+      return { problem: pick(heading('Problem Statement')), stories: pick(heading('User Stories')), story: pick(heading('Reviewer story')), body: pick(md.querySelector('p')) };
+    });
+    assert.deepEqual(styles.problem, styles.stories, 'Peer sections have identical typography');
+    assert(styles.problem.size > styles.story.size && styles.story.size > styles.body.size);
+    assert.equal(styles.problem.weight, '600');
+  }
   await page.setViewportSize({ width: 375, height: 812 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log('Board Markdown checks passed');

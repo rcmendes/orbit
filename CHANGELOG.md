@@ -2,6 +2,8 @@
 
 ## 0.20.0 - Unreleased
 
+- Description headings have a clear type hierarchy, and sub-issue rows use status icons (including a check for completed work) alongside status text.
+
 - Board Issue details use a compact overview before User stories, with **See more** opening a complete Issue modal containing the full description, sub-issues, comments, properties, and relationships. Compact navigation rows jump into the modal; narrow screens use a full-screen sheet.
 - Move actions live in the Issue header menu; the repeated Move section and duplicate metadata/badges are removed. Claim timing stays with the assignee, while attention and next-step text share one contextual section.
 

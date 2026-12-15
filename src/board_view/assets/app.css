@@ -423,3 +423,15 @@ dialog.issue::backdrop { background: rgba(8,12,18,.76); }
   .issueprops dt { margin-top: 5px; }
   .issuenarrative { padding: 0 24px 40px; }
 }
+
+/* Description headings must not inherit the pane's small, muted section-label style. */
+.detail .md :is(h3, h4, h5, h6) { color: var(--ink); font-weight: 600; line-height: 1.35; margin: 24px 0 12px; }
+.detail .md h3 { font-size: 22px; }
+.detail .md h4 { font-size: 20px; }
+.detail .md h5 { font-size: 17px; }
+.detail .md h6 { font-size: 15px; }
+.detail .md > :first-child { margin-top: 0; }
+.subissues button { grid-template-columns: 18px minmax(0, 1fr); }
+.sub-status { color: var(--ink-3); }
+.sub-status.done { color: var(--live); }
+.sub-status.active { color: var(--accent); }

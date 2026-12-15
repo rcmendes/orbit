@@ -561,10 +561,18 @@ function attentionEl(i) {
   return h("section", { class: "attention" }, h("h4", {}, reasons.length ? "Needs attention" : "Next step"),
     reasons.map(reason => h("p", {}, reason)), next && !reasons.includes(next) ? h("p", {}, next) : null);
 }
+function subIssueGlyph(i) {
+  const category = catOf(i.status);
+  return h("svg:svg", { class: `sub-status ${category}`, "data-status": category, width: 18, height: 18, viewBox: "0 0 20 20", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.6 },
+    h("svg:circle", { cx: 10, cy: 10, r: 7.5, fill: category === "done" ? "currentColor" : "none" }),
+    category === "done" ? h("svg:path", { d: "m6.5 10 2.3 2.5 4.8-5", stroke: "var(--surface)", "stroke-linecap": "round", "stroke-linejoin": "round" })
+      : category === "canceled" ? h("svg:path", { d: "m7 7 6 6m0-6-6 6", "stroke-linecap": "round" })
+      : category === "active" ? h("svg:path", { d: "M10 5a5 5 0 0 1 0 10Z", fill: "currentColor", stroke: "none" }) : null);
+}
 function subIssuesEl(i) {
   const subs = subsOf(i);
   return subs.length ? h("section", { id: "issue-subs", tabindex: -1 }, h("h4", {}, `Sub-issues (${subs.length})`), h("div", { class: "moves subissues" }, subs.map(s =>
-    h("button", { "data-act": `sub-${s.id}`, onclick: () => select(s.id) }, h("span", { class: "dot", style: dotStyle(catOf(s.status)) }), `${s.key} ${s.title}`, h("small", {}, label(s.status)))))) : null;
+    h("button", { "data-act": `sub-${s.id}`, onclick: () => select(s.id) }, subIssueGlyph(s), `${s.key} ${s.title}`, h("small", {}, label(s.status)))))) : null;
 }
 function detailEl(i, extra, pfx = "q") {
   return h("div", { class: "detail preview" }, detailHead(i, extra, pfx), detailProps(i), attentionEl(i),

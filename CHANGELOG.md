@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 - Unreleased
+
+- Board Issue details use a compact overview before User stories, with **See more** opening a complete Issue modal containing the full description, sub-issues, comments, properties, and relationships. Compact navigation rows jump into the modal; narrow screens use a full-screen sheet.
+- Move actions live in the Issue header menu; the repeated Move section and duplicate metadata/badges are removed. Claim timing stays with the assignee, while attention and next-step text share one contextual section.
+
 ## 0.19.3 - Unreleased
 
 - Board details offer retry for failed description/comment loads and access to all comments. Wider panes, wrapping linked titles, a sticky header with Move/Close controls, grouped secondary metadata, and earlier checkpoints improve reading and navigation in Columns and Queue.

@@ -33,8 +33,7 @@ __Strong__ and _emphasis_ and snake_case_name and [**safe link**](https://exampl
   const issue = orbit('add', 'Markdown fixture', '--body', body);
   const target = new URL(url); target.searchParams.set('issue', issue.id);
   await page.goto(target.href);
-  const pane = page.locator('#drawer .md');
-  await pane.locator('input[type=checkbox]').first().waitFor();
+  await page.getByRole('button', { name: 'See more' }).click();
   async function check(md) {
     assert.equal(await md.locator('input[type=checkbox]').count(), 4);
     assert.equal(await md.locator('input:checked').count(), 2);
@@ -55,9 +54,8 @@ __Strong__ and _emphasis_ and snake_case_name and [**safe link**](https://exampl
     assert.match(await md.locator('pre code').innerText(), /- \[ \] code/);
     assert.equal(await page.evaluate(() => window.markdownInjected), undefined);
   }
-  await check(pane);
-  await page.getByRole('button', { name: 'Expand description' }).click();
-  await check(page.locator('#dlg .md'));
+  await page.locator('#issue .md input[type=checkbox]').first().waitFor();
+  await check(page.locator('#issue .md'));
   await page.setViewportSize({ width: 375, height: 812 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log('Board Markdown checks passed');

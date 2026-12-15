@@ -55,7 +55,7 @@ Type, Repository, and Epic filters.
 **Two layouts.** A prototype compared three layouts; two were kept. **Columns**
 is the kanban described above. **Queue** groups the same Issues into Needs
 attention, In progress, Up next, Pending, Backlog, and Closed recently, with a detail pane beside the
-list and keyboard moves. A switch in the
+list and keyboard moves. Both layouts use compact previews with an introductory Overview and **See more** opening a full Issue modal (full-screen on narrow screens). The modal contains the complete description, sub-issues, comments, properties, and relationships; a single header **Move…** menu supplies workflow actions. A switch in the
 header changes layout, and the browser remembers the choice. Both layouts share
 the filters, including one by Assignee. A swimlane layout (one row per Assignee)
 was rejected: the Assignee filter covers that need with less screen.

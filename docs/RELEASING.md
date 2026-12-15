@@ -132,9 +132,9 @@ Both scripts run in a temporary Git repository with a temporary `HOME`/`USERPROF
 The GitHub Remote Tracker adapter (ADR 0018) is always compiled in; there is no
 `github-provider` feature to keep in `[features].default`, so cargo-dist
 archives, installers, and the binary bundled by npm all include it. CI still
-checks the public CLI help in the archived binaries. Do not bump the package version as part
-of feature integration; the release owner chooses the tag/version when cutting
-the release.
+checks the public CLI help in the archived binaries. Feature integration PRs must
+bump the package version and update the lockfile and changelog as described above.
+The release owner chooses when to tag and publish that version.
 
 ## npm notes
 

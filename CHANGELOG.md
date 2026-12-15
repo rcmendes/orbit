@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.3 - Unreleased
+
+- Board details offer retry for failed description/comment loads and access to all comments. Wider panes, wrapping linked titles, a sticky header with Move/Close controls, grouped secondary metadata, and earlier checkpoints improve reading and navigation in Columns and Queue.
+
 ## 0.19.2 - Unreleased
 
 - Board view keeps Collapse empty lanes, Group into decks, and keyboard shortcut help visible beside Filters, with wrapping on narrow screens. Queue explains that the disabled view preferences are available in Columns layout.

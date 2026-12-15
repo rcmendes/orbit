@@ -1486,7 +1486,7 @@ active drop over a lease-free Assignee, always after that server-side check,
 ↑/↓ move between Issues, ←/→ move between columns in Columns, Enter opens one, `m` opens the move menu,
 Esc closes, and `?` shows the shortcut sheet. Stop with Ctrl-C.
 
-The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search, **Filters**, **Collapse empty lanes**, **Group into decks**, **Sort**, and keyboard shortcuts (**?**) stay visible at every width. The view preferences and shortcuts sit beside Filters on desktop and wrap as needed on narrow screens. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
+The header shows the run folder beside Orbit, a compact Live indicator, readiness counters, layout, and actor identity. Search, **Filters**, **Collapse empty lanes**, **Group into decks**, **Sort by**, **Order**, and keyboard shortcuts (**?**) stay visible at every width. The view preferences and shortcuts sit beside Filters on desktop and wrap as needed on narrow screens. In Queue, the disabled view preferences show “Available in Columns layout.” **Filters** starts closed and reveals Type, Assignee, Repository, Epic, completed window, Counter details, and the full run-folder path. The button shows the number of active filters; **Clear filters** remains reachable when the panel closes. Counter details opens an overlay on desktop and expands inline on narrow screens. The Live indicator exposes its last-sync time on hover; offline errors remain visible.
 
 The primary counters are **Ready for agents**, **Ready for a human**,
 **Active** (any active-category Status), and **Needs attention** (needs a human,
@@ -1545,27 +1545,35 @@ carries a "Not ready" line. Clicking a card or pressing Enter on it opens Issue 
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 
-The Columns **Sort** control offers **Default**, **Priority**, **Issue key
-(ascending)**, **Newest created**, **Oldest created**, **Recently updated**, and
-**Title A–Z** (ignoring case).
-Issue key sorts visible Project keys numerically (`ISSUES-2` before `ISSUES-10`),
-falling back to Issue ID when no key exists. Default preserves the existing
-order, including Epic precedence. Explicit sorts
-position groups by their Parent and sort children within each group; Deck
-membership stays unchanged. Priority uses the Board's configured priority order,
-most important first. Equal values use Issue key ascending; missing dates sort
-last in both directions. Refreshed data immediately applies the selected sort.
-Queue retains the selection but keeps its own ordering; Sort is disabled there.
+Columns has adjacent **Sort by** and **Order** controls. Choose Default,
+Priority, Issue key, Created, Updated, or Title, then **Ascending** or
+**Descending**. Every field supports both directions, and changing fields
+retains the chosen direction. Created/Updated ascending means oldest first;
+descending means newest first. Title sorts A–Z or Z–A, ignoring case. Issue key
+sorts visible Project keys numerically (`ISSUES-2` before `ISSUES-10` ascending),
+falling back to Issue ID when no key exists. Priority ascending follows the
+Board's configured order, most important first; descending reverses it.
 
-The sort choice is saved per Board in browser storage for the current origin
-(host and port). Use a fixed `--port` to reuse it across server restarts. An
-explicit `sort` URL parameter overrides the saved choice; an absent parameter
-uses the saved choice, then Default, and an invalid parameter uses Default.
-The touch Sort control uses 16px text and a target at least 44px high.
-Choosing a sort saves the preference; opening a shared URL or using Back/Forward
-does not overwrite it.
+Default ascending preserves the existing order, including Epic precedence.
+Default descending reverses the existing priority order while retaining Epic
+precedence. Explicit fields position groups by their Parent and sort children
+within each group; Deck membership stays unchanged. Equal values use Issue key
+ascending in both directions; missing dates always sort last. Refreshed data
+immediately applies the selection. Queue retains both choices but keeps its own
+ordering; both controls are disabled there with a Columns-only hint.
 
-The URL preserves layout, sort, search, Type, Assignee, Repository, Epic, counter filter,
+The field and direction are saved together per Board in browser storage for the
+current origin (host and port). Use a fixed `--port` to reuse them across server
+restarts. URLs carry `sort` and `order=asc|desc`; an explicit URL sort overrides
+the saved choice. An absent sort uses the saved choice, then Default ascending;
+an invalid sort uses Default. Old Newest created/Oldest created choices and
+saved preferences restore as Created descending/ascending. Missing or invalid
+directions default to descending for Created/Updated and ascending otherwise.
+Choosing either control saves the pair; shared URLs and Back/Forward restore
+both controls without overwriting the saved preference. Both touch controls
+use 16px text and targets at least 44px high.
+
+The URL preserves layout, sort field and direction, search, Type, Assignee, Repository, Epic, counter filter,
 completed window (including custom dates), completed-work reveal, and selected Issue.
 Reload and browser Back/Forward restore that view. Explicit view changes add history
 entries; search typing replaces the current entry. Invalid or stale filter/Issue

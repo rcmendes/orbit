@@ -9,17 +9,21 @@ the snapshot API for Board identity and configured priority metadata.
 Sorting helps the viewer choose the next Issue within each Columns lane. Column
 order and Issue Statuses stay unchanged. Queue keeps its existing ordering.
 
-The sort control offers:
+Sorting uses two adjacent, visibly labelled native controls: **Sort by** and
+**Order**. Every field supports Ascending and Descending. Changing the field
+retains the chosen direction.
 
-| Choice | Order |
-| --- | --- |
-| Default | Existing ordering, including Epic precedence |
-| Priority | Board-configured priority order, most important first |
-| Issue key (ascending) | Visible Project key in numeric ascending order (ISSUES-2 before ISSUES-10); falls back to Issue ID when no key exists |
-| Newest created | Creation time descending |
-| Oldest created | Creation time ascending |
-| Recently updated | Update time descending |
-| Title A–Z | Title ascending, ignoring case |
+| Field | Ascending | Descending |
+| --- | --- | --- |
+| Default | Existing priority order, with Epic precedence | Reverse existing priority order, with Epic precedence |
+| Priority | Board-configured order, most important first | Reverse Board-configured order |
+| Issue key | Numeric ascending visible Project key (ISSUES-2 before ISSUES-10) | Numeric descending visible Project key |
+| Created | Oldest first | Newest first |
+| Updated | Oldest update first | Newest update first |
+| Title | A–Z, ignoring case | Z–A, ignoring case |
+
+Issues without a Project key use their Issue ID. Equal values retain Issue key
+ascending as their tie-breaker in both directions.
 
 Explicit sorts preserve existing Parent/descendant groups. Groups sort by their
 Parent; children sort within their group. Explicit sorts give Epics no special
@@ -30,10 +34,15 @@ Equal values use Issue key ascending as a deterministic tie-breaker. Missing
 dates sort last in either direction. Priority follows the Board's configured
 order rather than assuming the standard priority names.
 
-The selected sort persists per Board in the browser and appears in shared URLs.
+The selected field and direction persist together per Board in the browser and
+appear in shared URLs as `sort` and `order=asc|desc`.
 An explicit URL selection overrides the saved preference. Without a URL
 selection, use the saved preference, then Default. An invalid URL selection
-uses Default. Queue retains the selection for a return to Columns.
+uses Default. Queue retains both selections for a return to Columns. Old
+`newest` and `oldest` links/preferences map to Created descending/ascending.
+Links without direction use descending for Created/Updated and ascending for
+other fields. Invalid directions follow the same defaults. A fresh Board uses
+Default ascending.
 
 Refreshed data immediately reorders cards under the selected sort. Updating an
 Issue can move it to the top under Recently updated, subject to Parent grouping.
@@ -65,8 +74,11 @@ The Sort control has a visible label and 2px keyboard focus ring, stays within
 the viewport, and is disabled with a Columns-only hint in Queue. Measured text
 contrast is 6.83:1 in light mode and 8.81:1 in dark mode. Touch targets are 44px
 high. Increased the touch select text from 13px to 16px to avoid small-input
-zoom on mobile browsers. The new option spells out ascending direction and
-uses the visible Project key, in numeric order, as confirmed by the user.
+zoom on mobile browsers. The Issue key option uses the visible Project key, in numeric order, as
+confirmed by the user. The follow-up design separates field from direction
+with two visible labels, instead of duplicating date choices or adding twelve
+combined menu entries. Both controls use native keyboard interaction and share
+the Queue-disabled hint. The pair stays together when the toolbar wraps.
 
 Validation uses Chromium desktop and touch emulation; native Safari, physical
 devices, and screen-reader speech were not tested. Review scope is the sorting

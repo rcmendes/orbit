@@ -22,7 +22,10 @@
     <button class="btn" id="clearfilters" hidden>Clear filters</button>
     <label class="deckswitch"><input type="checkbox" id="collapseempty" aria-describedby="viewoptionshint"> Collapse empty lanes</label>
     <label class="deckswitch" id="deckswitch"><input type="checkbox" id="decks" aria-describedby="viewoptionshint"> Group into decks</label>
-    <label>Sort <select id="sort" aria-describedby="viewoptionshint"></select></label>
+    <div class="sorting" role="group" aria-label="Sorting">
+      <label for="sort">Sort by<select id="sort" aria-describedby="viewoptionshint"></select></label>
+      <label for="sortorder">Order<select id="sortorder" aria-label="Sort direction" aria-describedby="viewoptionshint"><option value="asc">↑ Ascending</option><option value="desc">↓ Descending</option></select></label>
+    </div>
     <span id="viewoptionshint" hidden>Available in Columns layout</span>
     <button class="btn ghost" id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
     <div class="secondary" id="secondary" hidden>

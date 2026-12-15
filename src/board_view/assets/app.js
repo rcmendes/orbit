@@ -39,7 +39,7 @@ function forgetToken() {
 
 // ---------- constants ----------
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
-const SORTS = { default: "Default", priority: "Priority", key: "Issue key (ascending)", newest: "Newest created", oldest: "Oldest created", updated: "Recently updated", title: "Title A–Z" };
+const SORTS = { default: "Default", priority: "Priority", key: "Issue key", created: "Created", updated: "Updated", title: "Title" };
 const POLL_MS = 3000;
 const QUEUE_PAGE_SIZE = 50;
 const LEASE_MS = 30 * 60e3;
@@ -63,7 +63,7 @@ function setCollapsed(id, v) {
 // ---------- state ----------
 const S = {
   viewer: "", wf: null, issues: [], byId: new Map(), prios: PRIORITIES, etag: null, error: "",
-  sort: "default", boardId: "",
+  sort: "default", sortOrder: "asc", boardId: "",
   layout: null, q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
   selected: null, showCompleted: false, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
@@ -957,9 +957,9 @@ const byPrio = (a, b) => S.prios.indexOf(a.priority) - S.prios.indexOf(b.priorit
 
 const byKey = (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 function byColumnSort(a, b) {
-  if (S.sort === "default") return byPrio(a, b);
   let order = 0;
-  if (S.sort === "key") order = a.key.localeCompare(b.key, undefined, { numeric: true });
+  if (S.sort === "default") order = S.prios.indexOf(a.priority) - S.prios.indexOf(b.priority);
+  else if (S.sort === "key") order = a.key.localeCompare(b.key, undefined, { numeric: true });
   else if (S.sort === "title") order = a.title.toLowerCase().localeCompare(b.title.toLowerCase());
   else if (S.sort === "priority") {
     const rank = (i) => { const n = S.columnPrios.indexOf(i.priority); return n < 0 ? S.columnPrios.length : n; };
@@ -967,10 +967,10 @@ function byColumnSort(a, b) {
   } else {
     const field = S.sort === "updated" ? "updated_at" : "created_at";
     const x = Date.parse(a[field]), y = Date.parse(b[field]);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) order = Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : 0;
-    else order = S.sort === "oldest" ? x - y : y - x;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return (Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : 0) || byKey(a, b);
+    order = x - y;
   }
-  return order || byKey(a, b);
+  return order * (S.sortOrder === "desc" ? -1 : 1) || byKey(a, b);
 }
 
 // ---------- drag and drop (targets and reasons come from each Issue's `moves`) ----------
@@ -1340,6 +1340,8 @@ function render(flashId) {
   $("collapseempty").disabled = v === "queue";
   $("sort").value = S.sort;
   $("sort").disabled = v === "queue";
+  $("sortorder").value = S.sortOrder;
+  $("sortorder").disabled = v === "queue";
   $("decks").checked = S.decks;
   $("decks").disabled = v === "queue";
   $("viewoptionshint").hidden = v !== "queue";
@@ -1391,9 +1393,10 @@ const URL_FILTERS = { q: "q", type: "type", who: "assignee", repo: "repository",
 function syncUrl(mode = "push") {
   if (restoringUrl || !S.wf) return;
   const u = new URL(location.href);
-  for (const key of [...Object.values(URL_FILTERS), "layout", "sort", "window", "from", "to", "issue", "detail", "completed", "token"]) u.searchParams.delete(key);
+  for (const key of [...Object.values(URL_FILTERS), "layout", "sort", "order", "window", "from", "to", "issue", "detail", "completed", "token"]) u.searchParams.delete(key);
   u.searchParams.set("layout", layout());
   u.searchParams.set("sort", S.sort);
+  u.searchParams.set("order", S.sortOrder);
   for (const [key, param] of Object.entries(URL_FILTERS)) if (S[key]) u.searchParams.set(param, S[key]);
   const custom = S.closedWin && typeof S.closedWin === "object";
   u.searchParams.set("window", custom ? "custom" : cwSpec());
@@ -1414,8 +1417,11 @@ function restoreUrl() {
     closeMenu(false); closeDrawer(false);
     let savedSort;
     try { savedSort = localStorage.getItem(`orbit.sort:${S.boardId}`); } catch {}
-    const sort = p.has("sort") ? p.get("sort") : savedSort;
-    S.sort = Object.hasOwn(SORTS, sort) ? sort : "default";
+    const [savedField, savedOrder] = (savedSort || "").split(":");
+    const sort = p.has("sort") ? p.get("sort") : savedField;
+    const order = p.has("sort") ? p.get("order") : savedOrder;
+    S.sort = sort === "newest" || sort === "oldest" ? "created" : Object.hasOwn(SORTS, sort) ? sort : "default";
+    S.sortOrder = order === "asc" || order === "desc" ? order : ["newest", "created", "updated"].includes(sort) ? "desc" : "asc";
     S.layout = null;
     S.layout = Object.hasOwn(LAYOUTS, p.get("layout")) ? p.get("layout") : layout();
     for (const [key, param] of Object.entries(URL_FILTERS)) S[key] = p.get(param) || "";
@@ -1459,9 +1465,10 @@ $("collapseempty").addEventListener("change", (e) => {
   render();
 });
 $("sort").replaceChildren(...Object.entries(SORTS).map(([value, name]) => h("option", { value }, name)));
-$("sort").addEventListener("change", (e) => {
-  S.sort = e.target.value;
-  try { localStorage.setItem(`orbit.sort:${S.boardId}`, S.sort); } catch {}
+for (const id of ["sort", "sortorder"]) $(id).addEventListener("change", () => {
+  S.sort = $("sort").value;
+  S.sortOrder = $("sortorder").value;
+  try { localStorage.setItem(`orbit.sort:${S.boardId}`, `${S.sort}:${S.sortOrder}`); } catch {}
   viewChanged();
 });
 $("clearfilters").addEventListener("click", clearFilters);

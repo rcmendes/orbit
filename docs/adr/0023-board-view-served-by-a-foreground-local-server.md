@@ -369,20 +369,27 @@ window and opens completed work.
 
 ## Amendment (2026-12-15): Sorting within Columns
 
-Columns offers Default, Priority, Issue key (ascending), Newest created, Oldest created, Recently
-updated, and Title A–Z. Issue key uses numeric ascending order on the visible
-Project key, falling back to Issue ID for Issues without a key. Default retains the prior order and Epic precedence.
-Explicit sorts use their selected field to position groups by their Parent,
-without Epic precedence, and sort children within the existing groups. Grouping
-eligibility and lane membership stay unchanged. Priority uses Board-configured
-order; titles ignore case, ties use Issue key ascending, and absent dates come
-last in either direction. Live refresh immediately reapplies the selection.
+Columns uses adjacent, visibly labelled Sort by and Order controls. Fields are
+Default, Priority, Issue key, Created, Updated, and Title; every field supports
+Ascending and Descending, and changing fields retains direction. Default
+ascending preserves prior priority ordering and Epic precedence; descending
+reverses priority ordering while retaining Epic precedence. Explicit fields
+position groups by their Parent without Epic precedence and sort children
+within existing groups. Grouping eligibility and lanes stay unchanged.
 
-The selection is saved per Board in browser localStorage (within the current
-host/port origin) and included in the URL. An explicit URL sort wins over the
-saved preference; absent uses saved then Default, invalid uses Default. Only
-choosing a sort writes the saved preference. Back/Forward restores the URL.
-Queue disables the control, retains the selection, and keeps its existing order.
+Issue key uses numeric order on the visible Project key, falling back to Issue
+ID. Priority ascending follows Board-configured order, most important first;
+descending reverses it. Date ascending is oldest first, descending newest first.
+Titles ignore case; both directions use Issue key ascending for ties and put
+absent dates last. Live refresh immediately reapplies the selection.
+
+The pair is saved per Board in browser localStorage (within the current
+host/port origin) and included in the URL as sort and order=asc|desc. An explicit
+URL sort wins; absent uses saved then Default ascending, invalid uses Default.
+Legacy newest/oldest choices map to Created descending/ascending. Missing or
+invalid directions use descending for Created/Updated and ascending otherwise.
+Only choosing either control writes the saved preference. Back/Forward restores
+both. Queue disables both controls, retains selections, and keeps its own order.
 The authenticated snapshot supplies Board identity and configured priority order,
 read at server startup alongside the Closed window default; restart the server
 to pick up priority configuration changes.

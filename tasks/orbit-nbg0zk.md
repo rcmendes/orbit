@@ -15,17 +15,18 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-15T21:24:49.724363Z
-  lease_until: 2026-12-15T21:57:28.345206Z
+  lease_until: 2026-12-15T22:30:01.482342Z
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T21:28:24.349299Z
+updated_at: 2026-12-15T22:01:37.814140Z
 ---
 
 # Board view sorting
 
-Issue: ORBIT-240 (`orbit-nbg0zk`). Design decisions approved in the interview;
-awaiting final shared-understanding confirmation before implementation.
+Issue: ORBIT-240 (`orbit-nbg0zk`). Design confirmed; implementation authorized on 2026-12-15.
+Agreed test seams: browser-visible card order, toolbar and URL behavior, and
+the snapshot API for Board identity and configured priority metadata.
 
 ## Agreed behavior
 

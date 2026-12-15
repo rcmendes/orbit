@@ -51,7 +51,7 @@ properties:
       submitted_kind: agent
       verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:17:48.894951Z
+updated_at: 2026-12-15T22:19:11.517807Z
 ---
 
 # Board view sorting
@@ -134,7 +134,8 @@ zoom on mobile browsers. The Issue key option uses the visible Project key, in n
 confirmed by the user. The follow-up design separates field from direction
 with two visible labels, instead of duplicating date choices or adding twelve
 combined menu entries. Both controls use native keyboard interaction and share
-the Queue-disabled hint. The pair stays together when the toolbar wraps.
+the Queue-disabled hint. The accessible name Sort order includes its visible
+Order label for voice control. The pair stays together when the toolbar wraps.
 
 Validation uses Chromium desktop and touch emulation; native Safari, physical
 devices, and screen-reader speech were not tested. Review scope is the sorting

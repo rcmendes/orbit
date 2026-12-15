@@ -17,13 +17,27 @@
     <div class="me" id="me"></div>
   </header>
   <div class="filters" role="search" aria-label="Filters">
-    <span id="query"></span>
-    <button class="btn filtertoggle" id="filtertoggle" aria-expanded="false" aria-controls="secondary">Filters</button>
-    <button class="btn" id="clearfilters" hidden>Clear filters</button>
-    <label class="deckswitch"><input type="checkbox" id="collapseempty" aria-describedby="viewoptionshint"> Collapse empty lanes</label>
-    <label class="deckswitch" id="deckswitch"><input type="checkbox" id="decks" aria-describedby="viewoptionshint"> Group into decks</label>
-    <span id="viewoptionshint" hidden>Available in Columns layout</span>
-    <button class="btn ghost" id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
+    <div class="searchtools">
+      <span id="query"></span>
+      <button class="btn filtertoggle" id="filtertoggle" aria-expanded="false" aria-controls="secondary">Filters</button>
+      <button class="btn" id="clearfilters" hidden>Clear filters</button>
+    </div>
+    <details class="viewoptions" id="viewoptions">
+      <summary class="btn" title="Columns display options">View options</summary>
+      <div class="viewpanel" role="group" aria-label="View options">
+        <label class="deckswitch"><input type="checkbox" id="collapseempty" aria-describedby="viewoptionshint"> Collapse empty lanes</label>
+        <label class="deckswitch" id="deckswitch"><input type="checkbox" id="decks" aria-describedby="viewoptionshint"> Group into decks</label>
+        <p>Board order keeps Epic groups first, then sorts by priority.</p>
+      </div>
+    </details>
+    <div class="sorttools">
+      <div class="sorting" role="group" aria-label="Sorting">
+        <label for="sort">Sort by<select id="sort" aria-describedby="viewoptionshint"></select></label>
+        <label for="sortorder">Order<select id="sortorder" aria-label="Sort order" aria-describedby="viewoptionshint"><option value="asc">↑ Ascending</option><option value="desc">↓ Descending</option></select></label>
+      </div>
+      <span id="viewoptionshint" hidden>Available in Columns layout</span>
+    </div>
+    <button class="btn" id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
     <div class="secondary" id="secondary" hidden>
       <div class="runinfo"><span>Run folder</span><span class="path"><span dir="ltr" id="runPath"></span></span></div>
       <details class="counterdetails"><summary>Counter details</summary><div class="pulse" id="pulse"></div></details>

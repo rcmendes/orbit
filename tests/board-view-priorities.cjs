@@ -24,7 +24,9 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(await page.locator('#secondary').isVisible(), false);
   assert(await page.locator('#stage').evaluate(el => el.getBoundingClientRect().top < 130));
   await page.getByRole('button', { name: /^Filters/ }).click();
+  await page.locator('#viewoptions summary').click();
   await page.getByRole('checkbox', { name: 'Collapse empty lanes', exact: true }).check();
+  await page.keyboard.press('Escape');
   assert(await page.locator('[data-drop="backlog"]').evaluate(el => el.classList.contains('collapsed')));
   assert.equal(await page.locator('[data-drop="backlog"]').getAttribute('data-drop'), 'backlog');
   await page.getByRole('button', { name: 'Backlog, 0 Issues, show', exact: true }).click();

@@ -20,7 +20,9 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(await epicCard.locator('.notready').count(), 0);
 
   // Deck disclosure never competes with opening the Parent's details.
+  await page.locator('#viewoptions summary').click();
   await page.getByRole('checkbox', { name: 'Group into decks' }).check();
+  await page.keyboard.press('Escape');
   const control = page.locator(`[data-deck="${epic.id}"]`);
   assert.equal(await control.getAttribute('aria-expanded'), 'false');
   assert.equal(await epicCard.locator('> button.deckcount').count(), 1);

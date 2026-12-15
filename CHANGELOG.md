@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.0 - Unreleased
+
+- Board Columns support ascending and descending sorting by Board order, configured Priority, numeric Issue key, Created, Updated, and Title. Parent groups stay together; sort choices persist per Board and restore through URLs and browser history.
+- The Board toolbar groups search and filtering, moves display preferences into View options, and provides contextual sort directions and a bordered keyboard-shortcuts button. Desktop controls align; phone and tablet layouts keep controls and open preferences within the viewport.
+
 ## 0.20.1 - Unreleased
 
 - The Board details Overview shows the description's first section instead of looking for a User stories heading. An Issue's `overview` Property (`{"sections": [...]}`) names other sections to show, in order, within the 200-word preview.

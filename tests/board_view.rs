@@ -644,6 +644,33 @@ fn snapshot_carries_closed_window() {
 }
 
 #[test]
+fn snapshot_carries_board_identity_and_configured_priority_order() {
+    let repo = repo_with_issue();
+    let path = repo.board_path().join("config.toml");
+    let config = std::fs::read_to_string(&path).unwrap();
+    let mut config: toml::Value = toml::from_str(&config).unwrap();
+    config["board"]["priorities"] =
+        toml::Value::try_from(vec!["low", "medium", "high", "highest"]).unwrap();
+    std::fs::write(path, toml::to_string(&config).unwrap()).unwrap();
+    let server = start(&repo);
+    let (status, _, body) = api(&server, "/api/snapshot", &[]);
+    assert_eq!(status, 200, "{body}");
+    let snapshot: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(
+        snapshot["priorities"],
+        serde_json::json!(["low", "medium", "high", "highest"])
+    );
+    assert_eq!(
+        snapshot["board_id"],
+        repo.board_path()
+            .canonicalize()
+            .unwrap()
+            .to_string_lossy()
+            .as_ref()
+    );
+}
+
+#[test]
 fn snapshot_carries_server_columns() {
     let repo = repo_with_issue();
     let server = start(&repo);

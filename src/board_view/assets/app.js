@@ -39,6 +39,12 @@ function forgetToken() {
 
 // ---------- constants ----------
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
+const SORTS = { default: "Board order", priority: "Priority", key: "Issue key", created: "Created", updated: "Updated", title: "Title" };
+const SORT_DIRECTIONS = {
+  default: ["Priority", "Reverse priority"], priority: ["Highest first", "Lowest first"],
+  key: ["1–9", "9–1"], created: ["Oldest first", "Newest first"],
+  updated: ["Oldest first", "Newest first"], title: ["A–Z", "Z–A"],
+};
 const POLL_MS = 3000;
 const QUEUE_PAGE_SIZE = 50;
 const LEASE_MS = 30 * 60e3;
@@ -62,6 +68,7 @@ function setCollapsed(id, v) {
 // ---------- state ----------
 const S = {
   viewer: "", wf: null, issues: [], byId: new Map(), prios: PRIORITIES, etag: null, error: "",
+  sort: "default", sortOrder: "asc", boardId: "",
   layout: null, q: "", type: "", repo: "", who: "", epic: "", pulse: "", closedWin: null, teamCw: "14d",
   selected: null, showCompleted: false, collapsed: loadCollapsed(), bodies: new Map(), writing: false, writeId: null, polling: false,
   opener: null, drawerSig: "", bannerSig: "", syncedAt: null, offlineSince: null,
@@ -153,6 +160,8 @@ function setData(d) {
   S.viewer = d.viewer; S.wf = d.workflow; S.columns = d.columns || []; S.issues = d.issues || [];
   for (const i of S.issues) i.key = i.key || i.id; // Boards without a project key
   S.byId = new Map(S.issues.map((i) => [i.id, i]));
+  S.boardId = d.board_id;
+  S.columnPrios = d.priorities || PRIORITIES;
   S.prios = [...PRIORITIES];
   for (const i of S.issues) if (!S.prios.includes(i.priority)) S.prios.push(i.priority);
 }
@@ -397,10 +406,11 @@ function moveMenu(i, anchor) {
   menuEl.style.left = `${Math.max(8, left)}px`;
   (menuEl.querySelector('button:not([aria-disabled="true"])') || menuEl.querySelector("button"))?.focus();
 }
-document.addEventListener("click", (e) => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest("[data-menu]")) closeMenu(false); });
+document.addEventListener("click", (e) => { if (!$("viewoptions").contains(e.target)) $("viewoptions").open = false; if (menuEl && !menuEl.contains(e.target) && !e.target.closest("[data-menu]")) closeMenu(false); });
 document.addEventListener("keydown", (e) => {
   if ($("dlg").open || ($("issue").open && !menuEl)) return; // Native dialogs handle their own Esc.
   if (e.key === "Escape") {
+    if ($("viewoptions").open) { $("viewoptions").open = false; $("viewoptions").querySelector("summary").focus(); return; }
     if (menuEl) { closeMenu(); return; }
     if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
   }
@@ -951,6 +961,24 @@ const PULSES = {
 };
 const byPrio = (a, b) => S.prios.indexOf(a.priority) - S.prios.indexOf(b.priority) || (a.key < b.key ? -1 : 1);
 
+const byKey = (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+function byColumnSort(a, b) {
+  let order = 0;
+  if (S.sort === "default") order = S.prios.indexOf(a.priority) - S.prios.indexOf(b.priority);
+  else if (S.sort === "key") order = a.key.localeCompare(b.key, undefined, { numeric: true });
+  else if (S.sort === "title") order = a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+  else if (S.sort === "priority") {
+    const rank = (i) => { const n = S.columnPrios.indexOf(i.priority); return n < 0 ? S.columnPrios.length : n; };
+    order = rank(a) - rank(b);
+  } else {
+    const field = S.sort === "updated" ? "updated_at" : "created_at";
+    const x = Date.parse(a[field]), y = Date.parse(b[field]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return (Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : 0) || byKey(a, b);
+    order = x - y;
+  }
+  return order * (S.sortOrder === "desc" ? -1 : 1) || byKey(a, b);
+}
+
 // ---------- drag and drop (targets and reasons come from each Issue's `moves`) ----------
 let dragId = null;
 function dragStart(e, i) {
@@ -1081,18 +1109,20 @@ function deckEl({ top, members }, col, forceOpen = false) {
     human.length ? h("div", { class: "humanbar" }, `Needs a human: ${human.map((i) => i.key).join(", ")}`) : null,
     stale.length ? h("div", { class: "claimbar stale" }, `Stale: ${stale.map((i) => i.key).join(", ")}`) : null);
 }
-// One lane's cells: epic cards lead their lane. With Decks off, only epics pile their same-lane descendants, always spread; everything else stays flat.
+// Default keeps Epic anchors first; explicit sorts position groups by their Parent.
 function columnCells(items, col) {
   if (S.decks) return deckSlots(items)
-    .sort((a, b) => (b.top.type === "epic") - (a.top.type === "epic"))
+    .sort((a, b) => S.sort === "default" ? (b.top.type === "epic") - (a.top.type === "epic") : byColumnSort(a.top, b.top))
     .map((s) => deckEl(s, col));
   const slots = deckSlots(items).filter((s) => s.top.type === "epic");
   const piled = new Set(slots.flatMap((s) => [s.top.id, ...s.members.map((m) => m.i.id)]));
-  return [...slots.map((s) => deckEl(s, col, true)), ...items.filter((i) => !piled.has(i.id)).map((i) => cardEl(i, col))];
+  const cells = [...slots, ...items.filter((i) => !piled.has(i.id)).map((top) => ({ top, members: [] }))];
+  if (S.sort !== "default") cells.sort((a, b) => byColumnSort(a.top, b.top));
+  return cells.map((s) => deckEl(s, col, true));
 }
 function renderColumns(stage, list) {
   const cols = columns().map((col) => {
-    const items = list.filter((i) => i.column === col.id).sort(byPrio);
+    const items = list.filter((i) => i.column === col.id).sort(byColumnSort);
     const style = { "--c": col.color };
     const autoCollapsed = S.collapseEmpty && !items.length && !S.expandedEmpty.has(col.id);
     if (isCollapsed(col.id) || autoCollapsed) {
@@ -1108,8 +1138,6 @@ function renderColumns(stage, list) {
         h("button", { class: "btn ghost push lanehide", "aria-label": `Hide ${col.name} lane`, onclick: () => { setCollapsed(col.id, true); render(); document.querySelector(`[data-drop="${CSS.escape(col.id)}"] .colbtn`)?.focus(); } }, "Hide")),
       col.id === "ready" ? h("p", { class: "readiness" }, `${items.filter(readyForAgents).length} ready for agents · ${items.filter(readyForHuman).length} ready for a human`) : null,
       h("p", { class: "why" }, idle),
-      // Epic deck tops lead the lane: they read as section anchors, not queue items. (Stable sort keeps byPrio inside each group.)
-      // Epics render as decks even when the Decks toggle is off; other cards keep their flat order.
       h("div", { class: "list" }, columnCells(items, col), col.id === "done" ? olderFooter() : null)), col.id);
     zone.dataset.idle = idle;
     return zone;
@@ -1316,6 +1344,16 @@ function render(flashId) {
   $("layout").replaceChildren(...Object.entries(LAYOUTS).map(([k, name]) => h("button", { role: "radio", "aria-checked": String(k === v), onclick: () => setLayout(k) }, name)));
   $("collapseempty").checked = S.collapseEmpty;
   $("collapseempty").disabled = v === "queue";
+  $("sort").value = S.sort;
+  $("sort").title = S.sort === "default" ? "Board order keeps Epic groups first, then sorts by priority." : "";
+  [...$("sortorder").options].forEach((option, n) => {
+    const text = `${n ? "↓ Desc" : "↑ Asc"} · ${SORT_DIRECTIONS[S.sort][n]}`;
+    if (option.textContent !== text) option.textContent = text;
+    option.title = `${n ? "Descending" : "Ascending"}: ${SORT_DIRECTIONS[S.sort][n]}`;
+  });
+  $("sort").disabled = v === "queue";
+  $("sortorder").value = S.sortOrder;
+  $("sortorder").disabled = v === "queue";
   $("decks").checked = S.decks;
   $("decks").disabled = v === "queue";
   $("viewoptionshint").hidden = v !== "queue";
@@ -1367,8 +1405,10 @@ const URL_FILTERS = { q: "q", type: "type", who: "assignee", repo: "repository",
 function syncUrl(mode = "push") {
   if (restoringUrl || !S.wf) return;
   const u = new URL(location.href);
-  for (const key of [...Object.values(URL_FILTERS), "layout", "window", "from", "to", "issue", "detail", "completed", "token"]) u.searchParams.delete(key);
+  for (const key of [...Object.values(URL_FILTERS), "layout", "sort", "order", "window", "from", "to", "issue", "detail", "completed", "token"]) u.searchParams.delete(key);
   u.searchParams.set("layout", layout());
+  u.searchParams.set("sort", S.sort);
+  u.searchParams.set("order", S.sortOrder);
   for (const [key, param] of Object.entries(URL_FILTERS)) if (S[key]) u.searchParams.set(param, S[key]);
   const custom = S.closedWin && typeof S.closedWin === "object";
   u.searchParams.set("window", custom ? "custom" : cwSpec());
@@ -1387,6 +1427,13 @@ function restoreUrl() {
   try {
     const p = new URLSearchParams(location.search);
     closeMenu(false); closeDrawer(false);
+    let savedSort;
+    try { savedSort = localStorage.getItem(`orbit.sort:${S.boardId}`); } catch {}
+    const [savedField, savedOrder] = (savedSort || "").split(":");
+    const sort = p.has("sort") ? p.get("sort") : savedField;
+    const order = p.has("sort") ? p.get("order") : savedOrder;
+    S.sort = sort === "newest" || sort === "oldest" ? "created" : Object.hasOwn(SORTS, sort) ? sort : "default";
+    S.sortOrder = order === "asc" || order === "desc" ? order : ["newest", "created", "updated"].includes(sort) ? "desc" : "asc";
     S.layout = null;
     S.layout = Object.hasOwn(LAYOUTS, p.get("layout")) ? p.get("layout") : layout();
     for (const [key, param] of Object.entries(URL_FILTERS)) S[key] = p.get(param) || "";
@@ -1422,12 +1469,22 @@ function setFilterDisclosure(open) {
   $("filtertoggle").setAttribute("aria-expanded", String(open));
 }
 setFilterDisclosure(false);
+$("viewoptions").addEventListener("focusout", (e) => {
+  if (e.relatedTarget && !$("viewoptions").contains(e.relatedTarget)) $("viewoptions").open = false;
+});
 $("filtertoggle").addEventListener("click", () => setFilterDisclosure($("secondary").hidden));
 $("collapseempty").addEventListener("change", (e) => {
   S.collapseEmpty = e.target.checked;
   S.expandedEmpty.clear();
   try { localStorage.setItem("orbit.collapseEmpty", S.collapseEmpty ? "1" : "0"); } catch {}
   render();
+});
+$("sort").replaceChildren(...Object.entries(SORTS).map(([value, name]) => h("option", { value }, name)));
+for (const id of ["sort", "sortorder"]) $(id).addEventListener("change", () => {
+  S.sort = $("sort").value;
+  S.sortOrder = $("sortorder").value;
+  try { localStorage.setItem(`orbit.sort:${S.boardId}`, `${S.sort}:${S.sortOrder}`); } catch {}
+  viewChanged();
 });
 $("clearfilters").addEventListener("click", clearFilters);
 $("decks").addEventListener("change", (e) => {

@@ -91,7 +91,8 @@ control, its toolbar placement, and its existing Queue interaction.
 Search and Filters are grouped on the left. Display preferences move into a
 native View options disclosure with outside-click, Escape, and focus-leave dismissal; Escape
 returns focus to its summary. Sorting and a bordered keyboard-help button form
-a distinct group on the right. Desktop inputs and buttons share a 32px height
+a distinct group on the right. The View options panel anchors right on desktop
+and tablet, left on phones, so it remains inside the viewport when open. Desktop inputs and buttons share a 32px height
 and center line. On narrow screens the sort labels sit above their controls,
 and touch controls retain a 44px minimum target.
 

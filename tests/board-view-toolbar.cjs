@@ -75,7 +75,7 @@ withBoard(async ({ page, orbit, url }) => {
   await disclosure.click();
   await page.getByRole('button', { name: 'Clear filters', exact: true }).first().click();
   assert.doesNotMatch(await disclosure.textContent(), /active/);
-  for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
+  for (const viewport of [{ width: 320, height: 812 }, { width: 375, height: 812 }, { width: 761, height: 812 }, { width: 812, height: 375 }]) {
     await page.setViewportSize(viewport);
     for (const selector of ['#viewoptions summary', '#sort', '#sortorder', '#shortcuts']) {
       assert(await page.locator(selector).isVisible(), `${selector} remains visible on narrow screens`);
@@ -89,5 +89,10 @@ withBoard(async ({ page, orbit, url }) => {
       return Math.abs(help.top - view.top) < 1;
     }), 'help shares the View options row on phones');
     assert(geometry.stage < viewport.height - 80, JSON.stringify(geometry));
+    await viewOptions.click();
+    const panel = await page.locator('.viewpanel').boundingBox();
+    assert(panel.x >= 0 && panel.x + panel.width <= viewport.width, `open View options fits ${viewport.width}px: ${JSON.stringify(panel)}`);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'open preferences do not add page scrolling');
+    await page.keyboard.press('Escape');
   }
 }).catch(error => { console.error(error); process.exitCode = 1; });

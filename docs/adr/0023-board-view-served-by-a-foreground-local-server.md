@@ -228,10 +228,10 @@ The **Blocked** and **Todo** lanes are replaced by **Backlog**, **Pending**,
   the Parent is hidden, its sub-issues are loose cards. A Deck that holds a
   text-search match opens on its own.
 - **Drawing and order.** The Parent card is on top, with offset edges behind it
-  and a count of the cards it holds in the separate disclosure button. The Parent's own rollup still
+  and a bottom-right disclosure icon whose tooltip and accessible name include the hidden-card count. The Parent's own rollup still
   counts every sub-issue on the Board. The Deck takes the Parent's slot in the
   lane's priority order.
-- **Spreading.** A separate **Expand deck** / **Collapse deck** button shows or hides the same-lane descendant cards in place. It announces the count and `aria-expanded`, supports Enter and Space, and keeps focus after toggling. Clicking any card, or pressing Enter on it, always opens Issue details. The card's Move control remains independent. Spread state is not saved. With grouping off, epic descendants remain spread and no disclosure control is shown.
+- **Spreading.** An expand/collapse icon button at the bottom-right of the Parent card shows or hides the same-lane descendant cards in place. It announces the count and `aria-expanded`, supports Enter and Space, and keeps focus after toggling. Clicking any card, or pressing Enter on it, always opens Issue details. The card's Move control remains independent. Spread state is not saved. With grouping off, epic descendants remain spread and no disclosure control is shown.
 - **Alarms surface.** A closed Deck shows the Needs a human band and the Stale
   marker if any card it hides has that state, so it never buries a step for a
   person.

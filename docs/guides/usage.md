@@ -126,7 +126,7 @@ orbit list --include-closed --json
 
 Issue bodies and comments are Markdown, stored and exported exactly as written. `orbit show` and `orbit comment list` render headings, bold, italic, inline code, links, lists, task lists (`☐`/`☑`), tables and code fences readably, styling with ANSI only on a terminal without `NO_COLOR`. `--json` always returns the raw Markdown.
 
-With **Group into decks** enabled, clicking any card or pressing Enter on it opens Issue details. A separate **Expand deck** / **Collapse deck** button shows or hides the same-lane descendant cards; it supports Enter and Space and exposes its expanded state. With grouping off, epic descendants remain spread and no deck toggle is shown.
+With **Group into decks** enabled, clicking any card or pressing Enter on it opens Issue details. An expand/collapse icon button at the bottom-right of the Parent card shows or hides the same-lane descendant cards; it supports Enter and Space and exposes its expanded state. With grouping off, epic descendants remain spread and no deck toggle is shown.
 
 The Columns drawer and Queue details pane are compact Issue previews, up to 440px wide. They show the Issue key and type, title, status, assignee (including claim timing), priority, and one attention/next-step section. The sticky header has the only **Move…** control for the Issue; stale-claim actions and refusal reasons remain available in that menu.
 

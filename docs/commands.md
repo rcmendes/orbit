@@ -1541,7 +1541,7 @@ Epic cards always show their same-lane sub-issues spread beneath them, even
 with Decks off, and lead their lane ahead of loose cards (and ahead of other
 Decks when grouping is on). The epic card is tinted with the epic type color, shows
 a `resolved/total` sub-issues chip instead of a status chip, and never
-carries a "Not ready" line. Clicking a card or pressing Enter on it opens Issue details. Use its separate **Expand deck** / **Collapse deck** button to show or hide descendants; Enter and Space activate that control. Moving a card remains independent of disclosure.
+carries a "Not ready" line. Clicking a card or pressing Enter on it opens Issue details. Use the expand/collapse icon at the bottom-right of the Parent card to show or hide descendants; Enter and Space activate that control. Moving a card remains independent of disclosure.
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 

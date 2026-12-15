@@ -2,7 +2,7 @@
 
 ## 0.20.1 - Unreleased
 
-- Deck cards always open Issue details when clicked or activated with Enter. Separate Expand/Collapse deck buttons control the pile, so Parent epic details remain accessible with **Group into decks** enabled.
+- Deck cards always open Issue details when clicked or activated with Enter. Bottom-right expand/collapse icons on Parent cards control the pile, so Parent epic details remain accessible with **Group into decks** enabled.
 
 ## 0.20.0 - Unreleased
 

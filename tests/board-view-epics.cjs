@@ -23,6 +23,18 @@ withBoard(async ({ page, orbit, url }) => {
   await page.getByRole('checkbox', { name: 'Group into decks' }).check();
   const control = page.locator(`[data-deck="${epic.id}"]`);
   assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  assert.equal(await epicCard.locator('> button.deckcount').count(), 1);
+  assert.equal(await control.innerText(), '');
+  assert.equal(await control.locator('svg').getAttribute('aria-hidden'), 'true');
+  assert.match(await control.getAttribute('title'), /Expand deck/);
+  const position = await epicCard.evaluate(card => {
+    const icon = card.querySelector('.deckcount').getBoundingClientRect(), box = card.getBoundingClientRect();
+    const footer = card.querySelector('.cardfooter').getBoundingClientRect();
+    return { right: box.right - icon.right, bottom: box.bottom - icon.bottom, contentRight: footer.right - parseFloat(getComputedStyle(card.querySelector('.cardfooter')).paddingRight), iconLeft: icon.left };
+  });
+  assert(position.right >= 0 && position.right <= 12 && position.bottom >= 0 && position.bottom <= 10);
+  assert(position.contentRight <= position.iconLeft, 'Footer content reserves the icon hit area');
+
   await epicCard.locator('.head .key').click();
   await page.locator('#drawer.open #dtitle').waitFor();
   assert.equal(await page.locator('#dtitle').innerText(), 'Epic anchor');
@@ -30,6 +42,7 @@ withBoard(async ({ page, orbit, url }) => {
   await page.keyboard.press('Escape');
   await control.click();
   assert.equal(await control.getAttribute('aria-expanded'), 'true');
+  assert.match(await control.getAttribute('title'), /Collapse deck/);
   assert.equal(await page.locator('#drawer.open').count(), 0);
   assert(await control.evaluate(el => el === document.activeElement));
   await epicCard.locator('.foot').first().click();
@@ -53,6 +66,14 @@ withBoard(async ({ page, orbit, url }) => {
   await control.focus();
   await page.keyboard.press('Space');
   assert.equal(await control.getAttribute('aria-expanded'), 'true');
+  await page.setViewportSize({ width: 375, height: 812 });
+  const hitArea = await control.boundingBox();
+  assert(hitArea.width >= 44 && hitArea.height >= 44);
+  await control.click();
+  assert.equal(await control.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('#drawer.open').count(), 0);
+  await control.click();
+  await page.setViewportSize({ width: 1280, height: 720 });
   // Resolving a sub-issue advances the head progress chip.
   orbit('done', slice.id, '--by', 'tester');
   await page.waitForFunction(() => document.querySelector('.card.epic .chip.epicprog')?.textContent === '1/2');

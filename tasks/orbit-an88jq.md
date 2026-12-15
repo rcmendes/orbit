@@ -1,10 +1,13 @@
 ---
 title: Separate epic details from deck expansion on Board cards
-status: in_review
+status: in_progress
 key: ORBIT-238
 type: bug
 priority: medium
 repository: orbit
+assignee:
+  name: codex
+  kind: agent
 reporter: rodrigomendes
 properties:
   evidence:
@@ -19,11 +22,16 @@ properties:
       note: PR https://github.com/rcmendes/orbit/pull/85. Cards consistently open details; separate deck disclosure supports click/Enter/Space and keeps focus. Browser checks, build, version-bump regression, syntax and diff checks passed. Version 0.20.1 with updated docs. Updated Anvil preview running on port 50348 from temporary binary; worktree retained for review.
   orbit:
     review:
+      reason: User prefers an icon disclosure at the Parent card bottom-right instead of a separate full-width deck control.
+      reviewed_at: 2026-12-15T15:16:20.031469+00:00
+      reviewed_by: codex
+      reviewed_kind: agent
       rounds: 1
       submitted_at: 2026-12-15T15:13:54.523931+00:00
       submitted_by: codex
       submitted_kind: agent
+      verdict: request-changes
 created_at: 2026-12-15T15:06:10.863900Z
-updated_at: 2026-12-15T15:13:54.523931Z
+updated_at: 2026-12-15T15:16:20.031469Z
 ---
 

@@ -8,6 +8,9 @@ repository: orbit
 assignee:
   name: codex
   kind: agent
+lease:
+  claimed_at: 2026-12-15T15:16:20.131899Z
+  lease_until: 2026-12-15T15:46:20.131899Z
 reporter: rodrigomendes
 properties:
   evidence:
@@ -32,6 +35,6 @@ properties:
       submitted_kind: agent
       verdict: request-changes
 created_at: 2026-12-15T15:06:10.863900Z
-updated_at: 2026-12-15T15:16:20.031469Z
+updated_at: 2026-12-15T15:16:20.131899Z
 ---
 

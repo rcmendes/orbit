@@ -1,7 +1,8 @@
 ---
 title: Add sorting to Board view Columns
-status: in_review
+status: done
 key: ORBIT-240
+resolution: completed
 type: task
 priority: medium
 checkpoint:
@@ -58,7 +59,8 @@ properties:
       submitted_by: codex-sorting
       submitted_kind: agent
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:46:14.238797Z
+updated_at: 2026-12-15T23:00:38.256163Z
+resolved_at: 2026-12-15T23:00:38.256163Z
 ---
 
 # Board view sorting

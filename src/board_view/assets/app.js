@@ -359,8 +359,7 @@ function shortcutsDlg() {
 }
 const planText = (p) => (p.ok ? (p.actions || []).map((a) => a.label).join(" or ") : p.reason);
 let menuEl = null, menuAnchor = null;
-// The menu lives on <body>; before a menu item runs a write, park focus on the Issue's card or Queue row
-// so the re-render can restore it (saveView tracks .card and .qopen).
+// Keep the menu in the active top layer; park focus on the Issue before a write rebuilds it.
 function focusMenuIssue() {
   (menuAnchor?.closest(".card") || menuAnchor?.closest(".qrow")?.querySelector(".qopen") || menuAnchor?.closest(".detail")?.querySelector("h3"))?.focus({ preventScroll: true });
 }
@@ -390,7 +389,7 @@ function moveMenu(i, anchor) {
       else if (e.key === "End") { e.preventDefault(); bs[bs.length - 1]?.focus(); }
       else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMenu(); }
     } }, items);
-  (drawerModal() ? $("drawer") : document.body).append(menuEl);
+  ($("issue").open ? $("issue") : drawerModal() ? $("drawer") : document.body).append(menuEl);
   const r = anchor.getBoundingClientRect();
   const top = Math.min(r.bottom + 4, innerHeight - menuEl.offsetHeight - 8);
   const left = Math.min(r.left, innerWidth - menuEl.offsetWidth - 8);
@@ -400,7 +399,7 @@ function moveMenu(i, anchor) {
 }
 document.addEventListener("click", (e) => { if (menuEl && !menuEl.contains(e.target) && !e.target.closest("[data-menu]")) closeMenu(false); });
 document.addEventListener("keydown", (e) => {
-  if ($("dlg").open) return; // the dialog handles its own Esc
+  if ($("dlg").open || ($("issue").open && !menuEl)) return; // Native dialogs handle their own Esc.
   if (e.key === "Escape") {
     if (menuEl) { closeMenu(); return; }
     if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
@@ -426,6 +425,7 @@ document.addEventListener("keydown", (e) => {
 let toastT;
 function toast(msg, err) {
   const t = $("toast");
+  ($("issue").open ? $("issue") : document.body).append(t);
   const back = document.activeElement;
   // Dismissing hides the ✕, so hand focus back to where the viewer was (or the stage).
   const dismiss = () => {
@@ -435,7 +435,7 @@ function toast(msg, err) {
   };
   t.className = `toast show${err ? " err" : ""}`;
   t.setAttribute("role", err ? "alert" : "status");
-  t.replaceChildren(h("span", {}, msg), err ? h("button", { "aria-label": "Dismiss", onclick: dismiss }, "✕") : null);
+  t.replaceChildren(h("span", {}, msg), ...(err ? [h("button", { "aria-label": "Dismiss", onclick: dismiss }, "✕")] : []));
   clearTimeout(toastT);
   if (!err) toastT = setTimeout(() => (t.className = "toast"), 4000);
 }
@@ -536,49 +536,48 @@ const dotStyle = (cat) => ({ "--c": `var(${CAT_VAR[cat] || "--cat-todo"})` });
 
 // ---------- detail (drawer in Columns, pane in Queue) ----------
 // pfx keeps ids unique: "d" for the drawer, "q" for the Queue pane (both can be in the DOM).
-const expandedComments = new Set(), expandedMetadata = new Set();
-function detailEl(i, extra, pfx = "q") {
-  const ck = i.checkpoint;
-  const ckEl = ck && h("div", { class: "ckpt" },
-    ck.progress && h("div", {}, h("b", {}, "Progress: "), ck.progress),
-    ck.next && h("div", {}, h("b", {}, "Next: "), ck.next),
-    ck.blocker && h("div", {}, h("b", {}, "Blocker: "), ck.blocker),
-    ck.by && h("div", { class: "key" }, ck.at ? `${ck.by}, ${ago(now() - new Date(ck.at))} ago` : ck.by));
-  const moves = S.wf.statuses.filter((s) => s.name !== i.status).map((s) => {
-    const p = i.menu?.[s.name] || { ok: false, reason: "" };
-    return { s, p };
-  });
-  // When every move is refused for the same reason, say it once above a compact list.
-  const sharedReason = moves.length && moves.every((m) => !m.p.ok && m.p.reason && m.p.reason === moves[0].p.reason) ? moves[0].p.reason : null;
-  const moveBtns = moves.map(({ s, p }) =>
-    h("button", { disabled: !p.ok, ...writingProps(), "data-act": `move-${s.name}`, onclick: () => { if (!S.writing) moveToStatus(i, s.name); } }, h("span", { class: "dot", style: dotStyle(s.category) }),
-      `Move to ${label(s.name)}`, sharedReason ? null : h("small", {}, planText(p))));
-  return h("div", { class: "detail" },
-    h("header", { class: "detailhead" },
-      h("div", { class: "row" }, typeGlyph(i.type), h("span", { class: "key" }, i.key),
-        h("button", { class: "btn ghost push", "data-act": "move-menu", "data-menu": "1", ...writingProps(), onclick: (e) => { if (!S.writing) moveMenu(i, e.currentTarget); } }, "Move…"), extra),
-      h("h3", { id: `${pfx}title`, tabindex: -1 }, i.title)),
-    claimBar(i, `${pfx}-cb`), humanBar(i, `${pfx}-hb`),
-    h("div", { class: "row" }, badges(i)),
-    staleButtons(i),
-    h("dl", {},
-      h("dt", {}, "Status"), h("dd", {}, label(i.status)),
-      h("dt", {}, "Assignee"), h("dd", {}, whoEl(i)),
-      h("dt", {}, "Priority"), h("dd", { class: "row" }, prioGlyph(i.priority), i.priority)),
-    h("details", { class: "metadata", open: expandedMetadata.has(i.id), ontoggle: (e) => { if (e.currentTarget.open) expandedMetadata.add(i.id); else expandedMetadata.delete(i.id); } }, h("summary", {}, "More details"), h("dl", {},
-      h("dt", {}, "Type"), h("dd", {}, i.type),
-      h("dt", {}, "Repository"), h("dd", {}, i.repository || "Board-wide"),
-      i.parent && [h("dt", {}, "Parent"), h("dd", {}, `${keyOf(i.parent)} ${S.byId.get(i.parent)?.title || ""}`)],
+function detailHead(i, extra, pfx) {
+  return h("header", { class: "detailhead" },
+    h("div", { class: "row" }, typeGlyph(i.type), h("span", { class: "key" }, i.key),
+      h("button", { class: "btn primary push", "data-act": "move-menu", "data-menu": "1", ...writingProps(), onclick: (e) => { if (!S.writing) moveMenu(i, e.currentTarget); } }, "Move…"), extra),
+    h("h3", { id: `${pfx}title`, tabindex: -1 }, i.title));
+}
+function detailProps(i, full = false) {
+  const cs = claimState(i);
+  const lease = cs === "live" ? `Claimed, ${ago(new Date(i.lease_until) - now())} left` : cs === "stale" ? "Lease expired" : null;
+  const main = [
+    h("dt", {}, "Status"), h("dd", { class: "row" }, h("span", { class: "dot", style: dotStyle(catOf(i.status)) }), label(i.status)),
+    h("dt", {}, "Assignee"), h("dd", {}, whoEl(i), lease && h("small", { class: `leaseinfo ${cs}` }, lease)),
+    h("dt", {}, "Priority"), h("dd", { class: "row" }, prioGlyph(i.priority), i.priority)];
+  return h("dl", { class: full ? "issueprops" : "previewprops" }, main,
+    full && [h("dt", {}, "Repository"), h("dd", {}, i.repository || "Board-wide"),
       (i.labels || []).length ? [h("dt", {}, "Labels"), h("dd", {}, i.labels.join(", "))] : null,
-      h("dt", {}, "Updated"), h("dd", {}, timeEl(i.updated_at)))),
-    ckEl && h("section", {}, h("h4", {}, "Checkpoint"), ckEl),
+      h("dt", {}, "Updated"), h("dd", {}, timeEl(i.updated_at))]);
+}
+function attentionEl(i) {
+  const reasons = [...new Set([needsHuman(i), i.checkpoint?.blocker, ...(i.pending_reasons || []).map(r => r.text)].filter(Boolean))];
+  const next = i.checkpoint?.next;
+  if (!reasons.length && !next) return null;
+  return h("section", { class: "attention" }, h("h4", {}, reasons.length ? "Needs attention" : "Next step"),
+    reasons.map(reason => h("p", {}, reason)), next && !reasons.includes(next) ? h("p", {}, next) : null);
+}
+function subIssueGlyph(i) {
+  const category = catOf(i.status);
+  return h("svg:svg", { class: `sub-status ${category}`, "data-status": category, width: 18, height: 18, viewBox: "0 0 20 20", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": 1.6 },
+    h("svg:circle", { cx: 10, cy: 10, r: 7.5, fill: category === "done" ? "currentColor" : "none" }),
+    category === "done" ? h("svg:path", { d: "m6.5 10 2.3 2.5 4.8-5", stroke: "var(--surface)", "stroke-linecap": "round", "stroke-linejoin": "round" })
+      : category === "canceled" ? h("svg:path", { d: "m7 7 6 6m0-6-6 6", "stroke-linecap": "round" })
+      : category === "active" ? h("svg:path", { d: "M10 5a5 5 0 0 1 0 10Z", fill: "currentColor", stroke: "none" }) : null);
+}
+function subIssuesEl(i) {
+  const subs = subsOf(i);
+  return subs.length ? h("section", { id: "issue-subs", tabindex: -1 }, h("h4", {}, `Sub-issues (${subs.length})`), h("div", { class: "moves subissues" }, subs.map(s =>
+    h("button", { "data-act": `sub-${s.id}`, onclick: () => select(s.id) }, subIssueGlyph(s), `${s.key} ${s.title}`, h("small", {}, label(s.status)))))) : null;
+}
+function detailEl(i, extra, pfx = "q") {
+  return h("div", { class: "detail preview" }, detailHead(i, extra, pfx), detailProps(i), attentionEl(i),
     h("section", { class: "bodyslot", "data-body": i.id }, bodyEls(i)),
-    linksEl(i),
-    subsOf(i).length ? h("section", {}, h("h4", {}, `Sub-issues (${subsOf(i).length})`), h("div", { class: "moves" }, subsOf(i).map((s) =>
-      h("button", { "data-act": `sub-${s.id}`, onclick: () => select(s.id) }, h("span", { class: "dot", style: dotStyle(catOf(s.status)) }), `${s.key} ${s.title}`, h("small", {}, label(s.status)))))) : null,
-    h("section", {}, h("h4", {}, "Move"),
-      sharedReason ? h("p", { class: "note" }, sharedReason) : null,
-      h("div", { class: "moves" }, moveBtns)));
+    h("p", { class: "detailfoot" }, i.repository || "Board-wide", " · Updated ", timeEl(i.updated_at)));
 }
 const subsOf = (i) => S.issues.filter((x) => x.parent === i.id);
 // Markdown is built with h() only, so Issue text and raw HTML stay text.
@@ -647,35 +646,105 @@ function mdEl(src) {
   }
   return root;
 }
-function bodyDlg(i, body) {
-  const d = $("dlg");
-  d.className = "wide";
-  d.replaceChildren(
-    h("h3", {}, `${i.key} ${i.title}`), mdEl(body),
-    h("div", { class: "acts" }, h("button", { class: "btn primary", autofocus: true, onclick: () => d.close() }, "Close")));
-  d.addEventListener("close", () => { d.className = ""; }, { once: true });
-  showDlg(d);
+// Render blocks first so headings inside fenced code cannot split the overview.
+function overviewEl(body) {
+  const blocks = [...mdEl(body).children];
+  const story = blocks.findIndex(el => /^H[3-6]$/.test(el.tagName) && /^(?:[0-9]+[.)]\s*)?user stor(?:y|ies)\s*:?$/i.test(el.textContent.trim()));
+  const intro = story >= 0 ? blocks.slice(0, story) : blocks.filter(el => !/^H[3-6]$/.test(el.tagName)).slice(0, 1);
+  const out = h("div", { class: "md overview" });
+  let remaining = 600;
+  for (const el of intro.filter(el => !/^H[3-6]$/.test(el.tagName)).slice(0, 3)) {
+    if (!remaining) break;
+    const text = el.textContent.trim();
+    if (text.length > remaining) {
+      const part = text.slice(0, remaining);
+      out.append(h("p", {}, part.slice(0, part.lastIndexOf(" ") > 0 ? part.lastIndexOf(" ") : remaining), "…"));
+      break;
+    }
+    out.append(el); remaining -= text.length;
+  }
+  if (!out.children.length) out.append(h("p", { class: "note" }, "Open the issue to read the full description."));
+  return out;
 }
-function bodyEls(i) {
+let issueId = null, issueSig = "", issueBack = null;
+function paintIssue() {
+  const d = $("issue");
+  if (!d.open) return;
+  const i = S.byId.get(issueId);
+  if (!i) { d.close(); return; }
+  const relations = [...subsOf(i), ...depsOf(i).map(findIssue), ...dependentsOf(i), ...relatedOf(i), findIssue(i.parent)].filter(Boolean);
+  const sig = drawerSig(i) + JSON.stringify([i.links, i.parent, relations.map(x => [x.id, x.updated_at, x.status, x.title])]);
+  if (sig === issueSig) return;
+  const saved = saveInner(d);
+  const toastEl = $("toast");
+  if (d.contains(toastEl)) document.body.append(toastEl);
+  if (menuEl && d.contains(menuEl)) closeMenu();
+  d.replaceChildren(detailHead(i, h("button", { class: "btn ghost", "data-act": "close-issue", "aria-label": "Close issue", onclick: () => d.close() }, "✕"), "m"),
+    h("div", { class: "issuegrid" },
+      h("div", { class: "issuenarrative" }, attentionEl(i),
+        i.checkpoint?.progress && h("section", {}, h("h4", {}, "Progress"), h("p", { class: "checkpoint-progress" }, i.checkpoint.progress),
+          h("small", { class: "note" }, i.checkpoint.by || "", i.checkpoint.at ? ` · ${ago(now() - new Date(i.checkpoint.at))} ago` : "")),
+        h("section", { class: "bodyslot", "data-body": i.id, "data-full": "true" }, bodyEls(i, true))),
+      h("aside", { class: "issuerail", "aria-label": "Issue properties and relationships" }, h("h4", {}, "Properties"), detailProps(i, true), linksEl(i))));
+  issueSig = sig;
+  restoreInner(d, saved);
+  if (toastEl.classList.contains("show")) d.append(toastEl);
+  loadBody(i);
+}
+function issueDlg(i, section) {
+  const d = $("issue");
+  closeMenu(false);
+  if (!d.open) {
+    const back = document.activeElement;
+    issueBack = { el: back, act: back.dataset.act };
+    d.showModal();
+  }
+  if (issueId !== i.id) { issueSig = ""; d.scrollTop = 0; }
+  issueId = i.id;
+  paintIssue();
+  const target = section ? $(section) : $("mtitle");
+  target?.focus({ preventScroll: true });
+  if (section) target?.scrollIntoView({ block: "nearest" });
+}
+$("issue").addEventListener("close", () => {
+  closeMenu(false); issueId = null; issueSig = "";
+  if ($("issue").contains($("toast"))) document.body.append($("toast"));
+  if (narrow() && S.selected && !$("drawer").classList.contains("open")) select(S.selected, false);
+  if (!narrow() && layout() === "queue") closeDrawer(false);
+  const back = issueBack, root = narrow() || layout() !== "queue" ? $("drawer") : $("stage");
+  const target = back?.el?.isConnected && getComputedStyle(back.el).visibility !== "hidden" && back.el.getClientRects().length ? back.el
+    : back?.act ? [...root.querySelectorAll("[data-act]")].find(el => el.dataset.act === back.act) : null;
+  (target || root.querySelector("h3") || $("stage")).focus({ preventScroll: true });
+  issueBack = null;
+});
+function bodyEls(i, full = false) {
   const b = S.bodies.get(i.id);
-  if (!b || b.version !== i.updated_at) return h("h4", {}, "Loading description…");
-  if (b.error) return [h("h4", {}, "Description"), h("p", { role: "alert" }, "Could not load the description and comments. Check the Board connection and retry."),
+  if (!b || b.version !== i.updated_at) return h("p", { class: "note", role: "status" }, "Loading description and comments…");
+  if (b.error) return [h("p", { role: "alert" }, "Could not load the description and comments. Check the Board connection and retry."),
     h("button", { class: "btn", "data-act": "retry-body", onclick: () => { S.bodies.delete(i.id); patchBody(i); loadBody(i); } }, "Retry")];
   const comments = b.comments || [];
-  const all = expandedComments.has(i.id);
-  return [h("h4", { class: "row" }, "Description", b.body ? h("button", { class: "btn ghost push", "data-act": "expand-body", title: "Open description in a modal", "aria-label": "Expand description", onclick: () => bodyDlg(i, b.body) }, "⤢") : null),
-    b.body ? mdEl(b.body) : h("p", { class: "note" }, "No description."),
-    comments.length ? [h("h4", { class: "sub" }, `${all || comments.length <= 3 ? "Comments" : "Latest comments"} (${comments.length})`),
-      ...(all ? comments : comments.slice(-3)).map((c) => h("article", { class: "comment" }, h("b", {}, c.author), h("div", {}, c.body))),
-      comments.length > 3 ? h("button", { class: "btn", "data-act": "toggle-comments", "aria-expanded": String(all), onclick: () => { if (all) expandedComments.delete(i.id); else expandedComments.add(i.id); patchBody(i); } }, all ? "Show latest comments" : `Show all ${comments.length} comments`) : null] : null];
+  if (full) return [h("h4", { id: "issue-description", tabindex: -1 }, "Description"),
+    b.body ? mdEl(b.body) : h("p", { class: "note" }, "No description."), subIssuesEl(i),
+    h("section", { id: "issue-comments", tabindex: -1 }, h("h4", {}, `Comments (${comments.length})`),
+      comments.length ? comments.map(c => h("article", { class: "comment" }, h("div", { class: "row" }, h("b", {}, c.author), c.created_at ? timeEl(c.created_at) : null), h("div", {}, c.body))) : h("p", { class: "note" }, "No comments yet."))];
+  const subs = subsOf(i), blockers = depsOf(i).map(findIssue).filter(x => x && !closedCat(catOf(x.status)));
+  const hasLinks = i.parent || (i.links || []).length || dependentsOf(i).length;
+  const jump = (title, text, section) => h("button", { "data-act": `open-${section}`, onclick: () => issueDlg(i, section) }, title, h("span", {}, text, " ↗"));
+  return [h("h4", {}, "Overview"), b.body ? overviewEl(b.body) : h("p", { class: "note" }, "No description."),
+    h("button", { class: "seemore", "data-act": "expand-issue", onclick: () => issueDlg(i) }, "See more →"),
+    h("div", { class: "detailnav" },
+      subs.length ? jump("Sub-issues", `${i.resolved_sub_issue_count}/${subs.length} done`, "issue-subs") : null,
+      hasLinks ? jump("Dependencies & links", blockers.length ? `${blockers.length} open ${blockers.length === 1 ? "blocker" : "blockers"}` : "View relationships", "issue-links") : null,
+      jump("Comments", String(comments.length), "issue-comments"))];
 }
 function linksEl(i) {
   const row = (x) => h("button", { "data-act": `link-${x.id}`, onclick: () => select(x.id), onmouseenter: () => showEdges(x), onmouseleave: clearEdges },
     h("span", { class: "dot", style: dotStyle(catOf(x.status)) }), h("span", { class: "key" }, x.key), h("span", { class: "title" }, x.title), h("small", { class: "key" }, label(x.status)));
   const up = depsOf(i).map(findIssue).filter(Boolean), down = dependentsOf(i), rel = relatedOf(i), ext = externalOf(i);
-  if (!up.length && !down.length && !rel.length && !ext.length) return null;
+  if (!i.parent && !up.length && !down.length && !rel.length && !ext.length) return null;
   const grp = (title, xs) => (xs.length ? [h("div", { class: "grp" }, title), xs] : null);
-  return h("section", {}, h("h4", {}, "Links"), h("div", { class: "links" },
+  return h("section", { id: "issue-links", tabindex: -1 }, h("h4", {}, "Relationships"), h("div", { class: "links" },
+    grp("Parent", i.parent ? [findIssue(i.parent)].filter(Boolean).map(row) : []),
     grp(`Blocked by (${up.filter((x) => !closedCat(catOf(x.status))).length} open)`, up.map(row)),
     grp("Blocks", down.map(row)),
     grp("Relates to", rel.map(row)),
@@ -684,9 +753,12 @@ function linksEl(i) {
 function patchBody(i) {
   for (const slot of document.querySelectorAll(`.bodyslot[data-body="${CSS.escape(i.id)}"]`)) {
     const saved = saveInner(slot);
-    slot.replaceChildren(...[bodyEls(i)].flat(Infinity).filter(Boolean));
+    slot.replaceChildren(...[bodyEls(i, slot.dataset.full === "true")].flat(Infinity).filter(Boolean));
     restoreInner(slot, saved);
-    if (saved.key && document.activeElement === document.body) slot.querySelector("button")?.focus({ preventScroll: true });
+    if (saved.key && !slot.contains(document.activeElement)) {
+      const title = slot.closest("#issue")?.querySelector("#mtitle") || slot.closest(".detail")?.querySelector("h3");
+      (slot.querySelector("button") || title)?.focus({ preventScroll: true });
+    }
   }
 }
 async function loadBody(i) {
@@ -696,10 +768,12 @@ async function loadBody(i) {
     const r = await api(`/api/show/${encodeURIComponent(i.id)}`);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
+    if (S.byId.get(i.id)?.updated_at !== i.updated_at) return;
     S.bodies.set(i.id, { version: i.updated_at, body: d.body || "", comments: d.comments || [] });
     // Narrow Queue shows the drawer and keeps a hidden pane, so patch every slot for this Issue.
     patchBody(i);
   } catch {
+    if (S.byId.get(i.id)?.updated_at !== i.updated_at) return;
     S.bodies.set(i.id, { version: i.updated_at, error: true });
     patchBody(i);
   }
@@ -713,7 +787,7 @@ function syncDrawerModal() {
   if (modal) {
     d.setAttribute("role", "dialog");
     d.setAttribute("aria-modal", "true");
-    if (!d.contains(document.activeElement) && !$("dlg").open) d.querySelector("h3")?.focus();
+    if (!d.contains(document.activeElement) && !$("dlg").open && !$("issue").open) d.querySelector("h3")?.focus();
   } else {
     d.removeAttribute("role");
     d.removeAttribute("aria-modal");
@@ -721,14 +795,14 @@ function syncDrawerModal() {
 }
 matchMedia("(max-width: 760px)").addEventListener("change", syncDrawerModal);
 document.addEventListener("focusin", (e) => {
-  if (drawerModal() && !$("dlg").open && !$("drawer").contains(e.target)) $("drawer").querySelector("h3")?.focus();
+  if (drawerModal() && !$("dlg").open && !$("issue").open && !$("drawer").contains(e.target)) $("drawer").querySelector("h3")?.focus();
 });
 const closeBtn = () => h("button", { class: "btn ghost push", onclick: closeDrawer, "data-act": "close", "aria-label": "Close" }, "✕");
 // What about the open drawer Issue would force a rebuild: version, claim text, write state.
 function drawerSig(i) {
   const cs = claimState(i);
   const lease = cs === "live" ? ago(new Date(i.lease_until) - now()) : cs === "stale" ? ago(now() - new Date(i.lease_until)) : "";
-  return [i.id, i.updated_at, i.status, i.assignee, cs, lease, i.needs_human || "", i.title, S.writing].join("|");
+  return [i.id, i.updated_at, i.status, i.assignee, cs, lease, i.needs_human || "", i.title, i.sub_issue_count, i.resolved_sub_issue_count, JSON.stringify(i.pending_reasons), S.writing].join("|");
 }
 function paintCardSelection() {
   document.querySelectorAll("#stage .card").forEach((card) => {
@@ -740,6 +814,7 @@ function select(id, record = true) {
   S.selected = id;
   const i = S.byId.get(id);
   if (!i) return;
+  if ($("issue").open) { if (issueId !== id) $("issue").scrollTop = 0; issueId = id; issueSig = ""; }
   paintCardSelection();
   if (layout() === "queue" && !narrow()) { if (record) syncUrl(); render(); return; }
   const d = $("drawer");
@@ -748,8 +823,9 @@ function select(id, record = true) {
   d.classList.add("open");
   syncDrawerModal();
   loadBody(i);
-  d.querySelector("h3")?.focus();
+  if (!$("issue").open) d.querySelector("h3")?.focus();
   if (record) syncUrl();
+  paintIssue();
 }
 function closeDrawer(record = true) {
   const d = $("drawer");
@@ -1251,6 +1327,7 @@ function render(flashId) {
     } else closeDrawer(false);
   }
   paintCardSelection();
+  paintIssue();
   restoreView(view);
   if (flashId) document.querySelector(`[data-id="${CSS.escape(flashId)}"]`)?.classList.add("flash");
   setBanner(S.error);

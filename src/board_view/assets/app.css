@@ -316,6 +316,7 @@ dialog .keys dd { margin: 0; color: var(--ink-2); }
     min-width: 44px !important; min-height: 44px !important;
   }
   .deckswitch { padding: 0 4px; }
+  .filters #sort { font-size: 16px; }
 }
 
 .summaries { flex-wrap: wrap; flex-shrink: 0; }

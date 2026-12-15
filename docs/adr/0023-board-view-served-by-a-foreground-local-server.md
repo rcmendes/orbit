@@ -369,8 +369,9 @@ window and opens completed work.
 
 ## Amendment (2026-12-15): Sorting within Columns
 
-Columns offers Default, Priority, Newest created, Oldest created, Recently
-updated, and Title A–Z. Default retains the prior order and Epic precedence.
+Columns offers Default, Priority, Issue key (ascending), Newest created, Oldest created, Recently
+updated, and Title A–Z. Issue key uses numeric ascending order on the visible
+Project key, falling back to Issue ID for Issues without a key. Default retains the prior order and Epic precedence.
 Explicit sorts use their selected field to position groups by their Parent,
 without Epic precedence, and sort children within the existing groups. Grouping
 eligibility and lane membership stay unchanged. Priority uses Board-configured

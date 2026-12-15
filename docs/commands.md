@@ -1545,9 +1545,12 @@ carries a "Not ready" line. Clicking a card or pressing Enter on it opens Issue 
 
 When the Board has no open Issues, both layouts show **All caught up** with the completed count for the current Closed window. **View completed** reveals those Issues without changing layout (and expands Done in Columns). A Board with no Issues shows a zero count; a filtered view with no matches instead offers **Clear filters**.
 
-The Columns **Sort** control offers **Default**, **Priority**, **Newest created**,
-**Oldest created**, **Recently updated**, and **Title A–Z** (ignoring case).
-Default preserves the existing order, including Epic precedence. Explicit sorts
+The Columns **Sort** control offers **Default**, **Priority**, **Issue key
+(ascending)**, **Newest created**, **Oldest created**, **Recently updated**, and
+**Title A–Z** (ignoring case).
+Issue key sorts visible Project keys numerically (`ISSUES-2` before `ISSUES-10`),
+falling back to Issue ID when no key exists. Default preserves the existing
+order, including Epic precedence. Explicit sorts
 position groups by their Parent and sort children within each group; Deck
 membership stays unchanged. Priority uses the Board's configured priority order,
 most important first. Equal values use Issue key ascending; missing dates sort
@@ -1558,6 +1561,7 @@ The sort choice is saved per Board in browser storage for the current origin
 (host and port). Use a fixed `--port` to reuse it across server restarts. An
 explicit `sort` URL parameter overrides the saved choice; an absent parameter
 uses the saved choice, then Default, and an invalid parameter uses Default.
+The touch Sort control uses 16px text and a target at least 44px high.
 Choosing a sort saves the preference; opening a shared URL or using Back/Forward
 does not overwrite it.
 

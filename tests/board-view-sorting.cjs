@@ -12,7 +12,7 @@ withBoard(async ({ page, orbit, url }) => {
   assert.equal(new URL(page.url()).searchParams.get('sort'), 'title');
   const tied = orbit('add', 'Alpha work');
   const missing = orbit('add', 'Missing dates');
-  let otherBoard = false, updatedZulu = false;
+  let otherBoard = false, updatedZulu = false, numberedKeys = false;
   await page.route('**/api/snapshot', async route => {
     const response = await route.fetch();
     if (response.status() === 304) { await route.fulfill({ response }); return; }
@@ -26,6 +26,7 @@ withBoard(async ({ page, orbit, url }) => {
       [missing.id]: [null, null, 'low'],
     };
     for (const i of data.issues) {
+      if (numberedKeys) i.key = { [zulu.id]: 'ISSUES-10', [alpha.id]: 'ISSUES-2', [tied.id]: 'ISSUES-12', [missing.id]: 'ISSUES-1' }[i.id] || i.key;
       if (values[i.id]) [i.created_at, i.updated_at, i.priority] = values[i.id];
       if (updatedZulu && i.id === zulu.id) i.updated_at = "2030-01-01T00:00:00Z";
       i.column = "ready";
@@ -45,6 +46,15 @@ withBoard(async ({ page, orbit, url }) => {
     await sort.selectOption(choice);
     assert.deepEqual(await order(), expected, choice);
   }
+  numberedKeys = true;
+  await page.reload();
+  await page.getByRole('article', { name: /Missing dates/ }).waitFor();
+  await sort.selectOption('key');
+  assert.deepEqual(await order(), ['Missing dates', 'alpha work', 'Zulu work', 'Alpha work'], 'Issue keys use numeric ascending order');
+  await page.reload();
+  await page.getByRole('article', { name: /Missing dates/ }).waitFor();
+  assert.equal(await sort.inputValue(), 'key', 'Issue key sort restores from the URL');
+  numberedKeys = false;
   const epic = orbit('add', 'zz Parent', '--type', 'epic');
   orbit('add', 'B child', '--parent', epic.id);
   orbit('add', 'a child', '--parent', epic.id);
@@ -121,5 +131,14 @@ withBoard(async ({ page, orbit, url }) => {
     assert(await sort.isVisible());
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
+  const touch = await page.context().browser().newPage({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
+  try {
+    await touch.goto(url);
+    await touch.getByRole('article', { name: /Zulu refreshed/ }).waitFor();
+    const control = touch.getByRole('combobox', { name: 'Sort', exact: true });
+    assert.equal(await control.evaluate(el => getComputedStyle(el).fontSize), '16px', 'touch select avoids small-text zoom');
+    assert(await control.evaluate(el => el.getBoundingClientRect().height >= 44));
+    assert(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally { await touch.close(); }
   console.log('Board sorting browser checks passed');
 }).catch(error => { console.error(error); process.exitCode = 1; });

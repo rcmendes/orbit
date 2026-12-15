@@ -39,7 +39,7 @@ function forgetToken() {
 
 // ---------- constants ----------
 const LAYOUTS = { columns: "Columns", queue: "Queue" };
-const SORTS = { default: "Default", priority: "Priority", newest: "Newest created", oldest: "Oldest created", updated: "Recently updated", title: "Title A–Z" };
+const SORTS = { default: "Default", priority: "Priority", key: "Issue key (ascending)", newest: "Newest created", oldest: "Oldest created", updated: "Recently updated", title: "Title A–Z" };
 const POLL_MS = 3000;
 const QUEUE_PAGE_SIZE = 50;
 const LEASE_MS = 30 * 60e3;
@@ -959,7 +959,8 @@ const byKey = (a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 function byColumnSort(a, b) {
   if (S.sort === "default") return byPrio(a, b);
   let order = 0;
-  if (S.sort === "title") order = a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+  if (S.sort === "key") order = a.key.localeCompare(b.key, undefined, { numeric: true });
+  else if (S.sort === "title") order = a.title.toLowerCase().localeCompare(b.title.toLowerCase());
   else if (S.sort === "priority") {
     const rank = (i) => { const n = S.columnPrios.indexOf(i.priority); return n < 0 ? S.columnPrios.length : n; };
     order = rank(a) - rank(b);

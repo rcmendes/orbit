@@ -15,7 +15,7 @@ assignee:
   kind: agent
 lease:
   claimed_at: 2026-12-15T22:06:42.567103Z
-  lease_until: 2026-12-15T22:36:42.567103Z
+  lease_until: 2026-12-15T22:39:04.486117Z
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 properties:
@@ -43,7 +43,7 @@ properties:
       submitted_kind: agent
       verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:06:42.567103Z
+updated_at: 2026-12-15T22:10:12.066534Z
 ---
 
 # Board view sorting
@@ -63,6 +63,7 @@ The sort control offers:
 | --- | --- |
 | Default | Existing ordering, including Epic precedence |
 | Priority | Board-configured priority order, most important first |
+| Issue key (ascending) | Visible Project key in numeric ascending order (ISSUES-2 before ISSUES-10); falls back to Issue ID when no key exists |
 | Newest created | Creation time descending |
 | Oldest created | Creation time ascending |
 | Recently updated | Update time descending |
@@ -103,3 +104,18 @@ including ADR 0023's behavior amendments, when the feature is implemented.
 No new dependency or user-facing configuration is needed. No new glossary term
 is required: sorting uses the existing Issue, Parent, Priority, Deck, and Board
 view concepts. A separate ADR is unnecessary for this reversible display choice.
+
+## UI/UX Pro Max review (2026-12-15)
+
+Reviewed the rendered Anvil Board at 1440px desktop, 375px phone portrait, and
+812px phone landscape in light and dark themes, with reduced motion enabled.
+The Sort control has a visible label and 2px keyboard focus ring, stays within
+the viewport, and is disabled with a Columns-only hint in Queue. Measured text
+contrast is 6.83:1 in light mode and 8.81:1 in dark mode. Touch targets are 44px
+high. Increased the touch select text from 13px to 16px to avoid small-input
+zoom on mobile browsers. The new option spells out ascending direction and
+uses the visible Project key, in numeric order, as confirmed by the user.
+
+Validation uses Chromium desktop and touch emulation; native Safari, physical
+devices, and screen-reader speech were not tested. Review scope is the sorting
+control, its toolbar placement, and its existing Queue interaction.

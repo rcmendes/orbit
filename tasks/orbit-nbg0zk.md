@@ -13,6 +13,9 @@ repository: orbit
 assignee:
   name: codex-sorting
   kind: agent
+lease:
+  claimed_at: 2026-12-15T22:06:42.567103Z
+  lease_until: 2026-12-15T22:36:42.567103Z
 reporter: rodrigomendes
 source_key: board-view-sorting-design
 properties:
@@ -40,7 +43,7 @@ properties:
       submitted_kind: agent
       verdict: request-changes
 created_at: 2026-12-15T21:22:20.558960Z
-updated_at: 2026-12-15T22:06:04.660511Z
+updated_at: 2026-12-15T22:06:42.567103Z
 ---
 
 # Board view sorting

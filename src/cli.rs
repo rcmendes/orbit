@@ -331,6 +331,10 @@ pub struct InitArgs {
     #[arg(long, value_name = "REPO|URL", num_args = 0..=1, require_equals = true)]
     pub host: Option<Option<String>>,
 
+    /// Set `board.host_sync` (`auto` or `manual`); `auto` needs a host.
+    #[arg(long, value_enum, value_name = "MODE")]
+    pub sync: Option<HostSyncArg>,
+
     /// Preview the files that would change without writing them; harness
     /// selection does not prompt unless --agents ask is given.
     #[arg(long)]
@@ -1815,6 +1819,25 @@ pub struct BoardHostArgs {
     /// Clear the host without deleting the remote `orbit` branch.
     #[arg(long, conflicts_with = "target")]
     pub none: bool,
+
+    /// Set `board.host_sync`: `auto` syncs at prime and after every mutation.
+    #[arg(long, value_enum, value_name = "MODE", conflicts_with = "none")]
+    pub sync: Option<HostSyncArg>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum HostSyncArg {
+    Auto,
+    Manual,
+}
+
+impl From<HostSyncArg> for crate::board::HostSyncMode {
+    fn from(arg: HostSyncArg) -> Self {
+        match arg {
+            HostSyncArg::Auto => Self::Auto,
+            HostSyncArg::Manual => Self::Manual,
+        }
+    }
 }
 
 #[derive(Debug, Args)]

@@ -3160,6 +3160,7 @@ mod tests {
             slug: None,
             visible: None,
             host: None,
+            sync: None,
             print,
         }
     }

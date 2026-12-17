@@ -202,6 +202,11 @@ pub(super) fn cmd_init(args: InitArgs, dir: Option<&Path>) -> Result<crate::outp
         let outcome = crate::board_host::set_host(&board_root, spec, join)?;
         host_joined = outcome.joined;
     }
+    if !args.print
+        && let Some(mode) = args.sync
+    {
+        crate::board_host::set_host_sync(&board_root, mode.into())?;
+    }
 
     if !args.print {
         // The Orbit folder anchors the Board: `.orbit/board` hidden, or a

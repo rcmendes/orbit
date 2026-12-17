@@ -414,7 +414,7 @@ pub fn run(cli: Cli) -> Result<crate::output::CommandOutput> {
         }
         Command::Board(args) => match &args.command {
             crate::cli::BoardCommand::Host(host_args) => {
-                if host_args.target.is_some() {
+                if host_args.target.is_some() || host_args.sync.is_some() {
                     concurrency.reject_idempotency("orbit board host")?;
                     let board = crate::board_host::unlocked_for_network(dir.as_deref())?;
                     let mut output = board::cmd_host(&board, host_args)?;

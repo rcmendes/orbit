@@ -1356,6 +1356,12 @@ pub static TOOLS: &[Tool] = &[
                 "Clear the host without deleting the remote `orbit` branch.",
                 "--none",
             ),
+            long_enum(
+                "sync",
+                "Set board.host_sync: auto syncs at prime and after every mutation; needs a host.",
+                "--sync",
+                &["auto", "manual"],
+            ),
         ],
         false,
         false,

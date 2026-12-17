@@ -24,16 +24,26 @@ pub(super) fn cmd_host(board: &Board, args: &BoardHostArgs) -> Result<CommandOut
         ));
     }
 
+    let sync_mode = args.sync.map(Into::into);
     match &args.target {
-        None => board_host::status_output(board),
+        None => {
+            if let Some(mode) = sync_mode {
+                board_host::set_host_sync(&board.root, mode)?;
+            }
+            let board = crate::board::Board::discover(Some(&board.root))?;
+            board_host::status_output(&board)
+        }
         Some(spec) => {
             let outcome = board_host::set_host(&board.root, spec, false)?;
+            if let Some(mode) = sync_mode {
+                board_host::set_host_sync(&board.root, mode)?;
+            }
             let data = json!({
                 "host": outcome.host,
                 "url": outcome.url,
                 "remote_tip": outcome.remote_tip,
                 "joined": outcome.joined,
-                "host_sync": board.config.board.host_sync.as_str(),
+                "host_sync": sync_mode.unwrap_or(board.config.board.host_sync).as_str(),
             });
             let human = match (&outcome.host, &outcome.url, &outcome.remote_tip) {
                 (Some(host), Some(url), Some(tip)) if host != url => {

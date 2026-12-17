@@ -78,3 +78,7 @@ Canonical five roles plus `bug`/`enhancement`; see `docs/agents/triage-labels.md
 ### Domain docs
 
 Single-context; see `docs/agents/domain.md`.
+
+### Layout and work tracking
+
+Single repo, worktree isolation; see `docs/agents/layout.md`. Claims, checkpoints and questions are recorded in Orbit; see `docs/agents/work-tracking.md`.

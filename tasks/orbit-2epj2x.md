@@ -1,14 +1,16 @@
 ---
 title: Add --sync auto|manual to orbit board host
-status: ready
+status: done
 key: ORBIT-241
+resolution: completed
 type: task
 priority: medium
 component: cli
 repository: orbit
 reporter: claude
 created_at: 2026-12-17T16:16:59.535533Z
-updated_at: 2026-12-17T16:16:59.535533Z
+updated_at: 2026-12-17T16:39:32.214075Z
+resolved_at: 2026-12-17T16:39:32.214075Z
 ---
 
 ## Problem

@@ -6,6 +6,8 @@
 
 **One binary. One Markdown board. Zero daemons.**
 
+[Website](https://rcmendes.github.io/orbit/) · [Installation](#install) · [Documentation](#contents)
+
 [![CI](https://github.com/rcmendes/orbit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rcmendes/orbit/actions/workflows/ci.yml)
 [![Release](https://github.com/rcmendes/orbit/actions/workflows/release.yml/badge.svg)](https://github.com/rcmendes/orbit/actions/workflows/release.yml)
 [![npm](https://img.shields.io/npm/v/@rcmendes/orbit?logo=npm)](https://www.npmjs.com/package/@rcmendes/orbit)
@@ -158,6 +160,10 @@ Then run the skills as usual (`grill`, `to-spec`, `to-tickets`, `implement-spec`
 | [ADRs](./docs/adr/) | Durable design decisions, from the orphan branch to the Orbit folder and Type field |
 | [Releasing](./docs/RELEASING.md) | cargo-dist, npm, smoke checks, and release operations |
 | [Changelog](./CHANGELOG.md) | What changed in each release |
+
+## Landing page
+
+The public website source is in `site/`. See [Landing page and GitHub Pages](./docs/pages.md) for local preview, focused checks, and deployment details.
 
 ## Development
 

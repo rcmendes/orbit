@@ -312,6 +312,24 @@ pub fn set_host(root: &Path, spec: &str, join: bool) -> Result<HostOutcome> {
     })
 }
 
+/// Sets `board.host_sync`; `auto` is refused (and nothing changes) without a host.
+pub fn set_host_sync(root: &Path, mode: HostSyncMode) -> Result<()> {
+    let board = Board::at_root(root.to_path_buf(), Vec::new())?;
+    let _lock = board.lock_exclusive()?;
+    let board = Board::at_root(root.to_path_buf(), Vec::new())?;
+    board.save_config("orbit: set board host_sync", |config| {
+        if mode == HostSyncMode::Auto && config.board.host.is_none() {
+            return Err(OrbitError::new(
+                code::BOARD_HOST_NOT_CONFIGURED,
+                "`--sync auto` needs a Board host; run `orbit board host <repo|url>` first",
+            ));
+        }
+        config.board.host_sync = mode;
+        Ok(())
+    })?;
+    Ok(())
+}
+
 /// Clears `board.host` without deleting anything on the remote: the git
 /// remote is removed locally and the remote `orbit` branch is left alone.
 pub fn clear_host(root: &Path) -> Result<HostOutcome> {

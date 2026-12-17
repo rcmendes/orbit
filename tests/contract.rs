@@ -503,8 +503,8 @@ fn registry_surface_is_pinned_to_the_contract_version() {
     use sha2::{Digest, Sha256};
     // (contract version, SHA-256 of `orbit schema` minus `orbit_version`)
     const EXPECTED: (&str, &str) = (
-        "1.1.0",
-        "d30c83412460fe11b3170cc882f23a18ffc0253d44e512bf4263ad2956ea760e",
+        "1.2.0",
+        "cf59e13d25de0a79903668710647391dc5332c24c14161698eb838f5404f731d",
     );
 
     let repo = TestRepo::new();

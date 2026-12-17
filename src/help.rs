@@ -1648,7 +1648,7 @@ Manage the Board's host repository (ADR 0019). A Board has no host by default â€
 its history stays on this machine â€” or exactly one host whose remote stores the
 Board's `orbit` branch. `board host` shows, sets, or clears the host;
 `board sync` fetches, merges Orbit-aware, and pushes. Set `board.host_sync =
-auto` in config.toml (or via init/setup later) to also sync at `orbit prime`
+auto` (`orbit board host --sync auto`, or `orbit init --host=... --sync auto`) to also sync at `orbit prime`
 and after every committed mutation; automatic failures are warnings, never
 errors.";
 

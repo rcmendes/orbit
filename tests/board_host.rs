@@ -904,3 +904,49 @@ fn sync_rekeys_colliding_project_keys_without_losing_issues() {
     let state = repo.read(".orbit/board/keys.toml");
     assert!(state.contains("next_key = 4"), "{state}");
 }
+
+#[test]
+fn sync_flag_sets_and_clears_host_sync_with_one_commit() {
+    let repo = TestRepo::new();
+    repo.init();
+    let host = bare_host(&repo, "sync-flag.git");
+    repo.ok_json(&["board", "host", &host_arg(&host), "--json"]);
+
+    let on = repo.ok_json(&["board", "host", "--sync", "auto", "--json"]);
+    assert_eq!(on["data"]["host_sync"], "auto");
+    assert!(repo.read(".orbit/board/config.toml").contains("host_sync"));
+    let log = repo.git_in(&repo.board_path(), &["log", "-1", "--format=%s"]);
+    let log = String::from_utf8_lossy(&log.stdout);
+    assert!(log.contains("orbit: set board host_sync"), "log: {log}");
+
+    let off = repo.ok_json(&["board", "host", "--sync", "manual", "--json"]);
+    assert_eq!(off["data"]["host_sync"], "manual");
+}
+
+#[test]
+fn sync_auto_without_host_is_refused_and_changes_nothing() {
+    let repo = TestRepo::new();
+    repo.init();
+    let before = repo.read(".orbit/board/config.toml");
+
+    let (_, error) = repo.err_json(&["board", "host", "--sync", "auto", "--json"]);
+    assert_eq!(error["error"]["code"], "BOARD_HOST_NOT_CONFIGURED");
+    assert_eq!(error["error"]["retryable"], false);
+    assert_eq!(repo.read(".orbit/board/config.toml"), before);
+}
+
+#[test]
+fn target_and_sync_set_together() {
+    let repo = TestRepo::new();
+    repo.init();
+    let host = bare_host(&repo, "both.git");
+    let set = repo.ok_json(&[
+        "board",
+        "host",
+        &host_arg(&host),
+        "--sync",
+        "auto",
+        "--json",
+    ]);
+    assert_eq!(set["data"]["host_sync"], "auto");
+}

@@ -48,7 +48,7 @@ published assets together when refreshing them. Media conversion is an asset
 preparation step, not a website build dependency.
 
 The initial page does not fetch the video; it loads only the selected primary
-screenshot. Feature images remain lazy loaded. The shorter hero and tighter
+screenshot. Screenshot images, including the main preview, remain lazy loaded. The shorter hero and tighter
 product/install spacing bring the real interface and installation closer.
 
 Run `node scripts/site-browser.cjs` with Playwright available through

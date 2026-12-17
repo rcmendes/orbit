@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
     page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
     await page.goto(url);
+    assert.equal(await page.locator('#board-image').getAttribute('loading'), 'lazy');
     assert.equal(await page.locator('#board-image').getAttribute('src'), 'dashboard.png', 'initial screenshots stay light independently of system theme');
     await page.getByRole('button', { name: 'Queue', exact: true }).click();
     await page.getByLabel('Preview theme').selectOption('dark');

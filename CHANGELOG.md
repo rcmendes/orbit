@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.2 - Unreleased
+
+- The landing page presents Columns and Queue equally in a large, theme-selectable preview, with readable feature crops, outcome-led captions, accessible image enlargement, and a shorter introduction.
+- Dependency highlighting uses a compact, user-controlled video with a static poster and captions instead of an uncontrolled animated PNG. Image links and the Queue screenshot remain usable without JavaScript.
+
 ## 0.21.1 - Unreleased
 
 - Add a public landing page with installation commands, a demo Board screenshot, and an agent workflow walkthrough. GitHub Actions publishes only `site/` to GitHub Pages; project documentation and Issue files stay outside the artifact.

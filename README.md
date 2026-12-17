@@ -105,19 +105,19 @@ Orbit is deliberately narrow. It is not a project-management suite, a time track
 
 `orbit board view` serves the Board in your browser while the command runs. Screenshots are of a real Board, in light and dark themes.
 
-**Filters.** Narrow the Board by search text, type, assignee, repository, epic, and completion window; a banner shows how many Issues the filters hide.
+**Find the work that matters.** Filter by repository, assignee, epic, and completion window; see how many Issues are hidden and clear filters without losing your place.
 
 <p align="center">
   <img src="docs/images/filters.png" alt="Orbit board view with the filter panel open, filtered to one epic and a search term" width="100%">
 </p>
 
-**Card highlighting.** Hovering a card highlights its relationships: its parent, the Issues it blocks, and the Issues it waits on.
+**Understand what blocks an Issue.** Hovering or focusing a card highlights its Parent, blockers, and dependents. [Play the nine-second demonstration](https://rcmendes.github.io/orbit/#dependencies); playback starts only when you choose it.
 
 <p align="center">
-  <img src="docs/images/card-hover.png" alt="Animation: hovering cards in the Orbit board view highlights parents, blockers, and dependents" width="100%">
+  <img src="docs/images/dependencies-poster.webp" alt="An Issue with its Parent and dependent Issues highlighted across the Board" width="100%">
 </p>
 
-**Queue layout.** The same Board as an attention-first list, with a detail panel for the selected Issue.
+**Review without losing context.** Queue presents attention-first work beside the selected Issue’s details. [Compare Columns and Queue in either theme](https://rcmendes.github.io/orbit/#board).
 
 <p align="center">
   <picture>

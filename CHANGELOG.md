@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 - Unreleased
+
+- Add a public landing page with installation commands, a demo Board screenshot, and an agent workflow walkthrough. GitHub Actions publishes only `site/` to GitHub Pages; project documentation and Issue files stay outside the artifact.
+
 ## 0.21.0 - Unreleased
 
 - Board Columns support ascending and descending sorting by Board order, configured Priority, numeric Issue key, Created, Updated, and Title. Parent groups stay together; sort choices persist per Board and restore through URLs and browser history.

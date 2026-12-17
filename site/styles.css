@@ -523,3 +523,5 @@ h1 {
 .skill-list dt { font-family:inherit; font-size:18px; }
 .steps code { overflow-wrap:anywhere; }
 @media(max-width:600px) { .board-caption { flex-direction:column; gap:8px; } }
+.board-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:24px; margin-top:24px; }
+.board-gallery .board-preview figcaption { margin-block:12px 0; }

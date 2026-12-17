@@ -18,7 +18,10 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/board-view.jpg" alt="Orbit board view: a kanban of issues in the browser" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+    <img src="docs/images/dashboard.png" alt="Orbit board view: a kanban of issues in the browser" width="100%">
+  </picture>
 </p>
 
 Orbit is a local issue tracker whose issues are Markdown files in a Git repository. Every issue and comment lives on a dedicated `orbit` branch in the Board's own Git repository, so people and agents work from the same reviewable source of truth. Mutations are serialized by one lock and published with `fsync` + rename; meaningful changes are committed to Git. There is no database, daemon, server, or context-window tax.
@@ -97,6 +100,31 @@ Orbit is deliberately narrow. It is not a project-management suite, a time track
 - **Board view in the browser** — `orbit board view` serves a local kanban with Columns and Queue layouts, attention-first ordering, selectable Columns sorting, optional empty-lane collapse, paged completed history, and compact Issue previews that expand into a complete Issue modal with formatted Markdown descriptions, checklists, tables, and comments; every move runs the same guarded `orbit` command you would type. → [Quickstart](./docs/guides/quickstart.md)
 - **Agent-native front doors** — strict JSON CLI plus an MCP stdio server; `orbit prime` gives an agent ~1k tokens of starting context. → [Agent setup](./docs/guides/agents.md)
 - **Human-readable by default** — issues are Markdown with YAML frontmatter; every mutation is a reviewable Git commit on the `orbit` branch. → [Concepts](./docs/guides/concepts.md)
+
+## The board view
+
+`orbit board view` serves the Board in your browser while the command runs. Screenshots are of a real Board, in light and dark themes.
+
+**Filters.** Narrow the Board by search text, type, assignee, repository, epic, and completion window; a banner shows how many Issues the filters hide.
+
+<p align="center">
+  <img src="docs/images/filters.png" alt="Orbit board view with the filter panel open, filtered to one epic and a search term" width="100%">
+</p>
+
+**Card highlighting.** Hovering a card highlights its relationships: its parent, the Issues it blocks, and the Issues it waits on.
+
+<p align="center">
+  <img src="docs/images/card-hover.png" alt="Animation: hovering cards in the Orbit board view highlights parents, blockers, and dependents" width="100%">
+</p>
+
+**Queue layout.** The same Board as an attention-first list, with a detail panel for the selected Issue.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/queue-dark.png">
+    <img src="docs/images/queue.png" alt="Orbit board view in the Queue layout with an Issue open in the detail panel" width="100%">
+  </picture>
+</p>
 
 ## The agent loop
 

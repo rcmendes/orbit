@@ -29,23 +29,37 @@
         <div class="terminal-bar"><span aria-hidden="true">● ● ●</span> The next Issue, without the backlog</div>
         <div class="terminal-body">
           <p><span class="prompt">$</span> orbit ready --claim --by codex</p><p class="output">One ready Issue. One atomic claim.</p>
-          <div class="repo-lanes"><div><strong>Ready</strong><span>Dependencies resolved. Work can begin.</span></div><div><strong>Claimed</strong><span>A lease keeps ownership explicit.</span></div><div><strong>Checkpointed</strong><span>Progress survives a session ending.</span></div></div>
-          <p><span class="prompt">$</span> orbit submit &lt;id&gt; --help</p><p class="result">Record evidence. Bring work to review.</p>
+          <p><span class="prompt">$</span> orbit checkpoint &lt;id&gt; --by codex --progress "Tests pass"</p><p class="result">One handoff. Progress saved in Git.</p>
         </div>
         <p class="terminal-note">Illustrative commands and annotations, not captured output.</p>
       </div>
     </section>
-    <section class="context-band"><div class="wrap context-grid"><p><strong>Readable by humans</strong>Issues and comments are Markdown in Git.</p><p><strong>Claimable by agents</strong>Atomic claims and typed JSON responses.</p><p><strong>Shared across repos</strong>One Board for your product and worktrees.</p></div></section>
     <section class="wrap section" id="board" aria-labelledby="board-title">
-      <div class="section-heading"><h2 id="board-title">One Board. Two ways to work.</h2><p>Agents use the CLI or MCP. You can inspect and move Issues in a local browser view, with the same guarded transitions behind every action.</p></div>
-      <figure class="board-preview"><a href="dashboard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="dashboard-dark.png"><img src="dashboard.png" width="1440" height="900" loading="lazy" alt="Orbit Board dashboard in the Columns layout, with pending, ready, and in-review columns, dependency badges, and attention counters"></picture></a><figcaption>The Board in the Columns layout. <a href="dashboard.png">Open the full-size screenshot</a>.</figcaption></figure>
-      <div class="board-gallery">
-        <figure class="board-preview"><a href="filters.png"><img src="filters.png" width="1440" height="900" loading="lazy" alt="Orbit Board with the filter panel open, filtered to one epic and a search term"></a><figcaption><strong>Filters.</strong> Narrow by search, type, assignee, repository, epic, and completion window.</figcaption></figure>
-        <figure class="board-preview"><a href="card-hover.png"><img src="card-hover.png" width="1440" height="900" loading="lazy" alt="Animation: hovering cards highlights their parent, blockers, and dependents"></a><figcaption><strong>Card highlighting.</strong> Hover a card to see its parent, blockers, and dependents.</figcaption></figure>
-        <figure class="board-preview"><a href="queue.png"><picture><source media="(prefers-color-scheme: dark)" srcset="queue-dark.png"><img src="queue.png" width="1440" height="900" loading="lazy" alt="Orbit Board in the Queue layout with an Issue open in the detail panel"></picture></a><figcaption><strong>Queue layout.</strong> An attention-first list with a detail panel.</figcaption></figure>
+      <div class="section-heading"><h2 id="board-title">See the work. Choose your view.</h2><p>Plan across columns or review one Issue at a time. Both views share the same Board, claims, and guarded transitions.</p></div>
+      <div class="preview-controls" id="preview-controls" hidden>
+        <div class="view-buttons" role="group" aria-label="Board layout">
+          <button type="button" data-view="columns" aria-pressed="true">Columns</button>
+          <button type="button" data-view="queue" aria-pressed="false">Queue</button>
+        </div>
+        <label for="preview-theme">Preview theme <select id="preview-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
       </div>
-      <div class="board-caption"><p><code>orbit board view</code> starts the local view while the command runs. Orbit does not need an always-on service.</p><a class="text-link" href="https://github.com/rcmendes/orbit/blob/main/docs/guides/quickstart.md">Read the Board walkthrough</a></div>
+      <figure class="board-preview main-preview">
+        <a id="board-enlarge" href="dashboard.png" data-enlarge data-title="Columns layout"><img id="board-image" src="dashboard.png" width="1440" height="900" alt="Columns layout with ready work, blockers, claims, and review lanes"></a>
+        <figcaption><div><strong id="preview-benefit">Plan the work across your Board.</strong><span id="preview-meta" role="status">Columns layout · Light theme.</span></div><div class="preview-links"><a id="preview-original" href="dashboard.png" data-enlarge data-title="Columns layout">Enlarge preview</a><a id="queue-fallback" href="queue.png">View Queue screenshot</a></div></figcaption>
+      </figure>
+      <div class="product-details">
+        <article class="product-feature">
+          <div><p class="eyebrow">Find your next Issue</p><h3>Focus on the work that matters.</h3><p>Filter by repository, assignee, or epic. See how much work is hidden, and clear the filters without losing your place.</p><a class="text-link" href="filters.png" data-enlarge data-title="Find the work that matters">Inspect the filters</a></div>
+          <a class="filter-crop" href="filters.png" data-enlarge data-title="Find the work that matters"><img src="filters.png" width="1440" height="900" loading="lazy" alt="Search, assignee and repository filters, with a count of hidden Issues"></a>
+        </article>
+        <article class="product-feature" id="dependencies">
+          <div><p class="eyebrow">Understand what blocks it</p><h3>Follow the relationships.</h3><p id="demo-description">Hover or focus an Issue to highlight its Parent, blockers, and dependents across the Board. This silent nine-second recording shows the relationships in context.</p><a class="text-link" href="dependencies-poster.webp" data-enlarge data-title="Issue relationships">Enlarge the still image</a></div>
+          <div class="demo-media"><video controls playsinline preload="none" poster="dependencies-poster.webp" width="1096" height="650" aria-label="Issue relationship highlighting demonstration" aria-describedby="demo-description"><source src="dependencies.webm" type="video/webm"><track kind="captions" src="dependencies.vtt" srclang="en" label="English"><a href="dependencies.webm">Watch the dependency demonstration</a></video><p>Play when you’re ready. Pause or replay with the video controls. Detail examples use the light theme.</p></div>
+        </article>
+      </div>
+      <div class="board-caption"><p><code>orbit board view</code> opens your local Board while the command runs. The screenshots show a demo Board; your Issues stay on your machine.</p><a class="text-link" href="https://github.com/rcmendes/orbit/blob/main/docs/guides/quickstart.md">Read the Board walkthrough</a></div>
     </section>
+    <section class="context-band"><div class="wrap context-grid"><p><strong>Readable by humans</strong>Issues and comments are Markdown in Git.</p><p><strong>Claimable by agents</strong>Atomic claims and typed JSON responses.</p><p><strong>Shared across repos</strong>One Board for your product and worktrees.</p></div></section>
     <section class="wrap section install" id="install">
       <div><h2>Put your next Issue in Orbit.</h2><p>Install a prebuilt binary or use npm. Every persistent installation requires <strong>Git 2.31+</strong>.</p><p>Then run <code>orbit --version</code> to verify your installation. No account or hosted service required.</p><a class="text-link" href="https://github.com/rcmendes/orbit/blob/main/docs/guides/install.md">All install routes and prerequisites</a></div>
       <div class="install-options">
@@ -79,6 +93,11 @@
     </section>
     <aside class="wrap status-note"><strong>Pre-alpha. Built in the open.</strong><p>Start with a small Board and review the <a href="https://github.com/rcmendes/orbit/releases">release notes</a> before upgrading. Orbit is an issue tracker; the tools that use it own the engineering workflow.</p></aside>
   </main>
+  <dialog id="image-viewer" aria-labelledby="image-title">
+    <div class="viewer-header"><h2 id="image-title">Board preview</h2><button type="button" id="close-viewer">Close</button></div>
+    <img id="viewer-image" alt="">
+    <a id="viewer-original" href="dashboard.png" target="_blank" rel="noopener">Open original image in a new tab</a>
+  </dialog>
   <footer class="wrap"><a class="brand" href="#main"><img src="orbit.svg" width="32" height="32" alt=""> Orbit</a><p>Open source. Apache-2.0 licensed.</p><a href="https://github.com/rcmendes/orbit">Source &amp; documentation</a></footer>
 </body>
 </html>

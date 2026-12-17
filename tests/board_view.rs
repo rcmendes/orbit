@@ -662,8 +662,7 @@ fn snapshot_carries_board_identity_and_configured_priority_order() {
     );
     assert_eq!(
         snapshot["board_id"],
-        repo.board_path()
-            .canonicalize()
+        dunce::canonicalize(repo.board_path())
             .unwrap()
             .to_string_lossy()
             .as_ref()
